@@ -1,0 +1,129 @@
+\begin{capa}
+\centering\bfseries
+\confirmar{brasão da UFC}\par\vspace{0.5\onelineskip}
+UNIVERSIDADE FEDERAL DO CEARÁ \\ \confirmar{CENTRO OU CAMPUS AO QUAL O CURSO ESTÁ VINCULADO} \\ \confirmar{DEPARTAMENTO, SE HOUVER} \\ CURSO DE GRADUAÇÃO EM ENGENHARIA DE COMPUTAÇÃO\par
+\vspace{3\onelineskip}
+\confirmar{NOME COMPLETO DO AUTOR}\par
+\vfill
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS\par
+\vspace{0.5\onelineskip}\confirmar{título provisório, a validar com o orientador}\par
+\vfill
+FORTALEZA \confirmar{cidade} \\ 2026\par
+\end{capa}
+
+\begin{folhaderosto}
+\begin{center}
+\confirmar{NOME COMPLETO DO AUTOR}\par
+\vspace*{\fill}
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS\par
+\vspace*{\fill}
+\end{center}
+\hfill\begin{minipage}{8cm}\SingleSpacing
+Trabalho de conclusão de curso apresentado ao Curso de Graduação em Engenharia de Computação do \confirmar{centro ou campus} da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de Bacharel em Engenharia de Computação.
+
+\vspace{\onelineskip}
+Orientador: Prof. \confirmar{titulação e nome completo} Gilvan \confirmar{sobrenome}.
+\end{minipage}\par
+\vspace*{\fill}
+\begin{center}
+FORTALEZA \confirmar{cidade} \\ 2026
+\end{center}
+\end{folhaderosto}
+
+\begin{fichacatalografica}
+\vspace*{\fill}
+\begin{center}
+\fbox{\begin{minipage}{12.5cm}\vspace{1em}
+\confirmar{ficha catalográfica (dados internacionais de catalogação na publicação). Pelo Guia de normalização de trabalhos acadêmicos da UFC, ela é gerada pelo discente no Módulo de Elaboração de Ficha Catalográfica (CATALOG!) e vai no verso da folha de rosto ou, em documento digital, na folha seguinte.}
+\vspace{1em}\end{minipage}}
+\end{center}
+\end{fichacatalografica}
+\clearpage
+
+\begin{folhadeaprovacao}
+\OnehalfSpacing
+\begin{center}
+\confirmar{NOME COMPLETO DO AUTOR}\par
+\vspace*{\fill}
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS\par
+\vspace*{\fill}
+\end{center}
+\hfill\begin{minipage}{8cm}\SingleSpacing
+Trabalho de conclusão de curso apresentado ao Curso de Graduação em Engenharia de Computação do \confirmar{centro ou campus} da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de Bacharel em Engenharia de Computação.
+\end{minipage}\par
+\vspace*{\fill}
+\noindent Aprovada em: \confirmar{data de aprovação}.
+\vspace*{\fill}
+\begin{center}BANCA EXAMINADORA\end{center}
+\assinatura{Prof. \confirmar{titulação e nome completo} Gilvan \confirmar{sobrenome} (Orientador) \\ Universidade Federal do Ceará (UFC)}
+\assinatura{\confirmar{titulação e nome do segundo membro da banca} \\ \confirmar{instituição}}
+\assinatura{\confirmar{titulação e nome do terceiro membro da banca} \\ \confirmar{instituição}}
+\end{folhadeaprovacao}
+
+\clearpage\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}\confirmar{dedicatória, agradecimentos e epígrafe são opcionais e ficam a cargo do autor; não foram incluídos nesta versão.}\end{center}
+\vspace*{\fill}
+\clearpage
+
+\begin{resumo}[RESUMO]
+\noindent O treino de 3D Gaussian Splatting (3DGS) acumula os gradientes de cada gaussiana com adições atômicas em ponto flutuante, cuja ordem de execução na unidade de processamento gráfico não é determinada; como a adição em ponto flutuante não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho quantifica a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. O experimento usa um fork do VkSplat, implementação do treino de 3DGS em Vulkan, numa placa AMD Radeon RX 9070 XT, com a cena garden do conjunto Mip-NeRF 360 e densificação adaptativa. Uma escada de ablação pré-registrada remove, em degraus cumulativos, a ordem não semeada das imagens, a escolha do kernel de retropropagação por latência medida, a reordenação periódica das gaussianas e a acumulação em ponto flutuante de 32 bits, esta substituída por acumulação inteira em ponto fixo. Foram medidos 153 treinos, e todos produziram modelos com hashes distintos. No código como distribuído, o PSNR teve mediana de 27,36 dB, intervalo interquartil de 0,053 dB e amplitude de 0,19 dB em 30 execuções, e 9,0\% dos pares diferiram em pelo menos 0,10 dB, ordem de grandeza das diferenças que trabalhos da área apresentam como resultado. Com os parâmetros congelados, no degrau em que as outras fontes já haviam sido removidas, a retropropagação foi o único estágio não determinístico, com gradiente diferente em 140 de 140 repetições. A contribuição isolada das três primeiras fontes não foi estabelecida com 30 execuções por degrau. A acumulação inteira reduziu o intervalo interquartil do PSNR a cerca de um oitavo, sem eliminar a dispersão, que persiste por uma fonte rara não identificada; redimensionada a partir de uma medição densa do gradiente, recuperou a qualidade, mas um inteiro de 32 bits não cobre a faixa dinâmica do gradiente da cônica. A inversão de um único bit numa posição inicial devolveu a dispersão a um nível indistinguível do original, o que mostra que um treino repetível não é estável e entrega uma única amostra da distribuição. Conclui-se que, nesta configuração, comparações de execução única, por cena, com diferenças da ordem de um décimo de decibel não separam o efeito estudado do ruído de execução, e que resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão observada.
+
+\vspace{\onelineskip}
+\noindent\textbf{Palavras-chave:} 3D Gaussian Splatting; reprodutibilidade; não-determinismo; aritmética de ponto flutuante; operações atômicas.
+\end{resumo}
+
+\begin{resumo}[ABSTRACT]
+\begin{otherlanguage*}{english}
+\noindent Training 3D Gaussian Splatting (3DGS) accumulates the gradients of each Gaussian through floating-point atomic additions whose execution order on the graphics processing unit is not determined; because floating-point addition is not associative, nominally identical runs can produce different models. This work quantifies the dispersion of quality metrics across such runs, attributes it to mechanisms in the code, and discusses its implications for comparing published results. The experiment uses a fork of VkSplat, a Vulkan implementation of 3DGS training, on an AMD Radeon RX 9070 XT, with the garden scene from the Mip-NeRF 360 dataset and adaptive densification. A pre-registered ablation ladder removes, in cumulative steps, the unseeded image order, the latency-based selection of the backward kernel, the periodic reordering of Gaussians, and 32-bit floating-point accumulation, the latter replaced by fixed-point integer accumulation. A total of 153 training runs were measured, and all of them produced models with distinct hashes. In the code as distributed, PSNR had a median of 27.36 dB, an interquartile range of 0.053 dB, and a range of 0.19 dB over 30 runs, and 9.0\% of pairs differed by at least 0.10 dB, the order of magnitude of differences that work in the field presents as results. With parameters frozen, in the step where the other sources had already been removed, the backward pass was the only nondeterministic stage, producing a different gradient in 140 of 140 repetitions. The isolated contribution of the first three sources was not established with 30 runs per step. Integer accumulation reduced the interquartile range of PSNR to about one eighth without eliminating dispersion, which persists through a rare, unidentified source; rescaled from a dense measurement of the gradient, it recovered quality, but a 32-bit integer does not cover the dynamic range of the conic gradient. Flipping a single bit in one initial position brought dispersion back to a level indistinguishable from the original, which shows that a repeatable training run is not stable and delivers a single sample of the distribution. In this configuration, single-run, per-scene comparisons with differences of about a tenth of a decibel do not separate the studied effect from execution noise, and 3DGS training results should report the number of runs, what was held fixed, and the observed dispersion.
+
+\vspace{\onelineskip}
+\noindent\textbf{Keywords:} 3D Gaussian Splatting; reproducibility; nondeterminism; floating-point arithmetic; atomic operations.
+\end{otherlanguage*}
+\end{resumo}
+
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+\pdfbookmark[0]{\listofquadrosname}{loq}
+\listofquadros*
+\cleardoublepage
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\begin{siglas}
+\item[3DGS] \emph{3D Gaussian Splatting}
+\item[4DGS] \emph{Gaussian Splatting} dinâmico (quatro dimensões)
+\item[ABNT] Associação Brasileira de Normas Técnicas
+\item[ACO] compilador de \emph{shaders} padrão do driver RADV
+\item[ADC] controle adaptativo de densidade (\emph{adaptive density control})
+\item[API] interface de programação de aplicações (\emph{application programming interface})
+\item[CPU] unidade central de processamento (\emph{central processing unit})
+\item[ECC] código de correção de erros (\emph{error-correcting code})
+\item[GPU] unidade de processamento gráfico (\emph{graphics processing unit})
+\item[HIP] interface de programação de GPUs da AMD (\emph{Heterogeneous-compute Interface for Portability})
+\item[HWE] linha de kernels de habilitação de \emph{hardware} do Ubuntu (\emph{hardware enablement})
+\item[IC] intervalo de confiança
+\item[IEEE] Institute of Electrical and Electronics Engineers
+\item[IQR] intervalo interquartil (\emph{interquartile range})
+\item[LPIPS] similaridade perceptual aprendida entre recortes de imagem (\emph{learned perceptual image patch similarity})
+\item[MAD] desvio absoluto mediano (\emph{median absolute deviation})
+\item[MCMC] Monte Carlo via cadeias de Markov (\emph{Markov chain Monte Carlo})
+\item[NeRF] campos de radiância neurais (\emph{neural radiance fields})
+\item[PSNR] razão sinal-ruído de pico (\emph{peak signal-to-noise ratio})
+\item[RADV] driver Vulkan de código aberto para GPUs AMD, do projeto Mesa
+\item[RAM] memória de acesso aleatório (\emph{random access memory})
+\item[RDNA] família de arquiteturas de GPU da AMD
+\item[ROCm] plataforma de computação em GPU da AMD
+\item[SHA] família de funções de hash criptográfico (\emph{secure hash algorithm})
+\item[SPIR-V] representação intermediária de \emph{shaders} do Khronos Group, usada pelo Vulkan
+\item[SSIM] índice de similaridade estrutural (\emph{structural similarity index measure})
+\item[UFC] Universidade Federal do Ceará
+\item[ULP] unidade na última casa (\emph{unit in the last place})
+\end{siglas}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+

@@ -1,0 +1,93 @@
+\chapter{TOOLCHAIN, COMMITS E VERIFICAÇÕES}\label{md:sec:D}
+
+\section{Commits do código experimental}\label{md:sec:D.1}
+
+Os degraus vivem no fork \code{github.\allowbreak{}com/\allowbreak{}fabio-\allowbreak{}gabriel/\allowbreak{}vksplatT\allowbreak{}CC}, ramo \code{tcc-\allowbreak{}base}, em cadeia linear a partir do commit do repositório original, cada um com uma tag leve. A coincidência entre cada tag e o campo \code{vksplat\_\allowbreak{}commit} de todos os \code{env.\allowbreak{}json} da série correspondente foi conferida (Apêndice B).
+
+\begin{tabelamd}{96pt}
+\ABNTEXfontereduzida
+\setlength{\extrarowheight}{2pt}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.2282\linewidth-2\tabcolsep-\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.4929\linewidth-2\tabcolsep-\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.2755\linewidth-2\tabcolsep-\arrayrulewidth\relax}|}
+\multicolumn{3}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\quadrocaption{Commits do repositório original e do fork}\label{md:Quadro:D.1}\end{minipage}} \\[2pt]
+\hline
+\hyphenpenalty=10000\relax\textbf{Identificação} & \hyphenpenalty=10000\relax\textbf{Commit completo} & \hyphenpenalty=10000\relax\textbf{Conteúdo} \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\textit{(continuação)}} \\
+\hline
+\hyphenpenalty=10000\relax\textbf{Identificação} & \hyphenpenalty=10000\relax\textbf{Commit completo} & \hyphenpenalty=10000\relax\textbf{Conteúdo} \\
+\hline
+\endhead
+\multicolumn{3}{r}{\textit{(continua)}} \\
+\endfoot
+\endlastfoot
+repositório original (\code{harry755\allowbreak{}7558/\allowbreak{}vksplat}) & \code{b3ad2b04\allowbreak{}89184966\allowbreak{}16e0e934\allowbreak{}6e35c606\allowbreak{}d813ab55} & base auditada \\
+\hline
+D0 & \code{3a5c0d97\allowbreak{}a6790e07\allowbreak{}ebd011a1\allowbreak{}16d4d016\allowbreak{}c957ab9f} & executor \code{tcc\_\allowbreak{}runner.\allowbreak{}py} e script auxiliar; nenhuma alteração do treino \\
+\hline
+D1 & \code{4cb921a8\allowbreak{}2f686c68\allowbreak{}578978bd\allowbreak{}eb215057\allowbreak{}935ae048} & semente do embaralhamento das imagens \\
+\hline
+D2 & \code{b395759e\allowbreak{}faeff128\allowbreak{}46aca49a\allowbreak{}f1e8c9ca\allowbreak{}1aab02ac} & escalonamento do backward desligado \\
+\hline
+D3 & \code{d222c471\allowbreak{}82f5917b\allowbreak{}e0cc209f\allowbreak{}19d3257e\allowbreak{}1ebad17e} & reordenação Morton desligada \\
+\hline
+D4 & \code{22560858\allowbreak{}b0f23586\allowbreak{}176ea3bf\allowbreak{}03907c60\allowbreak{}7d8c944f} & acumulação inteira em ponto fixo no backward \code{per\_\allowbreak{}splat} (2026-09-30 19:09) \\
+\hline
+D4b & \code{8942107f\allowbreak{}13e70e2c\allowbreak{}ad6bcf9f\allowbreak{}e2963056\allowbreak{}8a6565d7} & escala e limite por termo da cônica (2026-10-15 19:43) \\
+\hline
+\end{longtable}
+\addtocounter{table}{-1}
+\fonte{elaborado pelo autor (2026), a partir de \code{pre-\allowbreak{}registro.\allowbreak{}md} §3.1, §11.11 e §11.13 e do clone do fork.}
+\end{tabelamd}
+
+O teste de estágios usou dois commits de diagnóstico, um sobre D3 e outro sobre D4, que acrescentam apenas dois métodos ao binding Python (\code{experime\allowbreak{}ntos/\allowbreak{}patches/\allowbreak{}estagios\allowbreak{}\_\allowbreak{}bindings\allowbreak{}.\allowbreak{}patch}, SHA-256 iniciado por \code{f44cd7c9}); nenhum \code{.\allowbreak{}slang} nem \code{.\allowbreak{}spv} difere das tags.
+
+\section{Compilador de \emph{shaders}}\label{md:sec:D.2}
+
+Os \code{.\allowbreak{}spv} de D4 e D4b foram compilados com o Slang 2026.2.1: tag \code{v2026.\allowbreak{}2.\allowbreak{}1}, publicada em 2026-02-12, commit \code{ae33f43e\allowbreak{}4c23c683\allowbreak{}895888b9\allowbreak{}97150a7a\allowbreak{}2a1c9161}; pacote \code{slang-\allowbreak{}2026.\allowbreak{}2.\allowbreak{}1-\allowbreak{}linux-\allowbreak{}x86\_\allowbreak{}64.\allowbreak{}tar.\allowbreak{}gz}, com 70.742.686 bytes e SHA-256 \code{c2a05fa8\allowbreak{}643d45ac\allowbreak{}f4662d7d\allowbreak{}18925ee2\allowbreak{}39b16ba9\allowbreak{}34da310c\allowbreak{}6cfece77\allowbreak{}dafe1927}, conferido contra o resumo publicado na página da versão (Shader-Slang, 2026). O README do commit-base informa que os \emph{shaders} foram testados com essa versão (Vksplat, 2026). A instalação ficou fora dos diretórios do sistema, e a biblioteca carregada pelo compilador foi conferida, sem \code{LD\_\allowbreak{}LIBRARY\_\allowbreak{}PATH} definido. As opções foram as do repositório original: \code{-\allowbreak{}stage compute -\allowbreak{}O -\allowbreak{}fp-\allowbreak{}mode fast -\allowbreak{}line-\allowbreak{}directiv\allowbreak{}e-\allowbreak{}mode none}, com \code{-\allowbreak{}target spirv}.
+
+O teste T0 (relatório em \code{dados/\allowbreak{}toolchai\allowbreak{}n/\allowbreak{}reproduc\allowbreak{}ao.\allowbreak{}json}, gerado em 2026-09-25T21:01:26Z) recompilou as fontes inalteradas de D3 nos 41 \emph{jobs} Slang. Os 41 binários saíram idênticos byte a byte aos versionados, incluindo os 16 dos grupos alterados por D4, com tamanhos de 1.624 a 148.488 bytes, código de retorno 0 e nenhuma saída do compilador. O resultado mostra que o compilador usado gera os mesmos bytes que os versionados para essas fontes; não mostra que o repositório original usou a mesma versão.
+
+\section{Verificações de D4 e D4b}\label{md:sec:D.3}
+
+As verificações foram feitas por \code{experime\allowbreak{}ntos/\allowbreak{}compilar\allowbreak{}\_\allowbreak{}d4.\allowbreak{}py} e \code{experime\allowbreak{}ntos/\allowbreak{}compilar\allowbreak{}\_\allowbreak{}d4b.\allowbreak{}py}, que inspecionam os binários SPIR-V com \code{experime\allowbreak{}ntos/\allowbreak{}inspecio\allowbreak{}nar\_\allowbreak{}spirv.\allowbreak{}py}. Os códigos de instrução usados pelo inspetor foram conferidos na especificação SPIR-V 1.6, revisão 8, e na especificação do conjunto estendido GLSL.std.450.
+
+\begin{tabelamd}{96pt}
+\ABNTEXfontereduzida
+\setlength{\extrarowheight}{2pt}
+\begin{longtable}{|>{\RaggedRight\arraybackslash}p{\dimexpr 0.1947\linewidth-2\tabcolsep-\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.4847\linewidth-2\tabcolsep-\arrayrulewidth\relax}|>{\RaggedRight\arraybackslash}p{\dimexpr 0.3171\linewidth-2\tabcolsep-\arrayrulewidth\relax}|}
+\multicolumn{3}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\quadrocaption{Verificações antes das séries D4 e D4b}\label{md:Quadro:D.2}\end{minipage}} \\[2pt]
+\hline
+\hyphenpenalty=10000\relax\textbf{Verificação} & \hyphenpenalty=10000\relax\textbf{D4 (\code{dados/\allowbreak{}toolchai\allowbreak{}n/\allowbreak{}verifica\allowbreak{}cao\_\allowbreak{}d4.\allowbreak{}json})} & \hyphenpenalty=10000\relax\textbf{D4b (\code{dados/\allowbreak{}toolchai\allowbreak{}n/\allowbreak{}verifica\allowbreak{}cao\_\allowbreak{}d4b.\allowbreak{}json})} \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\textit{(continuação)}} \\
+\hline
+\hyphenpenalty=10000\relax\textbf{Verificação} & \hyphenpenalty=10000\relax\textbf{D4 (\code{dados/\allowbreak{}toolchai\allowbreak{}n/\allowbreak{}verifica\allowbreak{}cao\_\allowbreak{}d4.\allowbreak{}json})} & \hyphenpenalty=10000\relax\textbf{D4b (\code{dados/\allowbreak{}toolchai\allowbreak{}n/\allowbreak{}verifica\allowbreak{}cao\_\allowbreak{}d4b.\allowbreak{}json})} \\
+\hline
+\endhead
+\multicolumn{3}{r}{\textit{(continua)}} \\
+\endfoot
+\endlastfoot
+V0: grade de \emph{tiles} & não se aplica & 185 imagens de 1297 × 840; 82 × 53 = 4.346 \emph{tiles} ≤ 8.192 \\
+\hline
+V1: árvore e commit & árvore do fork limpa; commit e tag no remoto & idem; pai = D4 \\
+\hline
+V2: arquivos alterados & em relação a D3: 3 \code{.\allowbreak{}slang}, o arquivo novo \code{d4\_\allowbreak{}fixed\_\allowbreak{}point.\allowbreak{}slang} e 3 \code{.\allowbreak{}spv} (\code{rasteriz\allowbreak{}e\_\allowbreak{}backward\allowbreak{}\_\allowbreak{}1}, \code{fused\_\allowbreak{}projecti\allowbreak{}on\_\allowbreak{}backward\allowbreak{}\_\allowbreak{}optimize\allowbreak{}r}, \code{default\_\allowbreak{}update\_\allowbreak{}state}); os outros 13 \code{.\allowbreak{}spv} recompilados idênticos a D3 & em relação a D4: 2 \code{.\allowbreak{}slang} e 2 \code{.\allowbreak{}spv}; \code{default\_\allowbreak{}update\_\allowbreak{}state.\allowbreak{}spv} idêntico a D4 \\
+\hline
+V3: produtor (\code{rasteriz\allowbreak{}e\_\allowbreak{}backward\allowbreak{}\_\allowbreak{}1.\allowbreak{}spv}) & 9 \code{OpAtomicIAdd}, 0 \code{OpAtomicFAddEXT}, sem \code{SPV\_\allowbreak{}EXT\_\allowbreak{}shader\_\allowbreak{}atomic\_\allowbreak{}float\_\allowbreak{}add}; em relação a D3, +9 \code{Round}, +9 \code{FClamp}, +9 \code{OpConvertFToS} & atômicos, \code{Round}, \code{FClamp} e \code{OpConvertFToS} iguais a D4 \\
+\hline
+V4: consumidores & sem atômico novo; \code{OpConvertSToF} de 8 para 17 no otimizador e de 1 para 3 em \code{UpdateState} & otimizador com atômicos e \code{OpConvertSToF} iguais a D4 \\
+\hline
+V5: constantes & não se aplica & produtor: saem 2\textsuperscript{18} e 2\textsuperscript{20}, entram 2\textsuperscript{30} e ±262.143; otimizador: saem 2\textsuperscript{−18} e 2\textsuperscript{−20}, entra 2\textsuperscript{−30}; nenhuma outra constante muda \\
+\hline
+Compilação & 16 \emph{jobs}, 0 falhas, 0 avisos & 16 \emph{jobs}, 0 falhas, 0 avisos \\
+\hline
+\end{longtable}
+\addtocounter{table}{-1}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}toolchain/} e de \code{pre-\allowbreak{}registro.\allowbreak{}md} §11.11 e §11.13.}
+\end{tabelamd}
+
+O compilador emitiu \code{Round}, e não \code{RoundEven}, para o arredondamento. A especificação GLSL.std.450 deixa a direção do desempate em 0,5 a critério da implementação, o que é irrelevante para a identidade de hash, porque qualquer regra fixa é determinística. Os SHA-256 dos dois \code{.\allowbreak{}spv} de D4b no commit são \code{9f1977b9…09d773880} (\code{rasteriz\allowbreak{}e\_\allowbreak{}backward\allowbreak{}\_\allowbreak{}1.\allowbreak{}spv}) e \code{498ec669…f1ad651c} (\code{fused\_\allowbreak{}projecti\allowbreak{}on\_\allowbreak{}backward\allowbreak{}\_\allowbreak{}optimize\allowbreak{}r.\allowbreak{}spv}), iguais aos aprovados pelo verificador antes do commit.
+
+Uma conferência independente, feita a partir de outra máquina sobre os objetos commitados no remoto, reproduziu V2 a V5 para D4b e confirmou, para D4, que as fontes eram idênticas às do rascunho e os binários tinham os SHA-256 aprovados.

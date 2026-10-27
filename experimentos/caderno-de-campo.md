@@ -2745,9 +2745,104 @@ Adendo §11.14 commitado em `8787bde` (11:02:32−03:00). Dados em `dados/H3b/` 
   - setter defeituoso no placebo: aborto 1;
   - **a função `placebo()` de `analisar_h3b.py`**, testada com dados sintéticos derivados de D4b: dá "setter inócuo" para cópias de D4b, e "setter perturba" quando um único evento de densificação é alterado.
 
+## 2026-10-18 — Controle placebo de H3b: **setter inócuo**. O aumento de dispersão de H3b é atribuído ao bit
+
+Dados em `dados/H3b_placebo/`, commit `766ee14`. §11.15 commitado em `c138f67` (2026-10-16T15:36:27−03:00). Snapshot da série às 2026-10-16T18:17:20, **depois** do commit do §11.15. Analisado em 2026-10-18 com `analisar_h3b.py`, função `placebo()`.
+
+**Integridade:**
+- 3 execuções no commit `8942107f` (D4b), `vksplat_dirty` vazio, `train_device 0`, `runner` = `experimentos/executar_h3b.py --placebo`;
+- boot `d6ccf370` e pacotes iguais aos de D4b;
+- RADV `VIABLE`, sem `USE_EMULATED`, sem escalonamento;
+- `placebo: true`, bits antes e depois **iguais** (por exemplo `0x3b7b6ff8 → 0x3b7b6ff8`), **0 `uint32` diferentes** na releitura, `verificado: true`;
+- SHA inicial `f4b0b089e31a7770…`, o mesmo de H3b.
+
+**Leitura pela regra do §11.15, fixada antes de rodar: setter inócuo.**
+- As 3 terminam com `num_splats` = **5.830.035**, o N de D4b.
+- A sequência dos **144 eventos de densificação é idêntica** à de D4b nas 3.
+- PSNR 27,3551, 27,3512 e 27,3573, dentro da faixa de D4b (27,3492–27,3581).
+- Tempo de 870–872 s, igual ao de D4b.
+- 3 hashes distintos, como em D4b.
+
+**Consequência:** regravar o buffer de posições pelo setter, com dados idênticos, **não** muda a trajetória. **O aumento sustentado de H3b sobre D4b é atribuído ao bit invertido**, dentro do limite de N = 3. A leitura de H3b fica **instabilidade: repetibilidade não implica estabilidade**. Um bit numa posição inicial produz dispersão não distinguível da de D0 nem da de D3, e as densificações divergem já no evento 0.
+
+## 2026-10-18 — Monografia redigida: capítulos 1 a 7, seis apêndices e referências. A auditoria de redação encontrou dois desvios não declarados, uma data errada no §5.2 e um defeito upstream relevante
+
+Redação feita em sessão única, a partir deste caderno, do `pre-registro.md`, do `PLANO.md`, do fichamento e dos dados. **Nada foi commitado.** Nenhum arquivo de `dados/`, nenhum script existente e o `pre-registro.md` não foram editados.
+
+### O que foi escrito
+
+Em `pivo-reprodutibilidade-3dgs/monografia/`:
+- `00-pre-textuais.md` (capa, folha de rosto, marcador da ficha, folha de aprovação, resumo com 394 palavras, *abstract*, listas e sumário);
+- `01-introducao.md` a `07-conclusao.md`;
+- `referencias.md` (38 entradas, todas citadas; toda citação tem entrada);
+- `apendice-a-desvios.md`, `apendice-b-resultados-por-execucao.md` (gerado por script), `apendice-c-normalidade.md`, `apendice-d-toolchain-verificacoes.md`, `apendice-e-ambiente.md`, `apendice-f-diagnostico-pareado.md`;
+- `figuras/gerar_figuras.py` e as figuras `fig01` a `fig07` em PNG e SVG.
+
+O `gerar_figuras.py` recalcula todas as estatísticas com o mesmo procedimento dos scripts de análise (gerador encadeado para H3.1–H3.3 e D0×D3, como em `gerar_apresentacao.py`; gerador novo por comparação nos demais), imprime um resumo para auditoria e escreve o Apêndice B com a opção `--apendice-b`.
+
+### Números reconferidos
+
+Reexecutados em 2026-10-18, somente leitura: `analisar_d4b.py`, `analisar_h3b.py`, `analisar_conica_d4b.py` e a parte de dados de `gerar_apresentacao.py` (linhas 1–373, sem gerar o HTML). NumPy 1.26.4 e SciPy 1.13.1. **Todos os valores do caderno se reproduzem**, com uma exceção:
+- sensibilidade D3 (`run020`–`029`) × D4, entrada de 2026-10-05: o caderno registra IC [0,021 – 0,481]; o recálculo dá **[0,020 ; 0,473]** (p = 1,5·10⁻³ e razão 0,080 conferem). Erro menor de transcrição; o texto usa o valor recalculado.
+
+153 execuções medidas, 153 hashes distintos entre si (também entre séries). Dispositivo `AMD Radeon RX 9070 XT (RADV GFX1201)` nas 153 (campo `device` do `train.json`); nenhuma árvore suja.
+
+### Achados da auditoria, por ordem de gravidade
+
+1. **R-1, desvio não declarado.** O §5.1 manda parar ao atingir largura ≤ 0,02 dB do IC 95% da mediana (Le Boudec) ou em N_max = 50. Em N = 30, as larguras de D0, D1, D2 e D3 são 0,0423, 0,0328, 0,0343 e 0,0282 dB. A parada em 30 (decisão de 2026-09-22) contraria a regra e não foi declarada como desvio. O `analise_dispersao.py`, versionado em 2026-09-09, já calcula a regra e imprime "CONTINUAR" nesses casos. **H2 foi avaliada em N = 30, fora do ponto de parada pré-registrado.**
+2. **R-2, desvio não declarado.** O §11.8 aplica o §5.1 a D4 sem mudança. Em N = 10 a largura de D4 é 0,0243 dB (ranks 1 a 10 = amplitude), acima do alvo: a série deveria ir a N = 20. H3.4 não depende de N; a precisão e o poder de D3→D4 sim. D4b atingiu o alvo (0,0090 dB). H3b tem N = 10 fixado no §11.14.4.
+3. **Data do §5.2.** O cabeçalho diz "Data: 2026-09-09", mas o texto só entra no histórico em `aa79cf9`, **2026-09-20T22:46:35−03:00**, 4 minutos depois do início do segundo bloco de D3 e antes do seu fim. O primeiro código versionado com Fligner-Killeen é de 2026-10-05 (`f66123e`); o `analise_dispersao.py` de 2026-09-09 não faz teste de escala. A afirmação "não foi computado nenhum teste de escala antes desta especificação" é declaração do autor, **não verificável pelo git**. O que o histórico prova é que o commit antecede os dados de D3 com N = 20. A entrada "2026-09-09 — Erro no plano estatístico" deste caderno também cita `aa79cf9` como de 09-09.
+4. **Defeito upstream de comportamento indefinido, presente em todos os degraus.** Em 2026-10-16, `lholland-amd` (Leif Van Holland) abriu no `harry7557558/vksplat` o PR #1, sobre o commit-base `b3ad2b0`: `executeComputeSSIMGradient` empurra 12 bytes de *push constants* (`3*sizeof(Uniform32_t)`) e o `ssim.slang` lê o quarto campo, `gradWeightSSIM`, no offset 12. Conferido no clone do fork: `gs_trainer.cpp:670` tem `3*sizeof(Uniform32_t)` em D0, D3, D4 e D4b. O autor do PR relata efeito em SSIM, LPIPS e relocações com MCMC numa R9700 com driver proprietário. **Não testado aqui.** No teste de estágios, `v_pixel_state` deu 1 hash em todas as repetições de D3 e D4, mais compatível com valor constante naquela condição. Entra no texto como candidata não testada à fonte residual e como ameaça à validade (afeta todos os degraus igualmente se o valor for constante). O mesmo contribuidor abriu o PR #2 (seleção da família de filas), sem relação com numérica. **A afirmação "o `vksplat` tem 0 issues e 0 PRs" deixou de valer em 2026-10-16.**
+5. **Análises pré-registradas que nunca tinham sido reportadas,** calculadas agora: IC da mediana por Le Boudec (Tabela 4 da monografia) e Shapiro-Wilk (Apêndice C). Shapiro-Wilk rejeita a normalidade só em D4 (W = 0,7197, p = 0,0015), pela `run001` (27,0165 contra 26,9922–26,9999 das outras nove).
+6. **A sensibilidade "mesmo estrato" é favorável por construção.** O estrato `run020`–`029` de D3 é o bloco de maior IQR (0,0477 dB). As análises D3(C)×D4 e D3(C)×D4b são declaradas no texto como favoráveis por construção, justificadas pelo ambiente e não pela dispersão.
+7. **Verificação exploratória de comparações múltiplas,** feita na redação e declarada como tal: com Bonferroni sobre as 9 comparações da Tabela 5 (0,05/9 ≈ 0,0056), D3→D4 (p = 2,2·10⁻³) e D3→D4b (6,1·10⁻⁴) passam; H3b × D4b (0,0139) não.
+
+### Pendências de bibliografia resolvidas nesta sessão
+
+Todas as referências citadas foram conferidas em fonte primária em 2026-10-18 (API do arXiv, Crossref, DataCite, PMLR, GitHub, registro Khronos, documentação do Slang e do PyTorch, cópia de autor de Hoefler e Belli). Em particular:
+- **`percent_dense=1e-5`:** **não está no corpo** da issue #89; está no comentário do próprio autor da issue (SJoJoK, 2023-08-14T08:56:51Z), que diz tê-lo levado a 1e-5. O corpo menciona alterações de `position_lr`, `scaling_lr`, `lambda_dssim` e `percent_dense`. Pendência 6 fechada.
+- **Citações literais da #89, #2996 e do PR #970 reverificadas** (pendência 5 fechada). A conta `Snosixtyboo` é COLLABORATOR do repositório e assina "Bernhard"; a identidade com Kerbl é inferência e ficou como [CONFIRMAR]. `maturk` é COLLABORATOR do nerfstudio. `jeffdaily` declara AMD no perfil. O texto atual do PR #970 (atualizado em 2026-10-11) não tem as crases das citações registradas em 2026-08-26.
+- **NerfBaselines v2, FreeTimeGS++ v3 e Efron e Tibshirani** entraram nas referências da monografia (pendência 3 e "anteriores"; o `fichamento.md` **não** foi atualizado). Nas duas obras, zero ocorrências de `atomic`, `nondetermin`, `determinis`, `associativ` e `floating point` no HTML do arXiv.
+- **Limiar de H2 conferido nas fontes:** gsplat, Tabela 1 (29,00 × 28,95) e Tabela 2 (+0,11, +0,18, +0,03); Mip-Splatting v1, Tabela 4 (27,79 × 27,70 do 3DGS retreinado).
+- **Artigo do VkSplat:** "5 times ... with 90% confidence interval" confirmado (seção 5.1). A frase *"identical PSNR, SSIM, LPIPS compared to GSplat"*, registrada no fichamento A.3, **não foi encontrada** no texto do arXiv v1 e não é citada.
+- Hoefler e Belli: citações conferidas na cópia de autor, com páginas (p. 4, 5 e 10). O bootstrap continua ancorado em Efron e Tibshirani.
+- Efron e Tibshirani: o DOI 10.1201/9780429246593 consta no Crossref com ano 1994 (Chapman and Hall/CRC); a edição citada por Hoefler e Belli é de 1993. Ficou [CONFIRMAR].
+- Guia de normalização de trabalhos acadêmicos da UFC (PDF de 2022-05-17) lido para os pré-textuais: resumo de 150 a 500 palavras; ficha catalográfica gerada pelo discente no módulo CATALOG!.
+
+### Decisões editoriais
+
+- **Estrutura** conforme o pedido, sem mudança de capítulos. Numeração contínua por tipo: Quadros 1–6, Tabelas 1–11, Figuras 1–6 no corpo; nos apêndices, numeração com a letra (Quadro A.1, Tabela B.1 etc.).
+- **Três estatutos** declarados em cada afirmação forte: pré-registrada, exploratória, inferência. Quadro 6 da Discussão resume a força de cada conclusão.
+- **Entrou no corpo:** protocolo, cronologia do pré-registro com horários (Tabela 1), ambiente e estratos, escada, estatística, desvios resumidos, todos os resultados positivos e negativos, o argumento repetibilidade × estabilidade, as implicações para comparações publicadas, ameaças à validade (inclusive repositório privado como problema de verificabilidade).
+- **Foi para apêndice:** tabela completa de desvios, resultados por execução com estrato e prefixo de hash, Shapiro-Wilk e Q-Q, commits, T0 e V0–V5, cronologia do ambiente, detalhes e calibração do diagnóstico pareado.
+- **Ficou fora:** depuração do harness (ANSI, quatro tentativas), reinstalação do SO, erros de colagem, erros de estimativa de prazo, a trava do teste de estágios (citada em uma frase só por explicar o patch do binding), a cópia dos `.ply` para o HD, o agente de originalidade. O erro da folga de §11.2 entrou como correção e limitação, porque mudou um resultado e motivou D4b.
+- **R-1 e R-2** foram nomeados assim para não colidir com a numeração D-1 a D-13 do pré-registro.
+- **Nenhuma alegação de descoberta, de pioneirismo ou de ineditismo.** O posicionamento frente ao FreeTimeGS++ usa a dimensão de semente estreitada ("semente fixa × semente variável com inicialização fixa num experimento"). Frente ao NerfBaselines, a dimensão de semente ficou em aberto.
+- **Não se afirma que o README é a única lista de testes:** o texto diz que o README do commit-base não lista RDNA 4; o PR #2 de terceiros mostra execuções numa Radeon AI PRO R9700 com RADV, e por isso nada no texto alega "primeiro treino em RDNA 4".
+- Vocabulário fixado no Quadro 1 (execuções nominalmente idênticas, estocasticidade algorítmica, não-determinismo de execução, repetibilidade, reprodutibilidade das métricas, estabilidade, interpretabilidade). "Nominalmente idênticas" inclui o ambiente só a partir do congelamento; onde D0 é descrito, os dois estratos são mencionados.
+- O humanizer foi aplicado durante a redação e numa passada de revisão: sem travessões na prosa (mantidos só onde a ABNT os exige, em legendas, títulos de apêndice e subalíneas), sem negrito de ênfase, sem vocabulário de marketing; afirmações, números e ressalvas foram conferidos depois.
+
+### [CONFIRMAR] que ficaram no texto
+
+- Nome completo do autor; centro ou campus e departamento do curso; cidade; título (provisório, a validar com o Prof. Gilvan); nome completo e titulação do orientador; banca e data de aprovação; ficha catalográfica (CATALOG!); dedicatória, agradecimentos e epígrafe.
+- Disponibilização pública do repositório do trabalho e do fork, ou cópia datada, para a anterioridade do pré-registro ser verificável.
+- Versões de PyTorch e `torchmetrics` do ambiente virtual da avaliação (não registradas por execução). Também não registrados: versão da GLM e SHA do `360_v2.zip` (declarados no Apêndice E, sem marcador).
+- Referências: paginação de Bouthillier et al. (MLSys 2021); número, local e paginação do Eurographics 2026 (VkSplat); ano e editora de Efron e Tibshirani; identidade da conta `Snosixtyboo`.
+
+### Riscos que continuam abertos
+
+- **O Prof. Gilvan continua sem registro de ter validado o tema e o título.** É a pendência mais antiga do projeto.
+- R-1 e R-2 precisam ser incorporados ao pré-registro, por entrada datada acrescentada, se o aluno concordar. A monografia já os declara.
+- O `fichamento.md` e o `PLANO.md` (§2.1.1, §2.1.5, §2.5, §9) continuam desatualizados em relação à monografia.
+- FreeTimeGS++ (arXiv:2605.03337) e o protocolo de semente do NerfBaselines v2 continuam a monitorar até o depósito.
+- O PR #1 do VkSplat oferece um teste barato da candidata à fonte residual; não foi executado.
+- Migração para LaTeX/abntex2 e paginação das listas e do sumário ainda por fazer.
+
 ## Estado em 2026-10-07 — ponto de entrada para sessão nova
 
 ### Atualização de 2026-10-07: ler isto primeiro
+
+> **Acréscimo de 2026-10-18:** a monografia foi redigida (capítulos 1 a 7, apêndices e referências em `pivo-reprodutibilidade-3dgs/monografia/`). Ver a entrada "2026-10-18 — Monografia redigida", logo acima desta seção, inclusive os desvios R-1 e R-2 e a data do §5.2 encontrados na auditoria.
 
 O restante desta seção foi escrito em 2026-09-25 e está **superado nos pontos abaixo**. Em divergência, este bloco e as entradas datadas de 2026-10-01 a 2026-10-07 prevalecem.
 
@@ -2789,7 +2884,7 @@ Ver a entrada de 2026-10-16. As de 2026-10-15 registram que **D4 zerou de 90 a 9
 2. ~~D4b~~ **feito** em 2026-10-16;
 3. ~~diagnóstico de `.ply` em D3~~ **feito** em 2026-10-16, como diagnóstico pareado de D3, D4 e D4b, com validação e calibração. Ver a entrada de mesmo título;
 4. ~~H4~~ **declarada não executada** em 2026-10-16, por decisão do aluno, com os motivos do `PLANO.md` §5 e do pré-registro §8 (PNG/JPEG, LPIPS);
-5. **H3b: série feita** em 2026-10-16. **Sustentada**, com aumento sustentado sobre D4b; leitura de instabilidade. **Falta o controle placebo do §11.15** (`PLACEBO=1 bash run_h3b.sh 0 2`, ~45 min), registrado antes de rodar;
+5. ~~H3b~~ **feito** em 2026-10-16/18. **Sustentada**, com aumento sustentado sobre D4b; leitura de instabilidade. **O controle placebo do §11.15 mostrou o setter inócuo**, e o aumento é atribuído ao bit;
 6. cópia em nuvem dos `.ply`.
 
 <!-- plano anterior, de 2026-10-05, mantido como registro:

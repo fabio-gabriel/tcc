@@ -1,0 +1,326 @@
+\chapter{RESULTADOS POR EXECUÇÃO}\label{md:sec:B}
+
+Este apêndice foi gerado por \code{monograf\allowbreak{}ia/\allowbreak{}figuras/\allowbreak{}gerar\_\allowbreak{}figuras.\allowbreak{}py} a partir dos arquivos \code{eval.\allowbreak{}json}, \code{train.\allowbreak{}json}, \code{env.\allowbreak{}json}, \code{ambiente.\allowbreak{}json} e \code{manifest.\allowbreak{}tsv} de cada execução em \code{dados/}. PSNR, SSIM e LPIPS são médias sobre as 24 imagens de validação, em precisão total do \code{eval.\allowbreak{}json}, arredondadas aqui a quatro casas. O LPIPS-VGG está sob a convenção de normalização herdada do pipeline do 3DGS (\code{normalize=\allowbreak{}False} sobre imagens em [0, 1]); o LPIPS-Alex, sob a convenção pretendida (\code{normalize=\allowbreak{}True}). O hash é o prefixo de 12 caracteres do SHA-256 do \code{splat.\allowbreak{}ply}; o valor completo está no \code{manifest.\allowbreak{}tsv} da série.
+
+A coluna Estrato identifica o ambiente de software de cada execução: A, kernel \code{7.\allowbreak{}0.\allowbreak{}0-\allowbreak{}30-\allowbreak{}generic} (sem \code{ambiente.\allowbreak{}json}; \code{libc6} 2.39-0ubuntu8.8 segundo o histórico de pacotes registrado no caderno de campo em 2026-09-21); B, kernel \code{7.\allowbreak{}0.\allowbreak{}0-\allowbreak{}31-\allowbreak{}generic}, mesmo \code{libc6} de A (sem \code{ambiente.\allowbreak{}json}); C, kernel \code{-\allowbreak{}31}, boot \code{1a08d41c}, \code{libc6} 2.39-0ubuntu8.9; D, boot \code{8d0e782c}; E, boot \code{d6ccf370}. Em C, D e E o kernel, o \code{libc6} e o Mesa (\code{mesa-\allowbreak{}vulkan-\allowbreak{}drivers} 25.2.8-0ubuntu0.24.04.2) são os mesmos; mudam o boot e a data. O Mesa foi o mesmo em todas as execuções (Apêndice E).
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D0}\label{md:Tabela:B.1}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & A & 27,2530 & 0,8635 & 0,0764 & 0,1075 & 5.783.383 & 837,1 & \code{24235eaf3131} \\
+run001 & A & 27,3068 & 0,8635 & 0,0767 & 0,1075 & 5.770.007 & 830,8 & \code{b36f4c815e2f} \\
+run002 & A & 27,3676 & 0,8639 & 0,0766 & 0,1077 & 5.739.139 & 830,1 & \code{6c84572543fd} \\
+run003 & A & 27,3621 & 0,8638 & 0,0769 & 0,1076 & 5.810.734 & 833,4 & \code{16bab9d1257e} \\
+run004 & A & 27,3591 & 0,8645 & 0,0767 & 0,1072 & 5.726.222 & 828,7 & \code{636ba3a53c97} \\
+run005 & A & 27,3717 & 0,8641 & 0,0760 & 0,1070 & 5.810.611 & 840,7 & \code{b83d303a1968} \\
+run006 & A & 27,3719 & 0,8639 & 0,0768 & 0,1081 & 5.720.111 & 833,7 & \code{e41074510a07} \\
+run007 & A & 27,3833 & 0,8648 & 0,0759 & 0,1071 & 5.804.739 & 844,0 & \code{f4dcfc6f638b} \\
+run008 & A & 27,4156 & 0,8648 & 0,0763 & 0,1074 & 5.776.241 & 837,0 & \code{8f6d3174638d} \\
+run009 & A & 27,3162 & 0,8643 & 0,0768 & 0,1078 & 5.794.726 & 838,3 & \code{5602b15cb383} \\
+run010 & A & 27,3959 & 0,8647 & 0,0760 & 0,1070 & 5.822.886 & 842,7 & \code{5b932b20180a} \\
+run011 & A & 27,4435 & 0,8646 & 0,0761 & 0,1071 & 5.782.172 & 833,5 & \code{7c365df410fe} \\
+run012 & A & 27,2758 & 0,8630 & 0,0769 & 0,1079 & 5.791.185 & 834,1 & \code{6413adc7d871} \\
+run013 & A & 27,3579 & 0,8636 & 0,0772 & 0,1083 & 5.680.208 & 822,7 & \code{3d3454faf55a} \\
+run014 & A & 27,3371 & 0,8634 & 0,0763 & 0,1074 & 5.766.175 & 833,7 & \code{d8e85d9f780f} \\
+run015 & A & 27,3606 & 0,8636 & 0,0766 & 0,1074 & 5.769.507 & 835,9 & \code{7a2b59693496} \\
+run016 & A & 27,3537 & 0,8637 & 0,0762 & 0,1071 & 5.814.065 & 834,8 & \code{615f153ec326} \\
+run017 & A & 27,4224 & 0,8642 & 0,0760 & 0,1069 & 5.789.549 & 833,6 & \code{de3233e80663} \\
+run018 & A & 27,3936 & 0,8646 & 0,0765 & 0,1072 & 5.793.104 & 833,2 & \code{96a352efd690} \\
+run019 & A & 27,3296 & 0,8639 & 0,0763 & 0,1075 & 5.736.219 & 826,8 & \code{2724b5e1f9bd} \\
+run020 & C & 27,3869 & 0,8643 & 0,0765 & 0,1075 & 5.826.077 & 836,7 & \code{addc16bc326a} \\
+run021 & C & 27,3209 & 0,8634 & 0,0771 & 0,1081 & 5.748.392 & 828,4 & \code{35f518147b55} \\
+run022 & C & 27,4013 & 0,8647 & 0,0763 & 0,1067 & 5.776.984 & 829,8 & \code{7dd2983023be} \\
+run023 & C & 27,3498 & 0,8633 & 0,0772 & 0,1082 & 5.696.207 & 825,6 & \code{190eddb30577} \\
+run024 & C & 27,3966 & 0,8645 & 0,0761 & 0,1070 & 5.777.902 & 835,8 & \code{142672b1541a} \\
+run025 & C & 27,4032 & 0,8647 & 0,0758 & 0,1066 & 5.815.148 & 836,2 & \code{63825860bd13} \\
+run026 & C & 27,3356 & 0,8636 & 0,0759 & 0,1074 & 5.766.185 & 831,3 & \code{4b8957e63e54} \\
+run027 & C & 27,3560 & 0,8637 & 0,0761 & 0,1073 & 5.777.771 & 834,0 & \code{a8549907c153} \\
+run028 & C & 27,3528 & 0,8637 & 0,0765 & 0,1074 & 5.732.573 & 829,6 & \code{37f0ad69e916} \\
+run029 & C & 27,3445 & 0,8637 & 0,0763 & 0,1073 & 5.773.687 & 830,5 & \code{05382d511058} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D0/}. Commit do fork em todas as execuções da série: \code{3a5c0d97a6}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D1}\label{md:Tabela:B.2}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & A & 27,3901 & 0,8637 & 0,0760 & 0,1076 & 5.784.364 & 836,2 & \code{30402b675be0} \\
+run001 & A & 27,3592 & 0,8639 & 0,0759 & 0,1073 & 5.813.497 & 840,4 & \code{491d696d32e8} \\
+run002 & A & 27,3882 & 0,8638 & 0,0761 & 0,1072 & 5.804.251 & 836,7 & \code{ca1243af9e0f} \\
+run003 & A & 27,4284 & 0,8641 & 0,0756 & 0,1072 & 5.836.549 & 841,4 & \code{8d83019bc69c} \\
+run004 & A & 27,3880 & 0,8637 & 0,0759 & 0,1073 & 5.782.411 & 837,9 & \code{847950a2fa95} \\
+run005 & A & 27,3486 & 0,8638 & 0,0759 & 0,1073 & 5.796.839 & 836,7 & \code{8e566f85dc93} \\
+run006 & A & 27,4285 & 0,8641 & 0,0758 & 0,1069 & 5.777.296 & 833,2 & \code{9ac74c49a694} \\
+run007 & A & 27,3389 & 0,8635 & 0,0760 & 0,1075 & 5.815.413 & 842,5 & \code{3718a6af82fb} \\
+run008 & A & 27,4200 & 0,8639 & 0,0759 & 0,1073 & 5.787.810 & 837,4 & \code{646b52a6965b} \\
+run009 & A & 27,3514 & 0,8634 & 0,0763 & 0,1075 & 5.791.858 & 840,1 & \code{366330a1932e} \\
+run010 & A & 27,3900 & 0,8640 & 0,0760 & 0,1067 & 5.832.394 & 835,9 & \code{a668185766f4} \\
+run011 & A & 27,3866 & 0,8638 & 0,0760 & 0,1073 & 5.809.350 & 837,6 & \code{1e467176a452} \\
+run012 & A & 27,3751 & 0,8637 & 0,0759 & 0,1072 & 5.804.587 & 836,7 & \code{6989f0a8d03b} \\
+run013 & A & 27,3750 & 0,8641 & 0,0759 & 0,1073 & 5.793.419 & 835,8 & \code{f0ec73d0b949} \\
+run014 & A & 27,3764 & 0,8636 & 0,0763 & 0,1072 & 5.794.349 & 834,7 & \code{7f600ce493dc} \\
+run015 & A & 27,3275 & 0,8634 & 0,0765 & 0,1076 & 5.786.831 & 836,7 & \code{aedafac4a1c3} \\
+run016 & A & 27,2982 & 0,8637 & 0,0760 & 0,1075 & 5.806.329 & 834,9 & \code{eaabe32bb9cb} \\
+run017 & A & 27,3914 & 0,8638 & 0,0760 & 0,1072 & 5.788.755 & 834,7 & \code{2d9a07069830} \\
+run018 & A & 27,3988 & 0,8641 & 0,0760 & 0,1072 & 5.801.776 & 833,8 & \code{522b20ca1917} \\
+run019 & A & 27,3833 & 0,8638 & 0,0760 & 0,1074 & 5.806.787 & 835,1 & \code{0417f8c592e9} \\
+run020 & C & 27,4100 & 0,8640 & 0,0758 & 0,1070 & 5.804.063 & 838,4 & \code{aa85eef7c04e} \\
+run021 & C & 27,4134 & 0,8643 & 0,0756 & 0,1068 & 5.813.626 & 837,6 & \code{6be038beaa38} \\
+run022 & C & 27,3419 & 0,8634 & 0,0764 & 0,1077 & 5.776.169 & 837,0 & \code{a81bf5a21e0a} \\
+run023 & C & 27,3920 & 0,8639 & 0,0759 & 0,1072 & 5.813.600 & 836,4 & \code{0ddab0459959} \\
+run024 & C & 27,3664 & 0,8636 & 0,0760 & 0,1075 & 5.776.974 & 834,7 & \code{b51ee722ad46} \\
+run025 & C & 27,3824 & 0,8639 & 0,0760 & 0,1072 & 5.788.109 & 835,2 & \code{bfe4df4abd7e} \\
+run026 & C & 27,4097 & 0,8639 & 0,0761 & 0,1071 & 5.800.581 & 838,2 & \code{8a62910eb477} \\
+run027 & C & 27,3993 & 0,8640 & 0,0762 & 0,1072 & 5.780.426 & 834,3 & \code{0271534fee14} \\
+run028 & C & 27,3585 & 0,8638 & 0,0759 & 0,1074 & 5.800.718 & 838,1 & \code{dfb630393310} \\
+run029 & C & 27,3441 & 0,8635 & 0,0763 & 0,1076 & 5.808.556 & 835,9 & \code{04055517e0e0} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D1/}. Commit do fork em todas as execuções da série: \code{4cb921a82f}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D2}\label{md:Tabela:B.3}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & A & 27,3751 & 0,8637 & 0,0760 & 0,1075 & 5.802.062 & 827,7 & \code{39474c3057b3} \\
+run001 & A & 27,4164 & 0,8638 & 0,0758 & 0,1071 & 5.789.332 & 826,9 & \code{b8674bcdd9b3} \\
+run002 & A & 27,3617 & 0,8638 & 0,0760 & 0,1072 & 5.787.280 & 822,0 & \code{ce8e236beb53} \\
+run003 & A & 27,4187 & 0,8640 & 0,0760 & 0,1072 & 5.796.256 & 823,0 & \code{36c8e47640af} \\
+run004 & A & 27,3358 & 0,8635 & 0,0763 & 0,1076 & 5.753.133 & 824,2 & \code{51037f841365} \\
+run005 & A & 27,3676 & 0,8640 & 0,0756 & 0,1068 & 5.763.994 & 823,5 & \code{a77080e11d4b} \\
+run006 & A & 27,4272 & 0,8640 & 0,0755 & 0,1072 & 5.807.383 & 828,8 & \code{dcf80347c957} \\
+run007 & A & 27,3707 & 0,8635 & 0,0763 & 0,1077 & 5.787.513 & 824,7 & \code{fa9c7e553051} \\
+run008 & A & 27,3815 & 0,8637 & 0,0764 & 0,1075 & 5.807.120 & 829,2 & \code{cf680733fd1d} \\
+run009 & A & 27,3779 & 0,8638 & 0,0761 & 0,1073 & 5.793.861 & 826,2 & \code{4a91ff521f3e} \\
+run010 & A & 27,3634 & 0,8636 & 0,0764 & 0,1075 & 5.769.229 & 823,2 & \code{b0500a221099} \\
+run011 & A & 27,3790 & 0,8637 & 0,0760 & 0,1073 & 5.818.825 & 827,1 & \code{712ee35707c1} \\
+run012 & A & 27,2702 & 0,8628 & 0,0771 & 0,1084 & 5.782.442 & 827,1 & \code{071a3115f8b8} \\
+run013 & A & 27,4505 & 0,8646 & 0,0755 & 0,1067 & 5.783.398 & 827,4 & \code{499c4a885500} \\
+run014 & A & 27,4084 & 0,8643 & 0,0755 & 0,1067 & 5.831.927 & 829,0 & \code{872827812494} \\
+run015 & A & 27,4135 & 0,8643 & 0,0757 & 0,1071 & 5.797.700 & 829,0 & \code{ea916c5be004} \\
+run016 & A & 27,4019 & 0,8642 & 0,0757 & 0,1070 & 5.802.249 & 824,3 & \code{b9fadfa481b3} \\
+run017 & A & 27,4326 & 0,8642 & 0,0757 & 0,1069 & 5.794.937 & 826,4 & \code{f5e06cb28543} \\
+run018 & A & 27,3754 & 0,8639 & 0,0759 & 0,1071 & 5.788.322 & 826,1 & \code{92f369192ca5} \\
+run019 & A & 27,3903 & 0,8637 & 0,0762 & 0,1073 & 5.795.261 & 824,1 & \code{823321d6cfc3} \\
+run020 & C & 27,3806 & 0,8637 & 0,0760 & 0,1072 & 5.827.106 & 828,7 & \code{36961f1371f2} \\
+run021 & C & 27,3870 & 0,8637 & 0,0763 & 0,1075 & 5.779.655 & 824,6 & \code{b1af9616ded8} \\
+run022 & C & 27,4119 & 0,8645 & 0,0756 & 0,1069 & 5.825.092 & 831,3 & \code{5296db312eed} \\
+run023 & C & 27,3402 & 0,8641 & 0,0756 & 0,1071 & 5.805.901 & 832,0 & \code{71c9f9793349} \\
+run024 & C & 27,3926 & 0,8639 & 0,0759 & 0,1071 & 5.793.916 & 829,2 & \code{3cc3fcaa5f31} \\
+run025 & C & 27,3770 & 0,8639 & 0,0762 & 0,1073 & 5.804.134 & 824,8 & \code{0a6c52614a2b} \\
+run026 & C & 27,3565 & 0,8636 & 0,0760 & 0,1075 & 5.774.424 & 825,2 & \code{c916fa20e97d} \\
+run027 & C & 27,3491 & 0,8637 & 0,0764 & 0,1073 & 5.795.038 & 830,5 & \code{722a6c54ed53} \\
+run028 & C & 27,3813 & 0,8639 & 0,0759 & 0,1072 & 5.805.165 & 829,5 & \code{bebbdab1a3ee} \\
+run029 & C & 27,3217 & 0,8637 & 0,0761 & 0,1074 & 5.763.684 & 827,8 & \code{d92f34b209ed} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D2/}. Commit do fork em todas as execuções da série: \code{b395759efa}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D3}\label{md:Tabela:B.4}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & A & 27,3798 & 0,8637 & 0,0759 & 0,1072 & 5.797.691 & 942,8 & \code{2d45ebd6de2b} \\
+run001 & A & 27,3985 & 0,8638 & 0,0759 & 0,1072 & 5.799.596 & 940,8 & \code{df958f5db100} \\
+run002 & A & 27,3856 & 0,8639 & 0,0760 & 0,1072 & 5.810.154 & 943,4 & \code{e4bc9f88fa8e} \\
+run003 & A & 27,3462 & 0,8637 & 0,0763 & 0,1072 & 5.789.454 & 944,8 & \code{392844f2e1fe} \\
+run004 & A & 27,3633 & 0,8635 & 0,0761 & 0,1074 & 5.807.703 & 941,3 & \code{081721d940b6} \\
+run005 & A & 27,3935 & 0,8636 & 0,0762 & 0,1075 & 5.784.685 & 937,5 & \code{2bc7cb589862} \\
+run006 & A & 27,3896 & 0,8634 & 0,0764 & 0,1076 & 5.757.313 & 934,5 & \code{3981dd9359be} \\
+run007 & A & 27,3903 & 0,8640 & 0,0762 & 0,1071 & 5.813.685 & 946,0 & \code{1ce9642a28cc} \\
+run008 & A & 27,3988 & 0,8639 & 0,0761 & 0,1073 & 5.802.609 & 942,0 & \code{c45d789559eb} \\
+run009 & A & 27,3947 & 0,8638 & 0,0759 & 0,1072 & 5.809.287 & 943,1 & \code{89738fefdbe2} \\
+run010 & B & 27,3931 & 0,8639 & 0,0760 & 0,1074 & 5.801.819 & 938,1 & \code{d0686e4aefa0} \\
+run011 & B & 27,3694 & 0,8636 & 0,0760 & 0,1075 & 5.826.676 & 941,1 & \code{fa5aef5932af} \\
+run012 & B & 27,3755 & 0,8636 & 0,0763 & 0,1074 & 5.796.220 & 940,6 & \code{18c013f4acc1} \\
+run013 & B & 27,4077 & 0,8642 & 0,0755 & 0,1068 & 5.809.653 & 941,9 & \code{0c92fb524e5f} \\
+run014 & B & 27,3806 & 0,8634 & 0,0762 & 0,1077 & 5.820.569 & 943,0 & \code{ae6b5884359b} \\
+run015 & B & 27,3927 & 0,8640 & 0,0760 & 0,1072 & 5.832.325 & 945,1 & \code{28b9d07d08ff} \\
+run016 & B & 27,3976 & 0,8640 & 0,0758 & 0,1069 & 5.792.717 & 941,1 & \code{dbfd731b9317} \\
+run017 & B & 27,3530 & 0,8640 & 0,0761 & 0,1071 & 5.780.340 & 938,9 & \code{a526cccd59c2} \\
+run018 & B & 27,3539 & 0,8635 & 0,0762 & 0,1073 & 5.811.589 & 942,2 & \code{57de4c624ad7} \\
+run019 & B & 27,4344 & 0,8640 & 0,0758 & 0,1068 & 5.787.390 & 932,5 & \code{d0ba5a2a35b6} \\
+run020 & C & 27,4000 & 0,8637 & 0,0759 & 0,1071 & 5.812.512 & 946,4 & \code{582cb52ec272} \\
+run021 & C & 27,3517 & 0,8640 & 0,0761 & 0,1069 & 5.810.709 & 941,6 & \code{8bf03ad45312} \\
+run022 & C & 27,4001 & 0,8637 & 0,0761 & 0,1076 & 5.792.106 & 946,9 & \code{6c61c1626615} \\
+run023 & C & 27,3868 & 0,8640 & 0,0757 & 0,1070 & 5.806.708 & 940,1 & \code{ef9abaf0ff7b} \\
+run024 & C & 27,4146 & 0,8640 & 0,0758 & 0,1071 & 5.818.287 & 945,3 & \code{e39626b35fc1} \\
+run025 & C & 27,3793 & 0,8637 & 0,0759 & 0,1073 & 5.822.009 & 945,0 & \code{6ebfa6a437e3} \\
+run026 & C & 27,3431 & 0,8637 & 0,0762 & 0,1071 & 5.808.308 & 949,6 & \code{a431f7f12e89} \\
+run027 & C & 27,3400 & 0,8635 & 0,0763 & 0,1074 & 5.798.835 & 944,4 & \code{2db9bb4db762} \\
+run028 & C & 27,3542 & 0,8635 & 0,0761 & 0,1076 & 5.817.768 & 945,9 & \code{29368d184c5c} \\
+run029 & C & 27,4087 & 0,8637 & 0,0760 & 0,1074 & 5.806.100 & 946,7 & \code{3f2a1b0331ce} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D3/}. Commit do fork em todas as execuções da série: \code{d222c47182}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D4}\label{md:Tabela:B.5}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & D & 26,9953 & 0,8472 & 0,0998 & 0,1309 & 5.940.143 & 870,8 & \code{9e9d31872f91} \\
+run001 & D & 27,0165 & 0,8471 & 0,0998 & 0,1312 & 5.940.245 & 872,9 & \code{655658a21263} \\
+run002 & D & 26,9992 & 0,8471 & 0,0998 & 0,1313 & 5.940.143 & 872,6 & \code{a9459c01fa32} \\
+run003 & D & 26,9922 & 0,8471 & 0,0999 & 0,1314 & 5.940.156 & 871,6 & \code{091b7686a018} \\
+run004 & D & 26,9955 & 0,8471 & 0,0998 & 0,1312 & 5.940.141 & 868,5 & \code{c744d9df9cff} \\
+run005 & D & 26,9946 & 0,8471 & 0,0998 & 0,1312 & 5.940.143 & 868,3 & \code{e424182ec62a} \\
+run006 & D & 26,9991 & 0,8471 & 0,0999 & 0,1313 & 5.940.216 & 867,2 & \code{90f30245a1b3} \\
+run007 & D & 26,9984 & 0,8472 & 0,0998 & 0,1312 & 5.940.163 & 870,3 & \code{63518cd806c6} \\
+run008 & D & 26,9999 & 0,8472 & 0,0998 & 0,1312 & 5.940.143 & 871,7 & \code{21bbbc4b2cf2} \\
+run009 & D & 26,9969 & 0,8471 & 0,0998 & 0,1313 & 5.940.143 & 868,6 & \code{1899327a659a} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D4/}. Commit do fork em todas as execuções da série: \code{22560858b0}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série D4b}\label{md:Tabela:B.6}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & E & 27,3553 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 873,2 & \code{1d04b80b7109} \\
+run001 & E & 27,3576 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 872,8 & \code{135ea810a923} \\
+run002 & E & 27,3492 & 0,8638 & 0,0759 & 0,1072 & 5.830.035 & 874,2 & \code{8674ea37337a} \\
+run003 & E & 27,3509 & 0,8638 & 0,0759 & 0,1072 & 5.830.035 & 874,7 & \code{354ef49418ae} \\
+run004 & E & 27,3514 & 0,8638 & 0,0759 & 0,1072 & 5.830.035 & 874,9 & \code{7cc98ecebea5} \\
+run005 & E & 27,3581 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 874,3 & \code{6d1eafd1ef4b} \\
+run006 & E & 27,3551 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 873,5 & \code{e3edab8d3881} \\
+run007 & E & 27,3559 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 870,6 & \code{e0a0acf9e357} \\
+run008 & E & 27,3536 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 867,6 & \code{2144d9a9e40b} \\
+run009 & E & 27,3526 & 0,8638 & 0,0759 & 0,1072 & 5.830.035 & 873,8 & \code{672036323849} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}D4b/}. Commit do fork em todas as execuções da série: \code{8942107f13}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série H3b}\label{md:Tabela:B.7}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & E & 27,3547 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 871,4 & \code{4b70c2256298} \\
+run001 & E & 27,3145 & 0,8637 & 0,0761 & 0,1072 & 5.862.539 & 875,7 & \code{1a30a8615d91} \\
+run002 & E & 27,3402 & 0,8638 & 0,0760 & 0,1070 & 5.847.767 & 876,6 & \code{14b49de68770} \\
+run003 & E & 27,3488 & 0,8638 & 0,0757 & 0,1071 & 5.843.927 & 875,4 & \code{c517e6126739} \\
+run004 & E & 27,3383 & 0,8636 & 0,0761 & 0,1073 & 5.839.997 & 868,6 & \code{d715604b5347} \\
+run005 & E & 27,3130 & 0,8633 & 0,0763 & 0,1074 & 5.829.634 & 875,5 & \code{18eaf97ffb51} \\
+run006 & E & 27,3511 & 0,8638 & 0,0758 & 0,1073 & 5.836.478 & 873,2 & \code{2b75886e4080} \\
+run007 & E & 27,2881 & 0,8631 & 0,0760 & 0,1074 & 5.854.848 & 873,2 & \code{83cc4bd81a2d} \\
+run008 & E & 27,3246 & 0,8636 & 0,0760 & 0,1074 & 5.866.007 & 876,8 & \code{fb3f23609799} \\
+run009 & E & 27,3365 & 0,8634 & 0,0761 & 0,1075 & 5.840.469 & 877,1 & \code{261cec09814c} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}H3b/}. Commit do fork em todas as execuções da série: \code{8942107f13}.}
+\end{tabelamd}
+
+\begin{tabelamd}{84pt}
+\ABNTEXfontereduzida\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.1175\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0973\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0848\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0952\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1371\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.0911\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1776\linewidth-2\tabcolsep\relax}}
+\multicolumn{9}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Resultados por execução da série Placebo}\label{md:Tabela:B.8}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endfirsthead
+\multicolumn{9}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Execução} & \hyphenpenalty=10000\relax\textbf{Estrato} & \hyphenpenalty=10000\relax\textbf{PSNR (dB)} & \hyphenpenalty=10000\relax\textbf{SSIM} & \hyphenpenalty=10000\relax\textbf{LPIPS-Alex} & \hyphenpenalty=10000\relax\textbf{LPIPS-VGG} & \hyphenpenalty=10000\relax\textbf{Gaussianas} & \hyphenpenalty=10000\relax\textbf{Tempo (s)} & \hyphenpenalty=10000\relax\textbf{Hash} \\
+\midrule
+\endhead
+\multicolumn{9}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+run000 & E & 27,3551 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 870,9 & \code{8c1371f96fc1} \\
+run001 & E & 27,3512 & 0,8638 & 0,0759 & 0,1072 & 5.830.035 & 871,7 & \code{64c4abc60ffc} \\
+run002 & E & 27,3573 & 0,8638 & 0,0759 & 0,1071 & 5.830.035 & 870,3 & \code{3b5ef0046e52} \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}H3b\_\allowbreak{}placebo/}. Commit do fork em todas as execuções da série: \code{8942107f13}.}
+\end{tabelamd}

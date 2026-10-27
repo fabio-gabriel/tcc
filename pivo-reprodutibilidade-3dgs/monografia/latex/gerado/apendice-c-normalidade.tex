@@ -1,0 +1,42 @@
+\chapter{DIAGNÓSTICO DE NORMALIDADE}\label{md:sec:C}
+
+O pré-registro (§5) previa o teste de Shapiro-Wilk e gráficos Q-Q do PSNR, em apêndice, apenas para documentar que a suposição de normalidade foi checada, e não assumida. A análise principal é não paramétrica de antemão e não depende deste diagnóstico. Os valores abaixo foram calculados em 2026-10-18 por \code{monograf\allowbreak{}ia/\allowbreak{}figuras/\allowbreak{}gerar\_\allowbreak{}figuras.\allowbreak{}py}.
+
+\begin{tabelamd}{72pt}
+\ABNTEXfontereduzida
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{\dimexpr 0.3151\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.1237\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2784\linewidth-2\tabcolsep\relax}>{\RaggedRight\arraybackslash}p{\dimexpr 0.2784\linewidth-2\tabcolsep\relax}}
+\multicolumn{4}{@{}l@{}}{\begin{minipage}[b]{0.99\linewidth}\addtocounter{table}{-1}\tabelacaption{Teste de Shapiro-Wilk sobre o PSNR de cada série}\label{md:Tabela:C.1}\end{minipage}} \\[2pt]
+\toprule
+\hyphenpenalty=10000\relax\textbf{Série} & \hyphenpenalty=10000\relax\textbf{N} & \hyphenpenalty=10000\relax\textbf{W} & \hyphenpenalty=10000\relax\textbf{p} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{r}{\textit{(continuação)}} \\
+\toprule
+\hyphenpenalty=10000\relax\textbf{Série} & \hyphenpenalty=10000\relax\textbf{N} & \hyphenpenalty=10000\relax\textbf{W} & \hyphenpenalty=10000\relax\textbf{p} \\
+\midrule
+\endhead
+\multicolumn{4}{r}{\textit{(continua)}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+D0 & 30 & 0,9771 & 0,7446 \\
+D1 & 30 & 0,9681 & 0,4883 \\
+D2 & 30 & 0,9571 & 0,2602 \\
+D3 & 30 & 0,9550 & 0,2293 \\
+D4 & 10 & 0,7197 & 0,0015 \\
+D4b & 10 & 0,9660 & 0,8515 \\
+H3b & 10 & 0,9186 & 0,3451 \\
+Placebo & 3 & 0,9706 & 0,6707 \\
+\end{longtable}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}<série>/\allowbreak{}run*/\allowbreak{}eval.\allowbreak{}json}.}
+\end{tabelamd}
+
+Ao nível de 0,05, o teste não rejeita a normalidade em nenhuma série, exceto D4. A rejeição em D4 é produzida por uma única execução, \code{run001}, com PSNR de 27,0165 dB, contra 26,9922 a 26,9999 dB das outras nove (Apêndice B). Com N = 10 e N = 3, o teste tem pouco poder, e a não rejeição não é evidência de normalidade.
+
+\begin{figure}[htbp]
+\caption{Gráficos Q-Q do PSNR contra a distribuição normal}\label{md:Figura:C.1}
+\centering
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{fig07_qq_normalidade.png}
+\fonte{elaborado pelo autor (2026), a partir de \code{dados/\allowbreak{}<série>/\allowbreak{}run*/\allowbreak{}eval.\allowbreak{}json}.}
+\nota{em cada painel, a reta é o ajuste de mínimos quadrados dos quantis; o título traz o valor p do teste de Shapiro-Wilk.}
+\end{figure}

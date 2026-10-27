@@ -1,0 +1,165 @@
+% =============================================================================
+% Monografia de TCC — versão LaTeX (abnTeX2), gerada a partir do Markdown.
+%
+% A fonte de verdade é o Markdown em ../*.md. Os arquivos em gerado/ são
+% produzidos por md2abntex.py e não devem ser editados à mão. Este arquivo
+% contém só o preâmbulo (formatação ABNT/UFC) e a ordem dos elementos.
+%
+% Compilação (de dentro de monografia/latex/):
+%   python3 md2abntex.py
+%   tectonic -X compile tcc.tex --keep-intermediates --keep-logs
+%   python3 md2abntex.py --verificar
+% =============================================================================
+
+\documentclass[12pt,oneside,a4paper,english,brazil]{abntex2}
+
+% --- Fontes: Guia UFC 4.1 c (Arial ou Times New Roman, 12 pt) ---------------
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setmonofont{lmmono10-regular.otf}[
+  BoldFont=lmmonolt10-bold.otf,
+  ItalicFont=lmmono10-italic.otf,
+  BoldItalicFont=lmmonolt10-boldoblique.otf]
+
+% --- Pacotes ------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{xurl}
+\graphicspath{{../figuras/}}
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdftitle={Reprodutibilidade em treino de 3D Gaussian Splatting},
+  pdfsubject={Trabalho de conclusão de curso -- Engenharia de Computação -- UFC},
+  pdfkeywords={3D Gaussian Splatting; reprodutibilidade; não-determinismo},
+}
+
+% --- Espaçamento e parágrafo: Guia UFC 4.3 ------------------------------------
+\OnehalfSpacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+% folga de último recurso, para trechos de código longos no meio do texto
+\setlength{\emergencystretch}{3em}
+
+% --- Títulos das seções: NBR 6024 ---------------------------------------------
+% primária: negrito, maiúsculas (já em maiúsculas no .md); secundária: negrito;
+% terciária: negrito e itálico; quaternária: itálico. Todas em 12 pt.
+\renewcommand{\ABNTEXchapterfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXchapterfontsize}{\normalsize}
+\renewcommand{\ABNTEXsectionfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsectionfont}{\rmfamily\bfseries\itshape}
+\renewcommand{\ABNTEXsubsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsubsectionfont}{\rmfamily\itshape}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\normalsize}
+\setsecnumdepth{subsection}
+\settocdepth{subsection}
+% sumário com a mesma tipografia dos títulos (NBR 6027)
+\renewcommand{\cftchapterfont}{\rmfamily\bfseries}
+\renewcommand{\cftsectionfont}{\rmfamily\bfseries}
+\renewcommand{\cftsubsectionfont}{\rmfamily\bfseries\itshape}
+
+% --- Legendas: título acima, 10 pt, espaço simples (Guia UFC 4.1 c, 4.9, 4.10)
+\captionnamefont{\ABNTEXfontereduzida}
+\captiontitlefont{\ABNTEXfontereduzida}
+\captionstyle[\raggedright]{}
+\setFloatSpacing{1}
+
+% --- Quadros: tipo de ilustração com lista própria ----------------------------
+\newcommand{\quadroname}{Quadro}
+\newcommand{\listofquadrosname}{LISTA DE QUADROS}
+\newfloat[chapter]{quadro}{loq}{\quadroname}
+\newlistof{listofquadros}{loq}{\listofquadrosname}
+\newlistentry{quadro}{loq}{0}
+\counterwithout{quadro}{chapter}
+\renewcommand{\cftquadroname}{\quadroname\space}
+\renewcommand*{\cftquadroaftersnum}{\hfill\textendash\hfill}
+\setlength{\cftquadroindent}{0pt}
+
+% Legendas fora de float, para tabelas e quadros que quebram de página. A
+% legenda vai numa célula do cabeçalho do longtable, que troca \caption pela
+% sua própria versão; por isso as legendas fixas usam uma cópia do \caption do
+% memoir, guardada antes.
+\let\tcccaption\caption
+\newfixedcaption[\tcccaption]{\tabelacaption}{table}
+\newfixedcaption[\tcccaption]{\quadrocaption}{quadro}
+
+% Bloco de tabela: espaço simples, 10 pt (a legenda vai no cabeçalho do longtable)
+% #1: altura mínima livre na página (legenda + cabeçalho + 1ª linha), calculada
+% pelo conversor; se não houver, a tabela começa na página seguinte.
+\newenvironment{tabelamd}[1]{%
+  \par\addvspace{0.5\onelineskip}%
+  \Needspace*{#1}%
+  \begingroup\SingleSpacing
+  \setlength{\LTpre}{2pt}\setlength{\LTpost}{2pt}%
+  \setlength{\LTleft}{0pt}\setlength{\LTright}{0pt plus 1fill}%
+}{%
+  \endgroup\par\addvspace{\onelineskip}%
+}
+
+% --- Alíneas e subalíneas: Guia UFC 4.7 (letras com recuo de 2 cm) ----------
+\newlist{alineasmd}{itemize}{2}
+\setlist[alineasmd,1]{labelindent=2cm,labelwidth=1.2em,labelsep=0.3em,
+  leftmargin=!,align=left,topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt}
+\setlist[alineasmd,2]{labelindent=0pt,labelwidth=0.7em,labelsep=0.4em,
+  leftmargin=!,align=left,topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt}
+
+% --- Referências: espaço simples, alinhadas à esquerda, uma linha em branco
+% entre elas (Guia UFC 4.3 a, f)
+\newenvironment{referenciasmd}{%
+  \begingroup\SingleSpacing\raggedright
+  \setlength{\parindent}{0pt}\setlength{\parskip}{\baselineskip}%
+}{\par\endgroup}
+
+% --- Paginação: número no canto superior direito, sem cabeçalho corrido
+% (NBR 14724 5.3; Guia UFC). Só o número, em 10 pt.
+\makepagestyle{tccpagina}
+\makeoddhead{tccpagina}{}{}{\ABNTEXfontereduzida\thepage}
+\makeevenhead{tccpagina}{}{}{\ABNTEXfontereduzida\thepage}
+\makeoddfoot{tccpagina}{}{}{}
+\makeevenfoot{tccpagina}{}{}{}
+
+% --- Comandos usados pelo conversor -------------------------------------------
+\DeclareRobustCommand{\code}[1]{\texttt{#1}}
+% Marca pendência do Markdown ([CONFIRMAR: ...]); some quando o .md for resolvido
+\DeclareRobustCommand{\confirmar}[1]{\textcolor{red}{[CONFIRMAR: #1]}}
+
+% =============================================================================
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+\renewcommand{\listfigurename}{LISTA DE FIGURAS}
+\renewcommand{\listtablename}{LISTA DE TABELAS}
+\renewcommand{\listadesiglasname}{LISTA DE ABREVIATURAS E SIGLAS}
+\renewcommand{\contentsname}{SUMÁRIO}
+
+% --- Elementos pré-textuais ---------------------------------------------------
+\pretextual
+\input{gerado/pretextuais}
+
+% --- Elementos textuais -------------------------------------------------------
+\textual
+\pagestyle{tccpagina}
+\input{gerado/textuais}
+
+% --- Elementos pós-textuais ---------------------------------------------------
+\postextual
+\input{gerado/referencias}
+
+\begin{apendicesenv}
+  % Nos apêndices a numeração das ilustrações e tabelas leva a letra: B.1, C.1
+  \counterwithin{figure}{chapter}
+  \counterwithin{table}{chapter}
+  \counterwithin{quadro}{chapter}
+  \input{gerado/apendices}
+\end{apendicesenv}
+
+\end{document}
