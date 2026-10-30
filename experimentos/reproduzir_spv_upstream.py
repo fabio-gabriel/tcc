@@ -47,7 +47,7 @@ USO (na Ubuntu)
         --out ~/tcc-runs/spv-repro
 
 Saida: <out>/reproducao.json e resumo no terminal. Copiar o JSON para
-`pivo-reprodutibilidade-3dgs/dados/toolchain/` — e dado de pesquisa (§7).
+`dados/toolchain/` — e dado de pesquisa (§7).
 """
 
 import argparse

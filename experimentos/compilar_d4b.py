@@ -47,7 +47,7 @@ USO (na Ubuntu)
 
 Saida: codigo 0 so se V2..V5 passarem e nao houver aviso do compilador.
 Relatorio em <out>/verificacao_d4b.json, a copiar para
-pivo-reprodutibilidade-3dgs/dados/toolchain/.
+dados/toolchain/.
 """
 
 import argparse

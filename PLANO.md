@@ -1,465 +1,432 @@
-# Plano do TCC: Renderização Neural em Hardware Heterogêneo
+# PLANO — Reprodutibilidade em treino de 3D Gaussian Splatting
 
-> Documento vivo: estado, cronograma, sprints, TODOs e decisões. Atualizar a cada sprint encerrado ou quando uma decisão importante for tomada. Para o papel de Claude e convenções estáveis do projeto, ver `CLAUDE.md`. Para fontes verificadas do experimento, ver `bibliografia/verificacao-experimento-rdna4.md` (versionado no repositório; substitui a memória persistente `reference_experimento_rdna4.md`, perdida em reinstall do Claude em 2026-08-06).
+> **Fonte de verdade do enquadramento científico (§2).** Em divergência com o `CLAUDE.md`, este arquivo prevalece.
 >
-> **Título completo do trabalho em §1.** O enquadramento científico está em **§2 — esta é a fonte de verdade** em caso de divergência com qualquer outro arquivo.
+> Criado em 2026-08-26, após três reenquadramentos sucessivos (2026-08-20, 2026-08-25, 2026-08-26) registrados em §6. **Ainda não validado com o orientador institucional.**
 
 ## 1. Identidade
 
-| Item | Valor |
+| Campo | Valor |
 |---|---|
-| Aluno | Fabio Gabriel |
-| Curso | Engenharia de Computação, UFC |
-| Orientador | Prof. Gilvan |
-| Tipo | Monografia bibliográfica + experimento próprio |
-| Norma de formatação | ABNT (NBR 6023, 10520, 14724) |
-| Formato de trabalho atual | Markdown (`.md`); migração futura para LaTeX (`abntex2`) |
-| Início efetivo do projeto | 2026-06-23 |
-| **Janela de execução (redefinida em 2026-08-20)** | **24/ago/2026 → 06/nov/2026** — 75 dias corridos, **10 semanas e 5 dias** |
-| **Depósito** | **06/nov/2026** (sexta-feira) — confirmado pelo aluno em 2026-08-20 |
-| Defesa | posterior ao depósito, data a definir — **fora** da janela de execução acima |
+| Curso / instituição | Engenharia de Computação, Universidade Federal do Ceará (UFC) |
+| Orientador institucional | Prof. Gilvan |
+| Depósito | **06/nov/2026** (data institucional; defesa e correções são posteriores) |
+| Janela útil | 2026-08-26 → 2026-11-06 — **10 semanas e 2 dias** |
+| Norma | ABNT: NBR 6023, NBR 10520, NBR 14724 |
+| Formato | Markdown, com migração futura para `abntex2` |
+| Tipo | Monografia com experimento próprio e intervenção de código de escopo limitado |
 
-### Título
+**Título de trabalho:**
 
-**Título de trabalho (definido em 2026-08-20):**
+> Reprodutibilidade em treino de 3D Gaussian Splatting: dispersão entre execuções, acumulação atômica não-associativa e a comparabilidade de resultados publicados
 
-> **Renderização neural em hardware heterogêneo: decomposição do custo de desempenho de backends agnósticos de fornecedor**
+**Títulos anteriores, mantidos como registro:**
 
-**Título em inglês (para o *abstract*, NBR 14724):**
+1. *Renderização Neural em Hardware Heterogêneo — Portabilidade e desempenho de NeRF/3DGS em GPUs AMD RDNA 4* (até 2026-08-20)
+2. *Renderização neural em hardware heterogêneo: decomposição do custo de desempenho de backends agnósticos de fornecedor* (2026-08-20 a 2026-08-26)
+3. *Um MLP fundido para campos neurais em backend agnóstico de fornecedor* (formulação de 2026-08-26, abandonada no mesmo dia — ver §6)
 
-> Neural rendering on heterogeneous hardware: decomposing the performance cost of vendor-agnostic backends
+## 2. Enquadramento científico
 
-**Título alternativo** (formulação anterior ao reenquadramento de §2, mantida como registro e como opção de retorno):
+### 2.1 Pergunta
 
-> Renderização Neural em Hardware Heterogêneo — Portabilidade e desempenho de NeRF/3DGS em GPUs AMD RDNA 4 (RX 9070 XT)
-
-Racional da escolha:
-
-- **Preserva o título principal já validado pelo Prof. Gilvan** ("Renderização neural em hardware heterogêneo"), mudando apenas o subtítulo. O objeto não mudou; o recorte ficou mais preciso
-- **"Decomposição" sinaliza análise, não benchmarking** — responde diretamente à crítica que motivou o reenquadramento (§2)
-- **"Custo de desempenho" nomeia o objeto sem prometer magnitude**, e portanto não envelhece a cada release de driver
-- **Omite deliberadamente** "AMD vs NVIDIA" / "CUDA vs ROCm" (é o enquadramento de comparação de produtos que foi abandonado), "RDNA 4" / "RX 9070 XT" (sob o novo enquadramento o hardware é estudo de caso, não objeto) e "3D Gaussian Splatting" (risco de execução: se o VkSplat não subir em RDNA 4 e o trabalho recair sobre Taichi/NeRF, o título continua verdadeiro)
-
-
-## 2. Enquadramento científico (reformulado em 2026-08-20)
-
-> **Motivação da reformulação.** O enquadramento anterior — "medir o gap CUDA × não-CUDA em 4 dimensões" — produzia um relatório de benchmarking, não uma contribuição científica. Duas fragilidades concretas: (a) a comparação original fazia variar **três fatores ao mesmo tempo** (hardware, backend e implementação), tornando qualquer diferença observada inatribuível; (b) as hipóteses afirmavam *magnitude* ("existe gap de X%"), que envelhece a cada release de driver, em vez de *mecanismo*, que generaliza. A crítica de "falta de produção de ciência", levantada por um segundo professor, procede contra o desenho anterior e é endereçada aqui.
-
-### Pergunta de pesquisa
-
-> **Qual é o custo de desempenho de adotar backends agnósticos de fornecedor (Vulkan, Taichi) em lugar de CUDA nativo em pipelines de renderização neural, e como esse custo se distribui entre os estágios do pipeline?**
+> **Quão reprodutíveis são as métricas de qualidade no treino de 3D Gaussian Splatting, e o que a dispersão entre execuções idênticas implica para a comparabilidade dos resultados publicados na área?**
 
 Sub-perguntas:
 
-1. O gap total observado entre uma execução CUDA nativa e uma execução em backend portátil pode ser **decomposto** em contribuições separáveis de hardware, backend e implementação?
-2. O custo de abstração é **uniforme** ao longo do pipeline, ou concentra-se em estágios com padrão de acesso irregular (ordenação, operações atômicas) frente a estágios dominados por GEMM densa?
-3. Qual a defasagem entre **suporte declarado** e **suporte efetivo** no stack de compute aberto (ROCm) para GPUs RDNA de consumo?
+1. Qual é a dispersão de PSNR, SSIM e LPIPS entre N execuções **idênticas** — mesma cena, mesma seed, mesmo commit, mesma máquina, mesma configuração?
+2. Essa dispersão se manifesta apenas nas métricas de imagem, ou também nos **parâmetros do modelo** (número de gaussianas, posições, escalas, opacidades)?
+3. A dispersão intra-configuração é maior ou igual ao menor delta de PSNR que a área apresenta como contribuição?
+4. Quais são as fontes de não-determinismo, e qual delas domina? Eliminar a dominante elimina a dispersão, e a que custo?
+5. Os valores de qualidade publicados pelos autores do VkSplat se reproduzem em hardware que eles não testaram (RDNA 4)?
 
-### Hipóteses (orientadas a mecanismo, não a magnitude)
+### 2.1.1 Correção de premissa — 2026-08-26, ler antes de escrever qualquer texto
 
-Cada hipótese abaixo declara explicitamente **o que a falsificaria** — critério ausente na versão anterior.
+A formulação inicial deste plano supunha que **a área não reporta dispersão** entre execuções, e que isso tornaria as comparações publicadas incomparáveis. **A premissa é falsa e foi falsificada em levantamento no mesmo dia.** De 5 trabalhos cujo corpo de texto foi examinado, **3 reportam dispersão**:
 
-- **H1, heterogeneidade do custo de abstração.** O custo de adotar um backend agnóstico de fornecedor **não é uniforme** ao longo do pipeline de 3DGS: concentra-se nos estágios dominados por ordenação e operações atômicas (tile binning, composição alpha) e é substancialmente menor nos estágios dominados por GEMM densa.
-  - *Falsificação:* se o overhead relativo por estágio for aproximadamente constante (dentro da variância medida), H1 é falsa e o custo de abstração é um fator multiplicativo global.
-- **H2, decomposição fatorial.** O gap total entre `gsplat`(CUDA)@NVIDIA e `VkSplat`(Vulkan)@AMD decompõe-se de forma aproximadamente separável em efeito de hardware, efeito de backend e efeito de implementação, estimáveis por contrastes **intra-máquina**.
-  - *Falsificação:* se a soma dos contrastes intra-máquina não reconstruir o gap total dentro da variância, existe interação não modelada entre os fatores — o que é resultado positivo e deve ser caracterizado, não descartado.
-- **H3, energia como função do backend.** Na **mesma** máquina e mesmo dataset, a energia por treinamento varia entre backends de forma não proporcional ao tempo de execução — isto é, o backend altera a eficiência energética além do que a diferença de tempo explica.
-  - *Falsificação:* se J/treinamento for aproximadamente proporcional ao tempo em todos os backends, H3 é falsa e a energia não acrescenta informação sobre o tempo.
-- **H4, assimetria do suporte declarado × efetivo.** A defasagem entre suporte declarado (matriz oficial do fornecedor) e suporte efetivo (o que compila, roda e produz resultado correto) no stack ROCm é **estruturalmente assimétrica** entre CDNA (datacenter) e RDNA (consumo), e não se reduz monotonicamente com o tempo.
-  - *Falsificação:* se, ao longo da janela de observação, os indicadores de defasagem em RDNA convergirem para os de CDNA, H4 é falsa.
-
-### Hierarquia de afirmações (por força de evidência)
-
-Decisão metodológica central: **não tentar blindar a comparação cross-vendor** — ela é inblindável (host de nuvem não-controlado, código distinto dos dois lados, drivers distintos). Em vez disso, hierarquizar:
-
-| Nível | Afirmação | Controle | Depende de |
+| Trabalho | Execuções | Dispersão | Seed |
 |---|---|---|---|
-| **Principal** | Custo do backend portátil frente ao nativo, **na mesma máquina**, mesmo dataset, mesmo commit | Total — apenas o backend varia | Uma máquina funcionando |
-| **Secundária** | Efeito do hardware com implementação constante (mesmo binário Vulkan em duas GPUs) | Parcial — host difere | Acesso às duas GPUs |
-| **Exploratória** | Comparação cross-vendor agregada (CUDA@NVIDIA × Vulkan@AMD) | Baixo — três fatores variam | Execução pareada completa |
-| **Bibliográfica** | H4, suporte declarado × efetivo | N/A — evidência documental datada | Nenhuma execução |
+| **3DGS-MCMC** (NeurIPS 2024) | 3 | σ (Apêndice B, Tab. 5) | *"for a given seed"* — seed por execução |
+| **VkSplat** (EG 2026) | **5** | **IC 90%** | não declarado no artigo |
+| **FreeTimeGS++** (arXiv:2605.03337) | **10** | média ± σ, com figura de distribuição | `seed = S + r` — **variam deliberadamente** |
+| Mip-Splatting (CVPR 2024) | 1 | não | não menciona |
+| gsplat (JMLR 2025) | 1 | não | não menciona |
 
-Consequência prática: **se o eixo cross-vendor desabar, o TCC permanece de pé** sobre o nível principal e o bibliográfico. O risco de naufrágio por falha de bring-up deixa de existir.
+O FreeTimeGS++ tem uma subseção inteira intitulada **"Secret 5: Single-run scores can hide run-to-run variation"**, com 10 execuções por cena, distribuição plotada, e **uma intervenção que reduz a variância** com custo/benefício medido — estruturalmente análoga ao eixo 2 deste trabalho. E o **NerfBaselines** (NeurIPS 2025 Datasets & Benchmarks, arXiv:2406.17345) já publicou a conclusão metodológica de que *"even tiny differences in the evaluation protocols ... can artificially boost the performance"*, levantando *"questions about the validity of quantitative comparisons performed in the literature"* — por causa de **protocolo de avaliação**, não de estocasticidade de treino.
 
-## 3. Caminho experimental escolhido
+**Escrever "a área não reporta dispersão" seria erro factual verificável em dez minutos por qualquer membro de banca.** Está proibido.
 
-O experimento é um **desenho fatorial**: em vez de comparar dois produtos, faz variar um fator por vez para permitir atribuição causal. Executa baselines existentes sob condições controladas e mede as 4 dimensões.
+### 2.1.3 O que se pode e o que não se pode alegar — 2026-08-26
 
-### Desenho fatorial (backend × hardware)
+Varredura de issues e PRs em `graphdeco-inria/gaussian-splatting`, `graphdeco-inria/diff-gaussian-rasterization`, `nerfstudio-project/gsplat`, `nerfstudio-project/nerfstudio` e `harry7557558/vksplat`.
 
-A célula decisiva é a **coluna da 5070 Ti**: ali o hardware é constante e apenas o backend varia, isolando o custo de abstração. Essa é a única comparação sob controle total, e é onde reside a afirmação principal do TCC.
+**Não se pode alegar descoberta nem identificação do fenômeno.** Ele é reconhecido pelos próprios autores e mantenedores:
 
-| Implementação / backend | RTX 5070 Ti (nuvem) | RX 9070 XT (bancada) | Contraste que habilita |
+- **Kerbl** (coautor do 3DGS), em `gaussian-splatting` #89, 2023-08-14: *"due to the way that the differentiable rasterizer is implemented, there will always be SOME randomness caused by GPU scheduling"*, e *"The GPU scheduling will cause random behavior, which was not a problem for us, this could only be avoided with a rigorous rewrite."* A issue foi **fechada sem correção**; usuários voltaram a relatar o problema em 2023-11, 2024-07, 2024-11 e 2025-07.
+- **`maturk`** (mantenedor de nerfstudio/gsplat), em `nerfstudio` #2996, 2024-03-11, dá a explicação mecanística completa: *"Many of the operations, most importantly the gradient passes, use CUDA atomics to accumulate gradients. These are inherently nondeterministic... For some types of atomic operations, the final result is unaffected by the order in which they are executed (for example, integer addition). However, floating-point addition which is in the gradient passes does not produce the same result when executed in a different order."*
+
+Se a monografia disser "este trabalho identifica que…", a banca acha a issue #89 em dois minutos.
+
+**O que a evidência sustenta, e é bastante:**
+
+1. **A lacuna de quantificação é real.** Três anos e meio após #89, com o fenômeno reconhecido por autores e mantenedores, o único dado numérico público é uma amplitude de 45 execuções num relato de usuário **com hiperparâmetros alterados** (`percent_dense=1e-5`) e sem N por configuração, média, desvio ou IC. Medir com N adequado, distribuição e IC é contribuição legítima.
+2. **Não existe modo determinístico.** Zero issues, PRs, flags ou branches propondo treino determinístico nos cinco repositórios — incluindo o `vksplat`, que tem **0 issues e 0 PRs** apesar de ser um backend Vulkan de treino 3DGS. Resultado negativo verificado.
+3. **A atribuição por ablação continua original.** Ninguém separou as fontes nem mediu o resíduo atribuível às atômicas.
+
+**Redação obrigatória:** deslocar a alegação de *descoberta* para *quantificação e atribuição*. O fenômeno é reconhecido desde 2023 e atribuído a atômicas de ponto flutuante em 2024, **mas permanece não quantificado**. Citar o reconhecimento em vez de escondê-lo é o que torna o trabalho robusto a arguição.
+
+> **Pendência de forma ABNT:** comentários em issue de repositório público são fonte primária legítima, mas exigem decisão de formato de citação (autor, data, plataforma, URL, data de acesso). Resolver antes do Cap. 2.
+
+### 2.1.4 Achado de terceiro que deve ser central, não nota de rodapé
+
+`nerfstudio-project/gsplat` **PR #970**, aberto em 2026-06-02 por **`jeffdaily`, engenheiro da AMD**, portando gsplat para ROCm/HIP. Citação literal do corpo do PR:
+
+> *"Matching CUDA's one-atomic-per-label granularity (not a per-lane fan-out) is load-bearing: the larger atomic count changes float accumulation order and pushed the `v_viewmats` gradient past gsplat's own test tolerance."*
+
+E sobre otimização numérica:
+
+> *"ROCm `-ffast-math` is more aggressive than CUDA's and perturbed ill-conditioned projection-covariance gradients past tolerance, so `FAST_MATH` defaults off on ROCm."*
+
+É evidência primária, de engenheiro do fornecedor, de que **trocar o backend altera a ordem de acumulação atômica o suficiente para violar as tolerâncias de teste do próprio projeto** — não por bug, mas por diferença estrutural do modelo de execução. Sustenta o mecanismo deste TCC com força que nenhuma referência acadêmica encontrada oferece.
+
+### 2.1.5 A reformulação que sobrevive
+
+> A dispersão entre execuções de 3DGS é reconhecida e ocasionalmente reportada, mas **sempre com a seed variando** — o que confunde **estocasticidade algorítmica** com **não-determinismo de execução**. Nenhum trabalho localizado isola o não-determinismo **a seed fixa**; nenhum atribui a causa a um mecanismo numérico específico; nenhum mede o custo de eliminá-lo.
+
+Consequências:
+
+- O **eixo 2 (intervenção) passa a ser a contribuição principal**, não complemento.
+- O Cap. 1 deve declarar a diferença em relação ao FreeTimeGS++ em quatro dimensões explícitas: objeto (3DGS estático × 4DGS dinâmico), fonte de variação (seed fixa × seed variável), causa atribuída (mecanismo numérico × *"small stochastic differences"* não investigadas), e natureza da intervenção (numérica × fotométrica).
+- O posicionamento em relação ao NerfBaselines é: *eles mostraram que o protocolo compromete a comparabilidade; este trabalho mostra que, mesmo com protocolo idêntico, a execução também compromete.*
+- **FreeTimeGS++ e NerfBaselines precisam ser lidos integralmente antes do Cap. 2.** São os dois trabalhos que mais podem erodir a originalidade, e nenhum dos dois foi lido — do primeiro só o HTML principal, do segundo só o resumo.
+
+### 2.2 Mecanismo
+
+O backward do 3D Gaussian Splatting acumula gradientes de parâmetros por meio de **adição atômica em ponto flutuante** — no VkSplat, via a extensão `VK_EXT_shader_atomic_float`, requerida incondicionalmente na criação do dispositivo. Duas propriedades se combinam:
+
+1. A adição em ponto flutuante **não é associativa**: `(a+b)+c ≠ a+(b+c)` em geral.
+2. A **ordem** em que invocações concorrentes de GPU executam suas adições atômicas não é determinística nem especificada.
+
+Portanto, o gradiente acumulado difere entre execuções, a trajetória de otimização diverge, e o modelo final não é o mesmo. Isto **não é bug**: é consequência esperada do modelo de execução. O que não se sabe é a **magnitude** do efeito nas métricas reportadas, nem se ela é grande o bastante para comprometer comparações publicadas.
+
+### 2.3 Hipóteses, com critério de falsificação declarado
+
+**H1 — Existe não-determinismo detectável.**
+Execuções idênticas de treino de 3DGS produzem modelos distintos e métricas de qualidade distintas.
+*Refutada se:* N execuções produzirem parâmetros bit-idênticos, **ou** se a dispersão de PSNR ficar abaixo do limiar de precisão de medição pré-registrado.
+
+**H2 — A dispersão é metodologicamente relevante.**
+A dispersão intra-configuração de PSNR é **maior ou igual ao menor delta de PSNR apresentado como contribuição** no conjunto de trabalhos levantados.
+*Refutada se:* a dispersão for menor que esse limiar.
+*Limiar, fixado a partir de levantamento de 2026-08-26 (ver `bibliografia/fichamento.md` §Eixo A e a tabela de deltas):* **0,10 dB**. No regime canônico do Mip-NeRF 360, trabalhos de sistemas e eficiência reportam ganhos de **0,03 a 0,20 dB** — gsplat declara paridade com +0,05 dB e apresenta features de +0,03, +0,11 e +0,18 dB; Mip-Splatting reporta +0,09 dB contra o próprio 3DGS retreinado. Reformulações algorítmicas reais ficam em outra faixa (3DGS-MCMC: +0,59 dB), e ganhos ≥1 dB vêm de mudar o regime, degradar o baseline ou trocar de dataset.
+*Calibração disponível:* 3DGS-MCMC publicou σ de PSNR sobre 3 execuções **com seed variável** no Mip-NeRF 360 — **0,0276 dB** (init SfM) e **0,0524 dB** (init aleatória), em nível de dataset. A dispersão a seed **fixa** medida por este trabalho deve ser **menor** que esses valores; se não for, isso é achado.
+
+**H3 — atribuição das fontes de não-determinismo.**
+
+> **Atenção (2026-09-09): a formulação vinculante de H3 está em `pre-registro.md` §6, não aqui.**
+> Aquele documento está commitado e travado; este é o enquadramento. Em divergência quanto a hipóteses ou protocolo, **o pré-registro prevalece**.
+>
+> A auditoria de 2026-09-02 mostrou que a reordenação Morton é uma **quarta** fonte, independente e a montante do backward. A escada passou de quatro para **cinco** degraus, e H3 foi desdobrada em **H3.1 a H3.4**, uma por degrau, cada uma com refutação própria. A formulação anterior, que atribuía o resíduo diretamente à acumulação atômica em um único degrau D3, **nasceria refutada** — ver §2.3.1.
+
+**H3b — Repetibilidade não implica estabilidade.**
+Ainda que a intervenção torne as execuções repetíveis, o treino permanece **instável**: uma perturbação mínima e controlada na condição inicial produz divergência da mesma ordem de magnitude que a dispersão medida em H1.
+*Refutada se:* a perturbação mínima produzir divergência substancialmente menor que a dispersão de H1.
+*Teste:* injetar alteração de **um bit** em um parâmetro inicial e repetir o treino, a partir da configuração de D4.
+
+> **Por que H3b existe.** Summers e Dinneen (2021, arXiv:2103.04514) reportam que *"even one-bit changes in initial parameters result in models converging to vastly different values"*. Se o treino é intrinsecamente instável, tornar o atômico determinístico deixa o resultado *repetível* sem torná-lo *robusto*. A distinção entre **reprodutibilidade** e **estabilidade** precisa estar explícita no texto; H3b é o teste que a separa.
+
+### 2.3.1 Escada de ablação — o desenho que substitui a hipótese única
+
+Duas auditorias de código do VkSplat, no commit `b3ad2b0`, identificaram **quatro** fontes de não-determinismo. Isso permite trocar uma hipótese monolítica por uma **escada de ablação** de cinco degraus, em que cada degrau é uma intervenção controlada com desfecho previsto.
+
+> **Os SHAs, os patches exatos e o procedimento de execução estão em `pre-registro.md` §3.1 e §3.2.** A tabela abaixo é resumo; aquele documento é o vinculante.
+
+| Degrau | Intervenção | Fonte eliminada | Dispersão prevista |
 |---|---|---|---|
-| `gsplat` — CUDA nativo | ✅ | — (por definição) | âncora "nativo" |
-| `VkSplat` — Vulkan compute | ✅ | ✅ | **custo do backend** (vs `gsplat`, mesma máquina); **efeito do hardware** (mesmo binário, duas GPUs) |
-| `taichi-ngp-renderer` → CUDA | ✅ | — | custo do backend dentro da DSL |
-| `taichi-ngp-renderer` → Vulkan | ✅ | ✅ | idem, e replicação do contraste em segundo pipeline |
+| **D0** | nenhuma (baseline *as-is*) | — | máxima; soma de todas as fontes |
+| **D1** | semear `random.shuffle` em `simple_trainer.py` | ordem de visitação das imagens de treino | menor que D0 |
+| **D2** | `RASTERIZE_BACKWARD_USE_SCHEDULING 0` em `src/config.h:24` | seleção de kernel de backward por latência medida | menor que D1 |
+| **D3** | `#if 1`→`#if 0` nas duas chamadas a `executeMortonSorting` em `src/gs_trainer.cpp` | **reordenação Morton** — 6 atômicas em `float32` na fase `ComputeStats`, mais a variabilidade de permutação | menor que D2 |
+| **D4** | acumulação em ponto fixo com atômicos inteiros nos 9 sítios de `_ATOMIC_ADD` de `slang/alphablend_shader_bwd_per_splat.slang` | acumulação `float32` não-associativa no backward | **zero**, se H3.4 se sustentar |
 
-Contrastes derivados:
+**Por que a formulação anterior nasceria refutada.** Até 2026-09-02 a escada tinha quatro degraus, com o ponto fixo em D3 e nenhum tratamento do Morton. A auditoria mostrou que a fase `ComputeStats` de `morton_sort.slang` acumula média e variância das posições com `InterlockedAddF32` entre workgroups, e que a quantização subsequente é **função degrau** — logo uma diferença no último bit muda a chave Morton de qualquer gaussiana próxima de fronteira de voxel, mudando a permutação do array inteiro e, com ela, o padrão de colisão das atômicas do backward. É fonte **independente e a montante**: intervir só no backward não produziria execuções bit-idênticas.
 
-- `VkSplat`@5070 **vs** `gsplat`@5070 → custo puro do backend portátil, hardware constante
-- `VkSplat`@9070 **vs** `VkSplat`@5070 → efeito do hardware, implementação constante
-- Taichi→CUDA **vs** Taichi→Vulkan, mesma máquina → custo do backend dentro de uma mesma DSL
-- Composição dos três → teste de H2 (separabilidade dos fatores)
+Cada degrau é uma medição de N execuções. O resíduo em D3 é a **contribuição isolada das atômicas do backward** — e é a quantidade que nenhum trabalho localizado mediu.
 
-### Pré-registro do protocolo
+**Consequência importante para a originalidade:** o VkSplat reporta 5 execuções com IC de 90%, mas a auditoria mostra que essas execuções **não podem ter sido repetições a seed fixa** — o lado GPU é sempre semeado com `42` (`gs_trainer.cpp:127`), enquanto o embaralhamento em Python não é semeado. Logo o IC publicado por eles mistura estocasticidade de ordem de dados com não-determinismo de execução. O eixo 1 deste trabalho **não é replicação** do que eles fizeram.
 
-**Compromisso metodológico:** o Cap. 4 (protocolo, N de rodadas, critério de PSNR-alvo, versões fixadas, definição de sucesso e de descarte de rodada) é escrito e **commitado em git antes** da execução do Sprint 3. O histórico do repositório passa a servir como evidência de que o protocolo não foi ajustado aos resultados. Custo próximo de zero, ganho de credibilidade alto na defesa — e endereça diretamente a crítica de rigor experimental.
+**H4 — exploratória, força de evidência menor.**
+Os valores de PSNR/SSIM/LPIPS publicados pelos autores do VkSplat se reproduzem em RDNA 4 dentro da faixa de dispersão medida em H1.
+*Refutada se:* os valores obtidos caírem fora dessa faixa.
 
-### Lado CUDA (RTX 5070 Ti alugada em vast.ai, CUDA 13.X)
+### 2.4 Níveis de evidência
 
-| Pipeline | Implementação de referência |
+Substitui a "hierarquia de afirmações" dos planos anteriores. A propriedade desejada é a mesma: **se um nível superior desabar, o TCC continua de pé.**
+
+| Nível | Conteúdo | Depende de |
+|---|---|---|
+| **N0** | VkSplat compila e treina uma cena em RDNA 4 | bring-up |
+| **N1** | N ≥ 5 execuções idênticas concluem com métricas e modelos coletados | N0 |
+| **N2** | Dispersão quantificada, com desvio-padrão e intervalo de confiança, em métricas **e** em parâmetros do modelo | N1 |
+| **N3** | Intervenção determinística implementada, com efeito sobre a dispersão e custo medidos | N2 + código autoral |
+| **N4** | Comparação com valores publicados pelos autores | N2 |
+
+**N0 já é resultado publicável** — os autores do VkSplat testaram até RDNA 3 (RX 7800 XT); RDNA 4 não consta da lista "Tested with". Um bring-up que falhe, documentado, é contribuição.
+
+O eixo **documental** — as observações categóricas sobre a superfície de API em `bibliografia/verificacao-vulkan-rdna4.md` — não aparece nesta escala porque **não depende de nenhum nível**. Já está coletado.
+
+### 2.5 O que este trabalho não afirma
+
+- Não afirma nada sobre desempenho comparado entre fornecedores, plataformas ou implementações de terceiros.
+- Não compara com gsplat nem com CUDA: não há hardware NVIDIA. Onde houver referência a valores de terceiros, é **contra números publicados**, declarado como tal.
+- Não afirma que o não-determinismo é defeito do VkSplat, do RADV ou da AMD. O mecanismo é geral a implementações de 3DGS que usem atômicos de ponto flutuante, o que inclui a implementação original em CUDA.
+- **Não afirma originalidade algorítmica.** O problema de somatório reprodutível em redução paralela já foi resolvido em forma mais geral — Demmel e Nguyen (2013, 2015), Ahrens et al. (2020) e, no caso específico de redução em GPU com acumulador longo, Collange et al. (2015). A acumulação em ponto fixo aqui proposta é uma **variante simplificada e barata** dessas técnicas. A contribuição é **aplicá-la ao backward do 3DGS e quantificar o custo nesse contexto**, não inventar o método. Enquadrar assim desde a introdução, para não expor o trabalho a uma objeção de novidade que ele não precisa enfrentar.
+- **Não afirma, por ora, que o tema é inédito.** A busca de originalidade está incompleta (ver `bibliografia/fichamento.md`, lacuna 2). Nenhum texto pode alegar novidade antes de concluída.
+
+## 3. Caminho experimental
+
+### 3.1 Pré-registro do protocolo — **obrigatório, em commit, antes da primeira execução medida**
+
+Item mais importante desta seção. O protocolo deve fixar, **antes de ver qualquer dado**:
+
+- Cena, dataset e resolução: **Mip-NeRF 360, `garden`, `images_4`**
+- Commit exato do VkSplat (fork próprio, commit fixado)
+- Número de iterações de treino e critério de parada
+- Seed e o que mais é fixado (ordem de imagens, `eval_interval`)
+- **N** — número de repetições
+- Limiar de precisão de medição, abaixo do qual H1 é considerada refutada
+- Limiar de relevância para H2, derivado de levantamento de diferenças publicadas feito antes
+- Configuração de dispositivo: `deviceName` fixado, wave size fixado e declarado, `image_cache_device`
+- Variáveis de ambiente relevantes (incluindo ausência de `RADV_DEBUG=llvm`)
+- Estatística a usar e como a dispersão será reportada
+
+O histórico do git passa a provar que o critério não foi ajustado aos resultados. **Sem isso, os eixos 1 e 2 são indefensáveis** — e a tentação de mexer no limiar depois de ver a dispersão é direta, porque o aluno tem interesse no resultado.
+
+### 3.2 Instrumentação
+
+O VkSplat já emite nativamente, sem alteração de código:
+
+- `train.json`: `time_elapsed`, `breakdown` (tempo por estágio, via *timestamp query pools* do Vulkan), `vram`, `peak_vram`, `vram_breakdown`, `num_splats`
+- `eval.json`: `psnr`, `ssim`, `lpips_vgg`, `lpips_alex` (via `torchmetrics`, executando em CPU na ausência de CUDA)
+- `config.json`: configuração completa
+- `splat.ply`: nuvem de gaussianas treinada
+
+Código autoral necessário no eixo 1 — é instrumentação e análise, não pipeline:
+
+1. **Harness de execução** que fixa dispositivo, seed e ambiente; captura o inventário por execução; e falha alto se o dispositivo selecionado não for a GPU esperada.
+2. **Comparador de modelos** que lê dois `.ply` e quantifica divergência entre execuções: contagem de gaussianas, e distribuição de diferença em posição, escala, opacidade e coeficientes SH. **Comparar os parâmetros, não só o PSNR** — é o que distingue este trabalho de uma observação superficial, porque duas execuções podem convergir para PSNR semelhante por caminhos muito diferentes.
+3. **Análise estatística** com dispersão, IC e visualização da distribuição.
+
+### 3.3 A intervenção (eixo 2)
+
+Substituir, em **um** estágio do backward, a adição atômica em ponto flutuante por acumulação em **ponto fixo com atômicos inteiros** — que são associativos, logo o resultado passa a ser independente da ordem.
+
+Escopo deliberadamente estreito: um estágio, não o pipeline. Entregas: (a) a dispersão cai ou não; (b) o custo em tempo daquele estágio, medido pelo `breakdown` que já existe; (c) o erro introduzido pela quantização em ponto fixo, que é o preço numérico do determinismo.
+
+**Escolhas a documentar:** número de bits fracionários, faixa dinâmica assumida para os gradientes, e o que acontece em saturação. São decisões de projeto de engenharia, e são o conteúdo técnico do capítulo.
+
+**Risco declarado:** se o gradiente tiver faixa dinâmica larga demais, o ponto fixo degrada a qualidade — e aí o achado é o *trade-off* entre determinismo e qualidade, que também é resultado.
+
+### 3.4 Métricas
+
+| Grupo | O que |
 |---|---|
-| Instant-NGP | `NVlabs/instant-ngp` (oficial, CUDA + tiny-cuda-nn) |
-| 3D Gaussian Splatting | `graphdeco-inria/gaussian-splatting` (oficial, CUDA) |
-| 3DGS alternativo | `nerfstudio-project/gsplat` (CUDA mais modular) |
+| Qualidade | PSNR, SSIM, LPIPS (vgg e alex) — **sempre com dispersão sobre N execuções, nunca média nua** |
+| Divergência de modelo | nº de gaussianas; distribuição de diferença de posição, escala, opacidade, SH entre execuções |
+| Custo da intervenção | tempo do estágio modificado, do `breakdown`; VRAM |
+| Erro da intervenção | diferença entre gradiente em ponto fixo e em FP32, em execução controlada |
+| Ambiente | `deviceName`, wave size, versões, commit, variáveis de ambiente — por execução |
+| Contaminação do escalonador | contagens de `_RasterizeBackwardScheduling_PerSplat` e `_Tensor_0_8_8` — por execução |
 
-### Lado não-CUDA (RX 9070 XT, RDNA 4)
+### 3.5 Plano estatístico
 
-| Pipeline | Rota concreta | Tipo | Papel no desenho reformulado |
+Ancorado em Hoefler e Belli (2015), lido em 2026-09-01 (ver `bibliografia/fichamento.md` E.1, com a ressalva sobre a versão da cópia de autor). O que é recomendação do artigo está assinalado; o resto é decisão deste trabalho.
+
+**Nada de estatística paramétrica por padrão — e isto derruba a justificativa anterior para N=30.** O artigo é literal:
+
+> *"Our experiments (Figure 2) and other authors show that the 30-40 samples as indicated in some textbooks are not sufficient."*
+
+N na faixa de 30–40 **não** autoriza invocar o Teorema Central do Limite. N=30 continua viável; usá-lo *como argumento de normalidade* não. Some-se: distribuições normais *"are only rarely observed when measuring computer performance"*.
+
+| Item | Decisão |
+|---|---|
+| Tendência central | **Mediana**, não média |
+| Dispersão | Q1, Q3, mínimo, máximo, e **amplitude total (max − min)** |
+| Intervalo de confiança | **CI 95% não-paramétrico da mediana** pelo rank de Le Boudec, citado pelo artigo: do rank ⌊(n − z(α/2)√n)/2⌋ ao rank ⌈(n + z(α/2)√n)/2⌉ + 1 |
+| Normalidade | **Shapiro-Wilk + Q-Q plot** em apêndice — para documentar que a suposição foi checada, não assumida |
+| Outliers | **Não remover** (recomendação literal). Se inevitável, Tukey 1,5×IQR **e reportar quantos foram removidos por experimento** |
+| Comparação entre degraus | CIs não sobrepostos; **Kruskal-Wallis** para medianas não-normais; **tamanho de efeito** para efeitos pequenos |
+| Agregação entre cenas | **não agregar** (ver abaixo) |
+| Gráfico | Box + violin combinados, semântica dos *whiskers* declarada. **Não ligar D0–D3 por linha** — são níveis categóricos |
+
+**Assimetria lógica a respeitar, citada:** *"If 1−α confidence intervals do not overlap, then one can be 1−α confident that there is a statistically significant difference. The converse is not true."* Sobreposição de CIs não prova ausência de efeito.
+
+**Por que não agregar PSNR entre cenas.** PSNR é em dB, logo escala logarítmica; média aritmética de dB equivale a média geométrica do MSE. As Rules 3 e 4 do artigo (média aritmética só para custos, nunca fazer média de razões) não cobrem métricas de qualidade adimensionais, que ele não classifica. **A saída é não precisar da agregação:** a pergunta é sobre dispersão *dentro* de uma configuração, então reportar por par (cena × configuração) contorna o problema em vez de exigir defesa dele.
+
+**Amplitude total é a métrica-manchete, não o CI.** O CI da mediana mede confiança *no experimento*; amplitude e quartis medem a **dispersão do fenômeno**, que é o objeto. O artigo trata dispersão como incômodo a reportar; aqui ela é o achado.
+
+**Rule 11 reinterpretada.** O artigo recomenda mostrar limites superiores para dar interpretabilidade. Traduzido: o **degrau D3**, se produzir execuções repetíveis, é o **teto determinístico** contra o qual a dispersão dos degraus anteriores deve ser lida.
+
+#### 3.5.1 Dimensionamento de N — critério sequencial, e a tensão com o pré-registro
+
+O artigo não dá N fixo; dá critério de parada:
+
+> *"we recommend recomputing the 1−α CI after each nᵢ = i·k, i ∈ ℕ measurements and stop the measurement once the required interval is reached. We recommend choosing k based on the cost of the experiment, e.g., k = 1 for expensive runs. Furthermore, we note that n > 5 measurements are needed to assess confidence intervals nonparametrically."*
+
+Com ~15 min por execução, o regime não é o de *hero run* que motiva `k = 1`; **`k = 10`** é adequado.
+
+Largura do CI da mediana pela fórmula de Le Boudec, α = 0,05, z = 1,96 (cálculo deste trabalho com a fórmula literal do artigo):
+
+| N | Ranks do CI da mediana | Banda em percentil |
+|---|---|---|
+| 30 | 9 a 22 | ~30% – 73% |
+| **50** | **18 a 33** | **~36% – 66%** |
+
+**Decisão: `N_max = 50` por degrau**, avaliando o CI a cada 10 execuções, com parada antecipada se a largura-alvo for atingida. Custo: 4 × 50 × ~15 min ≈ **50 h de máquina**. Se estabilizar em N=20, documentar e parar; se não estabilizar em 50, **documentar também — é resultado**.
+
+> **Tensão metodológica a declarar, que o artigo não aborda.** Parada sequencial adaptativa é decisão dependente dos dados. É aceitável **porque o critério é declarado a priori** — e é exatamente isso que o pré-registro prova. Logo o pré-registro deve fixar, antes de qualquer execução medida: **α, a largura-alvo `e`, o passo `k` e `N_max`**. Ajustar qualquer um depois de ver os dados invalida o eixo 1.
+
+**Frase-modelo de reporte**, adaptável do artigo: *"We collected measurements until the 99% confidence interval was within 5% of our reported means."*
+
+**O que não pode ser ancorado neste artigo:** *bootstrap*. Ele o exclui — *"More advanced statistical techniques such as bootstrap are beyond the scope of our work."* Se usado, justificar por Davison e Hinkley ou Efron e Tibshirani.
+
+#### 3.5.2 Dado do artigo que serve à introdução
+
+Levantamento dos autores sobre **95 artigos de HPC: apenas 15 mencionam alguma medida de variância, e apenas 2 reportam intervalo de confiança em torno da média.** E: *"51 out of 95 applicable papers use summarizing to present results. Only four of these specify the exact averaging method."*
+
+É quantificação publicada da lacuna de prática — em HPC, não em renderização neural, e isso precisa ser dito. Mas generaliza o argumento e é muito mais forte que afirmação retórica. Combina com a contagem própria de 2026-08-26 sobre 3DGS (3 de 5 reportam dispersão, todos com seed variando).
+
+#### 3.5.3 Conceito reaproveitável: interpretabilidade
+
+O artigo propõe uma noção mais fraca e alcançável que reprodutibilidade:
+
+> *"We call an experiment interpretable if it provides enough information to allow scientists to understand the experiment, draw own conclusions, assess their certainty, and possibly generalize results."*
+
+> *"Exact reproduction of experiments on large parallel computers is close to impossible."*
+
+Útil ao enquadramento: este trabalho mostra que, em treino de 3DGS, a reprodução exata é impossível **por construção numérica**, e portanto **interpretabilidade** é o padrão a perseguir. Dá vocabulário emprestado de uma referência sólida para a conclusão do Cap. 6.
+
+## 4. Cronograma
+
+Janela: 2026-08-26 → 06/nov/2026, **10 semanas e 2 dias**. Zero folga.
+
+| Fase | Sem. | Período | Saída |
 |---|---|---|---|
-| 3DGS via Vulkan compute | `harry7557558/vksplat` (Chen, Ibrahim & Liu, 2026; validar em Sprint 0) | Vulkan | **Caminho crítico.** Sustenta a afirmação principal e a secundária |
-| Instant-NGP via Taichi | `Linyou/taichi-ngp-renderer` com backend Vulkan | Taichi/Vulkan | **Caminho crítico.** Replica o contraste em segundo pipeline; cobre H1 se VkSplat não subir |
-| 3DGS via HIP | Branch do PR `graphdeco-inria/gaussian-splatting#1297` | ROCm/HIP | **Corte candidato.** Depende de ROCm (bloqueado, ver §8); PR parado há ~8 meses |
-| Baseline genérico de treino | PyTorch + ROCm 7.x + Nerfstudio/Nerfacto | ROCm | **Rebaixar.** Vira *tentativa de instalação documentada* — evidência de H4, não experimento de desempenho |
-| Talvez? | `ZJLi2013/tiny-rocm-nn` (renomeado/transferido de `PhysicalAI-AIM/tiny-rocm-nn`, confirmado 2026-08-06; CDNA 3/MI300X → adaptar WMMA RDNA) | HIP/WMMA | **Corte candidato.** Escopo de trabalhos futuros |
+| **S0 — Bring-up e go/no-go** | 1 | 26/ago → 02/set | VkSplat treina `garden` em RDNA 4; `deviceName` e wave size confirmados; dataset baixado; decisão de escopo |
+| **S1 — Pré-registro + Cap. 2** | 2-3 | 02/set → 16/set | Protocolo pré-registrado em commit; levantamento de diferenças publicadas (limiar de H2); Cap. 2 escrito |
+| **S2 — Eixo 1** | 4-5 | 16/set → 30/set | N execuções concluídas; comparador de `.ply` pronto; dispersão quantificada; Cap. 4 (metodologia) escrito |
+| **S3 — Eixo 2** | 6-8 | 30/set → 21/out | Intervenção determinística implementada e medida; Cap. 5 (resultados) em escrita |
+| **S4 — Fechamento** | 9-10 | 21/out → 04/nov | Cap. 1, 3, 6; revisão integral; migração LaTeX; formatação ABNT |
+| **Depósito** | — | **06/nov** | — |
 
-> **Nota sobre o papel do ROCm no enquadramento reformulado.** ROCm deixa de ser rota experimental obrigatória e passa a ser **objeto de análise documental** (H4): matriz de suporte, os 5 bugs gfx1201 rastreados, descompasso PyTorch 7.2 ↔ ROCm 7.14. Esse material já está verificado em `bibliografia/verificacao-experimento-rdna4.md` e sustenta H4 **sem depender de nenhuma instalação bem-sucedida**. Uma instalação que falhe é dado, não fracasso.
->
-> **Correção (2026-08-25):** este parágrafo listava "restrição de SO" entre as evidências de H4, com base na afirmação — **falsa** — de que Ubuntu 26.04 estaria fora da matriz do ROCm. O item foi removido. A matriz do ROCm 7.14.0 lista 26.04, 24.04.4 e 22.04.5 para gfx1201. O que sobra de citável no lugar não é a estreiteza da matriz, e sim a **divergência entre duas páginas oficiais da AMD publicadas em 15 e 16/jul/2026**, com a versão obsoleta ainda no ar (ver `verificacao-experimento-rdna4.md` §1.1). Enunciar assim, e não como "SO não suportado".
+**Cortes candidatos, escopo-base e não opções:** eixo 2 reduzido a medir apenas o custo sem a análise de erro de quantização; eixo 3 (H4) descartado; N reduzido ao mínimo defensável; segunda cena descartada.
 
+**Hard-cap:** se o VkSplat não treinar em RDNA 4 até o fim da semana 1, o trabalho migra para a versão puramente documental — os achados categóricos de `verificacao-vulkan-rdna4.md` mais o bring-up falho documentado. Essa decisão é tomada em 02/set, não em outubro.
 
-### Métricas, operacionalizadas em 4 dimensões
+## 5. Sprint 0 — itens concretos
 
-**Performance**
-- **Decomposição por estágio do pipeline** (projeção → tile binning/ordenação → rasterização/composição alpha → backward). **Esta é a medição que torna H1 testável**; sem ela o TCC volta a ser cronometragem de tempo total. Instrumentar por marcadores de tempo no código e/ou profiler (Radeon GPU Profiler para Vulkan; Nsight do lado CUDA)
-- Tempo de treinamento até atingir PSNR-alvo (ex.: PSNR ≥ 30 dB no dataset Synthetic-NeRF; PSNR ≥ 27 dB no Mip-NeRF 360)
-- FPS de inferência (renderização) em resolução 800×800 e 1920×1080
-- (Opcional) throughput de operações fundamentais: GEMM FP16, hash lookup
-- Reportar **distribuição**, não média nua: N ≥ 3 rodadas, com média, desvio padrão e intervalo de confiança. Não reportar *speedup de médias* sem indicar dispersão (ver Eixo E do fichamento, item de metodologia de benchmarking científico)
-
-**Portabilidade**
-- Tempo até conseguir configurar o pipeline (horas até primeiro treino bem-sucedido)
-- Inventário de bugs/issues encontrados (linkar issues upstream relevantes)
-- Cobertura de operadores PyTorch+ROCm vs CUDA (script comparando outputs dos operadores comuns ao Nerfstudio)
-- Tamanho de patch necessário (LOC modificadas) sobre upstream para fazer rodar em RDNA 4
-- Taxa de sucesso de instalação (instala no primeiro try? quantas tentativas?)
-
-**Eficiência energética**
-- **Afirmação principal de H3 é intra-máquina:** comparar backends na *mesma* GPU, mesmo sensor, mesmo dataset. Essa comparação é blindável. A comparação energética cross-vendor permanece exploratória, com as ressalvas abaixo
-- Potência instantânea durante treinamento e inferência via amostragem `rocm-smi --showpower` (AMD) e `nvidia-smi --query-gpu=power.draw` (NVIDIA), intervalo ≤ 1 s
-- Energia total por treinamento (Wh) e energia por imagem renderizada (J/frame), por integração das amostras
-- Reportar potência média, pico, desvio padrão; integrar para energia
-- **Restrição metodológica (2026-08-06):** como o lado NVIDIA roda em host de nuvem não-controlado, H3 limita-se a **potência de placa** (telemetria interna da GPU), nunca a energia do sistema completo; registrar também temperatura da GPU, que afeta clocks e portanto potência
-- Calibrar instrumentação no Sprint 0 (validar se `rocm-smi` reporta corretamente em RDNA 4; há issues conhecidas em gerações antigas; validar também `nvidia-smi` dentro do container da vast.ai)
-- **Achado do inventário de 2026-08-18 (revisa o "plano B"):** a via `sysfs` já reporta potência sem ROCm — `/sys/class/drm/card1/device/hwmon/hwmon5/power1_average` retornou 26 W em idle, valor não-redondo (critério do próprio script para descartar sensor não implementado). O gate de H3 é atendível **sem `rocm-smi` e sem wattímetro externo**. A tabela de gates do inventário marcou "NAO" por avaliar apenas a via `rocm-smi`, ignorando o fallback que ela mesma coletou com sucesso
-
-**Suporte declarado × suporte efetivo (H4) — não-experimental, predominantemente bibliográfico + GitHub mining**
-
-> Eixo **independente de execução**: sustenta-se inteiramente em evidência documental datada e sobrevive a qualquer falha de bring-up. Boa parte já está coletada em `bibliografia/verificacao-experimento-rdna4.md`.
-
-- **Indicador de assimetria CDNA × RDNA** (o que torna H4 falsificável): para cada componente do stack, registrar se o suporte a arquitetura de datacenter e o suporte a arquitetura de consumo estão no mesmo estágio de maturidade — ex.: `tiny-rocm-nn` validado em CDNA 3 e não em RDNA 4; backend AMDGPU do Taichi presente no código e ausente da matriz pública de plataformas; rocWMMA declarando gfx1200/1201 sem port de MLP fundido correspondente
-- Tabela cronológica: técnicas relevantes 2020-2026 (NeRF, Instant-NGP, 3DGS, Mip-NeRF 360, Zip-NeRF, Nerfacto, etc.) com datas de lançamento CUDA × datas de lançamento de equivalente não-CUDA acessível, e gap em meses
-- Inventário de bibliotecas: cuBLAS↔rocBLAS, cuDNN↔MIOpen, NCCL↔RCCL, tiny-cuda-nn↔(nada para RDNA), CUTLASS↔Composable Kernel, NVTX↔ROCTracer
-- Análise quantitativa: número de issues abertas em `pytorch/pytorch` e `ROCm/ROCm` específicas de gfx1201 vs número total de issues; tempo médio de resolução
-- **Observação longitudinal:** o rastreamento dos 5 bugs gfx1201 já cobre a janela jun→ago/2026. Reamostrar antes do depósito produz uma série temporal — evidência mais forte que um retrato único
-
-### Bugs ativos relevantes em PyTorch + ROCm gfx1201 (verificados em 2026-06-23; status reconfirmado em 2026-08-06 — detalhe em `bibliografia/verificacao-experimento-rdna4.md`)
-- `pytorch/pytorch#177834`: LSTM/MIOpen incorreto em gfx1201 — **ainda aberto**
-- `pytorch/pytorch#187343`: `expandable_segments:True` causa `hipErrorIllegalAddress` — **fechado `not_planned`** (engenheiro AMD não conseguiu reproduzir em gfx1201; não é fix confirmado)
-- `pytorch/pytorch#181939`: falha CMake `gfx1036;gfx1201` — **ainda aberto**
-- `ROCm/ROCm#6116`: `torch.mm` produz NaN com >~500K linhas — **fechado `completed`, mas por inatividade**; o próprio autor relatou que o bug ainda reproduz no driver 26.2.2 e só "parece resolvido" no Adrenalin 26.3.1 — tratar como mitigação de driver não confirmada, não como fix do ROCm
-- `ROCm/ROCm#6374`: page fault OpenCL/ROCr em RDNA 4 (XNACK off, host-VA) — **ainda aberto**
-
-Esses bugs são parte do achado empírico do TCC (Cap. 5, discussão de portabilidade e maturidade do stack). Apenas 1 dos 5 tem indício de mitigação, e mesmo esse é ambíguo — reforça a tese de imaturidade do stack ROCm em RDNA 4 no curto prazo (jun→ago/2026).
-
-## 4. Cronograma: fases e marcos
-
-**Janela recalculada em 2026-08-20: 24/ago → 06/nov/2026.** São **10 semanas e 5 dias** (75 dias corridos), contra as 17 semanas do cronograma original — uma compressão de ~35%. O calendário abaixo cai em semanas de segunda a domingo; `24/ago` é segunda e `06/nov` é sexta.
-
-**`06/nov` é a data de DEPÓSITO** (confirmado pelo aluno em 2026-08-20), não de defesa. Três consequências:
-
-- A janela de 10 semanas e 5 dias está **integralmente disponível para escrita e experimento** — não há antecipação oculta de prazo. Era o cenário melhor entre os dois possíveis
-- **A monografia precisa estar completa e formatada em ABNT em 06/nov.** Depósito é a versão que vai à banca: não existe "terminar depois"
-- **Preparação de defesa e eventuais correções pós-banca ficam após 06/nov**, fora desta janela — e por isso saem do Sprint 5, que já está no limite
-
-| Fase | Sem | Período | Saída | Status |
-|---|---|---|---|---|
-| **Sprint 0: Viabilidade** | 1 | 24/ago → 30/ago | Rota Vulkan roda ≥ 1 cena; instrumentação validada; decisão go/no-go por pipeline | Parcial (git e inventário feitos; bring-up não) |
-| **1: Cap. 2 + leituras-núcleo** | 2-3 | 31/ago → 13/set | Sumário ABNT; Cap. 2 escrito; Eixo E validado e lido | Não iniciado |
-| **2: Cap. 3 + Cap. 4 + protocolo** | 4-5 | 14/set → 27/set | Cap. 3 escrito; **Cap. 4 escrito e commitado (pré-registro)**; dataset e métricas fixados | Não iniciado |
-| **3: Experimento principal** | 6-8 | 28/set → 18/out | Execuções concluídas; dados brutos em CSV/JSON no repo | Não iniciado |
-| **4: Cap. 5 + Cap. 6 + revisão** | 9-10 | 19/out → 01/nov | Resultados/discussão e conclusão escritos; revisão de Cap. 2-4 | Não iniciado |
-| **5: Fechamento** | 11 | 02/nov → 06/nov | Cap. 1, resumo/abstract, revisão integral, **depósito em 06/nov** | Não iniciado |
-| *(pós-janela)* | — | após 06/nov | Preparação da defesa; correções pós-banca | — |
-
-### Consequências da compressão — ler antes de planejar qualquer semana
-
-1. **Os "cortes candidatos" de §5 deixam de ser opcionais.** Em 17 semanas eram avaliáveis; em 11 são o que torna o plano executável. Tratar como escopo-base e reincorporar item a item apenas se houver folga real.
-2. **Cap. 4 (Metodologia) migra do Sprint 4 para o Sprint 2.** Não é escolha de conveniência: o pré-registro (§3) exige o protocolo escrito e commitado **antes** da execução. O efeito colateral é bom — alivia o fim do cronograma, que era onde a compressão mais doía.
-3. **Cap. 6 (Conclusão) migra para o Sprint 4**, junto do Cap. 5, enquanto os resultados estão frescos.
-4. **Sprint 5 tem 5 dias úteis e não cabe mais que Cap. 1, resumo/abstract, revisão final e depósito.** Qualquer tarefa estrutural que sobrar para essa semana é risco direto ao depósito.
-5. **A migração para LaTeX (`abntex2`) sai do Sprint 5.** Duas opções, decidir na semana 1: (a) montar o esqueleto `abntex2` já no Sprint 0 e escrever direto em LaTeX, evitando a migração; (b) manter `.md` e migrar no Sprint 4. A opção (a) é a mais segura — migrar formato a 5 dias do depósito é risco desnecessário.
-6. **Não há margem para atraso dentro da janela.** O cronograma original embutia ~3 semanas finais de folga; agora não há nenhuma. Como `06/nov` é depósito, a banca e as correções vêm depois — mas isso não compra tempo de escrita: o texto tem de estar pronto na data.
-
-> **Resolvido em 2026-08-20:** `06/nov` é **depósito**, confirmado pelo aluno. A janela permanece em 10 semanas e 5 dias, sem redução.
-
-## 5. Sprints e TODOs
-
-### Sprint 0: Viabilidade (semana 1: 24/ago → 30/ago/26)
-
-Objetivo: validar antes de qualquer escrita que (a) a rota Vulkan roda, (b) a instrumentação de medição (potência, tempo, métricas de qualidade) funciona, (c) há clareza sobre o acesso a hardware NVIDIA.
-
-> **Semana 1 é a mais carregada do cronograma** — a máquina não tem nada instalado (sem ROCm, PyTorch, Taichi, pip, gcc, cmake, glslc; 6/6 gates reprovados no inventário de 25/ago, com a ressalva de leitura registrada em §9). Hard-cap sugerido: se a rota Vulkan não subir até o fim da semana, acionar os cortes e seguir para o Sprint 1 — a escrita não pode ficar bloqueada pelo bring-up.
-
-- [x] Decidir hospedagem do repositório git — **GitHub** (`fabio-gabriel/tcc`, via alias SSH `github-personal`)
-- [x] Inicializar `git init` no repositório — feito; primeiro commit em 2026-06-23, 4 commits em `main`, sincronizado com `origin`
-- [ ] Configurar Tailscale entre Mac e máquina Linux (PAUSADO a pedido do usuário em 2026-06-23; retomar antes do bring-up)
-- [ ] Validar pessoalmente o paper VkSplat (arXiv:2605.00219) e o repositório `harry7557558/vksplat`
-- [x] Decisão sobre hardware NVIDIA: **RTX 5070 Ti alugada na vast.ai** (decidido 2026-08-06)
-- [ ] Alugar instância vast.ai de teste (5070 Ti — disponibilidade já confirmada no catálogo em 2026-08-06): registrar especificações do host (CPU, RAM, lanes PCIe, disco), validar `nvidia-smi --query-gpu=power.draw` dentro do container
-- [ ] Definir critérios de seleção de instância vast.ai (PCIe x16, CPU/RAM mínimos) e fixar imagem Docker por digest para reprodutibilidade
-- [ ] Bring-up (lado AMD): rodar `Linyou/taichi-ngp-renderer` em uma cena
-- [ ] Bring-up (lado AMD): rodar 3DGS via PR #1297 em uma cena
-- [ ] Bring-up (lado AMD): rodar VkSplat em uma cena
-- [ ] Bring-up (lado AMD): PyTorch + ROCm 7.x, tutorial mínimo (treino MNIST ou similar)
-- [ ] Validar instrumentação de potência: amostragem `rocm-smi --showpower` em background durante uma execução; verificar se reporta valores plausíveis em RDNA 4
-- [ ] Caderno de campo: registrar cada bug/quirk encontrado em arquivo versionado no repo
-- [ ] Decisão go/no-go por pipeline; ajustar escopo se necessário
-
-> **Cortes candidatos — Sprint 0** (avaliar, não executar às cegas)
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | Bring-up 3DGS via PR #1297 | **Cortar** | Depende de ROCm, bloqueado pelo SO (§8); PR parado há ~8 meses, 1 commit, 0 comentários |
-> | Bring-up PyTorch + ROCm 7.x | **Rebaixar** a tentativa documentada com limite de tempo (ex.: 4 h) | O resultado — mesmo negativo — é evidência de H4. Não é experimento de desempenho |
-> | Bring-up `tiny-rocm-nn` | **Cortar** | Só validado em CDNA 3; adaptar WMMA para RDNA é TCC próprio. Vai para trabalhos futuros |
-> | Validar potência via `rocm-smi` | **Substituir** pela via `sysfs`/hwmon | Já funciona sem ROCm (ver §3, achado de 2026-08-18); desacopla H3 do bloqueio de ROCm |
->
-> **Reordenação do caminho crítico decorrente do reenquadramento:** Vulkan primeiro, ROCm depois (ou nunca). A pilha Vulkan é a única já parcialmente pronta na máquina — RADV e `libvulkan1` instalados, faltando `vulkan-tools` (para `vulkaninfo`) e `glslc`/`glslangValidator`. Não depende de ROCm, nem da restrição de SO, nem dos grupos `render`/`video`. Ordem sugerida: `vulkan-tools` + compiladores de shader → confirmar `VK_KHR_cooperative_matrix` → VkSplat → Taichi/Vulkan.
-
-### Sprint 1: Cap. 2 + leituras-núcleo (semanas 2-3: 31/ago → 13/set/26)
-
-Objetivo: produzir o capítulo de fundamentação teórica de renderização neural.
-
-- [ ] Fixar pergunta de pesquisa final + hipóteses
-- [ ] Definir sumário ABNT da monografia
-- [ ] Ler papers prioritários do Eixo A do fichamento (NeRF, 3DGS, Instant-NGP, métricas, surveys)
-- [ ] Escrever Cap. 2: Renderização Neural (representações implícitas, explícitas, volume rendering, splatting, métricas PSNR/SSIM/LPIPS)
-- [ ] Continuar leituras dos Eixos B e C em paralelo
-- [ ] **(novo)** Ler os itens do Eixo E do fichamento (métrica de portabilidade de desempenho, roofline, metodologia de benchmarking) — são a base teórica que o enquadramento anterior não tinha
-
-> **Cortes candidatos — Sprint 1**
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | Leituras do Eixo B (variantes) | **Cortar B.8–B.11** (Deformable 3DGS, 4DGS, Scaffold-GS, GaussianPro) | Nenhuma entra no experimento. Citar de passagem no Cap. 2 a partir dos surveys A.11 |
-> | Eixo A completo | **Reduzir** ao núcleo A.1, A.6, A.7, A.8 + um survey (A.10 ou A.11, não os dois) | O Cap. 2 precisa fundamentar o que é medido, não varrer o campo |
-> | Eixo D (datasets) | **Adiar** para o Sprint 2, junto da escolha do dataset | Ler dataset que não vai ser usado é custo puro |
-
-### Sprint 2: Cap. 3 + Cap. 4 + protocolo pré-registrado (semanas 4-5: 14/set → 27/set/26)
-
-> **Cap. 4 (Metodologia) foi antecipado para cá** (era Sprint 4). O pré-registro de §3 exige o protocolo escrito e commitado antes da execução — logo, o capítulo que o descreve nasce aqui, não depois dos resultados.
-
-- [ ] Ler papers do Eixo C (Taichi, ROCm, HIP, Tensor Cores, WMMA, Davis et al. 2024 sobre performance portability)
-- [ ] Escrever Cap. 3: Hardware Heterogêneo e Portabilidade (CUDA vs ROCm/HIP vs Vulkan vs Taichi; Tensor Cores vs WMMA; ecossistemas de bibliotecas)
-- [ ] Selecionar datasets canônicos: Synthetic-NeRF + Mip-NeRF 360 + Tanks and Temples (a confirmar com Prof. Gilvan)
-- [ ] Fechar protocolo experimental: número de rodadas, hardware, versões fixadas (`requirements.txt` / Dockerfile / SHAs), critérios de PSNR-alvo, intervalo de amostragem de potência, scripts de coleta
-- [ ] Construir tabela cronológica de "gap funcional" (CUDA-release → equivalente acessível); esta tabela é entregável próprio do Cap. 3 ou Cap. 5
-- [ ] Construir inventário de paridade de bibliotecas CUDA ↔ ROCm
-- [ ] **(novo, decorre do reenquadramento)** Definir a instrumentação por estágio do pipeline — sem ela H1 não é testável. Decidir entre marcadores no código-fonte, profiler externo (RGP/Nsight), ou ambos
-- [ ] **(novo)** **Escrever o Cap. 4: Metodologia** (protocolo, datasets, métricas, instrumentação, limitações) — antecipado do Sprint 4
-- [ ] **(novo)** **Commitar o Cap. 4 e o protocolo antes de qualquer execução do Sprint 3** (pré-registro, ver §3). Lembrar o aluno: o commit é dele, e é o que dá valor probatório ao histórico
-- [ ] **(novo)** Decidir a estratégia de LaTeX: esqueleto `abntex2` agora e escrita direta em LaTeX, ou `.md` com migração no Sprint 4 (ver §4, consequência 5)
-
-> **Cortes candidatos — Sprint 2**
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | 3 datasets | **Cortar para 1 principal:** Synthetic-NeRF | Leve, canônico, cabe em 124 GB de disco e 15 GiB de RAM. Mip-NeRF 360 entra como 2-3 cenas *se* couber |
-> | Tanks and Temples | **Cortar** | Fonte primária ainda não validada (D.5); não acrescenta contraste ao desenho fatorial |
-> | ScanNet++ / DTU MVS | **Cortar** | Só fariam sentido se o TCC avaliasse reconstrução de superfície, o que não é o caso |
-> | Inventário de paridade de bibliotecas | **Reduzir** às linhas que entram na argumentação de H4 | Tabela exaustiva é enchimento; 5-6 linhas bem escolhidas sustentam a tese |
-
-### Sprint 3: Experimento principal (semanas 6-8: 28/set → 18/out/26)
-
-- [ ] **Lado AMD (todos):** executar 3DGS (PR #1297, VkSplat) e Instant-NGP (taichi-ngp-renderer) nos datasets selecionados, com rodadas para média/desvio
-- [ ] **Lado AMD:** executar baseline PyTorch + ROCm em 1-2 tarefas comparáveis para complementar
-- [ ] **Lado NVIDIA (RTX 5070 Ti, vast.ai):** executar Instant-NGP oficial e 3DGS oficial nos mesmos datasets, mesma instrumentação, mesmos critérios; registrar especificações do host e digest da imagem para cada sessão de aluguel
-- [ ] **Lado NVIDIA:** rodar as N rodadas de um mesmo experimento **na mesma instância** (evita confundir variância de host com variância de execução); repetir um subconjunto em uma segunda instância para estimar a variância entre hosts
-- [ ] Complementar com números publicados na literatura onde a execução pareada não cobrir (explicitar no texto quais comparações são pareadas e quais são indiretas)
-- [ ] Coletar métricas em formato versionável (CSV/JSON) no repo: tempo, FPS, PSNR, SSIM, LPIPS, potência amostrada, energia integrada
-- [ ] Documentar cada bug/regressão de correção encontrado como achado empírico do Cap. 5
-- [ ] **(novo, decorre do reenquadramento)** Executar **primeiro** a coluna da 5070 Ti (`gsplat` CUDA × VkSplat Vulkan × Taichi→CUDA × Taichi→Vulkan, mesma instância) — é a afirmação principal e a única sob controle total. Só depois o lado AMD
-
-> **Cortes candidatos — Sprint 3**
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | Execução do PR #1297 (HIP) | **Cortar** | Consequência do corte no Sprint 0 |
-> | Baseline PyTorch + ROCm como experimento | **Cortar** enquanto medição de desempenho | Permanece como evidência de H4, não como linha de tabela de performance |
-> | Eixo cross-vendor completo | **Cortável sem perder o TCC** se a vast.ai não fechar | A afirmação principal é intra-máquina. Este eixo é "exploratório" na hierarquia de §2 |
-> | Mip-NeRF 360 | **Cortar** se 15 GiB de RAM não segurarem as cenas grandes | Cenas como `bicycle`/`garden` são pesadas no carregamento e no COLMAP |
-> | N ≥ 3 rodadas em todas as células | **Reduzir** N nas células exploratórias, manter N cheio nas células da afirmação principal | Concentra orçamento de tempo onde a evidência precisa ser forte |
-
-### Sprint 4: Cap. 5 + Cap. 6 + revisão (semanas 9-10: 19/out → 01/nov/26)
-
-- [ ] Escrever Cap. 5: Resultados e Discussão, estruturada nas 4 dimensões (performance, portabilidade, energia, gap funcional)
-- [ ] **(novo)** Escrever Cap. 6: Conclusão (síntese, trabalhos futuros) — antecipado do Sprint 5, para redigir com os resultados frescos
-- [ ] Revisar Cap. 2, Cap. 3 e Cap. 4 à luz dos resultados
-- [ ] **(novo, decorre do reenquadramento)** Estruturar o Cap. 5 pela **hierarquia de afirmações** de §2 (principal → secundária → exploratória → bibliográfica), não pelas 4 dimensões de métrica. A dimensão é *como* se mede; a hierarquia é *o quanto se pode afirmar*
-- [ ] **(novo)** Redigir explicitamente o veredito de cada hipótese contra seu critério de falsificação, incluindo as refutadas
-- [ ] **(novo)** Se a estratégia escolhida no Sprint 2 foi manter `.md`, **migrar para `abntex2` aqui** — não no Sprint 5
-
-> **Cortes candidatos — Sprint 4**
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | Dimensão de energia (H3) | **Cortável** se a instrumentação não fechar; declarar a exclusão no Cap. 4 | Já previsto nas ressalvas diferidas de §8 |
-> | Cap. 5 sobre as 4 dimensões | **Sustentável com 2 dos 4 eixos** (principal + bibliográfico) | Consequência direta da hierarquia de afirmações |
-
-### Sprint 5: Fechamento (semana 11: 02/nov → 06/nov/26)
-
-> **Cinco dias úteis, terminando no depósito.** Cap. 4 foi para o Sprint 2, Cap. 6 para o Sprint 4 e a migração LaTeX saiu daqui justamente para esta semana caber. Não acrescentar tarefa estrutural.
->
-> **A preparação da defesa não entra aqui** — `06/nov` é depósito, a defesa vem depois. Slides, ensaio e respostas prováveis da banca são trabalho pós-janela.
-
-- [ ] Escrever Cap. 1: Introdução (motivação, objetivo, contribuições)
-- [ ] Escrever resumo + abstract (PT-BR e EN)
-- [ ] Revisão integral
-- [ ] Validar formatação ABNT no modelo `abntex2` (a migração em si já deve estar feita)
-- [ ] Conferir os requisitos formais de depósito da UFC (ficha catalográfica, folha de aprovação, formato de arquivo, prazo e canal de entrega) — **verificar isso na semana 1, não agora no fim**
-- [ ] **Depósito em 06/nov**
-- [ ] **(novo, decorre do reenquadramento)** Em "trabalhos futuros" do Cap. 6, registrar os itens cortados como continuação natural: port de MLP fundido para WMMA/RDNA 4 (`tiny-rocm-nn`), rota HIP para 3DGS, e caracterização por roofline
-
-> **Cortes candidatos — Sprint 5**
->
-> | Item | Ação sugerida | Justificativa |
-> |---|---|---|
-> | Revisão integral | **Priorizar** Cap. 1, 5 e 6 (o que a banca lê primeiro e com mais atenção) | Em 5 dias não há tempo de revisar 6 capítulos com o mesmo cuidado |
-
-### Pós-janela (após 06/nov, fora do cronograma de execução)
-
-- [ ] Preparar a defesa: slides, ensaio, antecipar as perguntas da banca — incluindo a de "onde está a ciência", já endereçada pelo enquadramento de §2
-- [ ] Aplicar correções pós-banca e entregar a versão final
-
+- [ ] Concluir instalação do toolchain (`build-essential`, `cmake`, `ninja-build`, `pkg-config`, `python3-venv`, `python3-dev`, `git-lfs`, `libx11-dev`)
+- [ ] `usermod -aG render,video` e reinício de sessão
+- [ ] Criar venv; instalar dependências do VkSplat (`numpy`, `opencv-python`, `tqdm`, `torchmetrics[image]` — puxa PyTorch, CPU basta)
+- [ ] **Forkar `harry7557558/vksplat` fixando o commit `b3ad2b048918496616e0e9346e35c606d813ab55`** (auditado em 2026-08-26)
+- [ ] Aplicar os **dois patches** do protocolo, cada um em commit próprio e identificável: (a) `random.seed(step)` em `simple_trainer.py:206`; (b) `RASTERIZE_BACKWARD_USE_SCHEDULING 0` em `src/config.h:24`
+- [ ] Build do VkSplat (`pip install -e . --no-build-isolation`, ou CMake)
+- [ ] **Confirmar `shaderBufferFloat32AtomicAdd` ativo** — é requisito de viabilidade do próprio VkSplat (`gs_pipeline.cpp`), e se cair no caminho `USE_EMULATED_F32_ATOMIC` (laço CAS em `config.slang:70-84`) o comportamento numérico muda e precisa ser declarado
+- [ ] Confirmar que `SUBGROUP_SIZE 32` foi efetivamente aplicado via `VK_EXT_subgroup_size_control` — `bwd_per_pixel` depende disso (`thread_rank % SUBGROUP_SIZE == 0` em vez de `WaveIsFirstLane()`)
+- [ ] **Auditar `morton_sort.slang`** — determinismo da reordenação periódica (§8)
+- [ ] **Auditar `print_benchmark_results.py`** — pode conter a metodologia das 5 execuções e do IC de 90% do artigo; necessário antes de afirmar qualquer coisa sobre elas na monografia
+- [ ] Baixar `360_v2.zip` (11,7 GiB, `Accept-Ranges` suportado — usar `wget -c`); confirmar que `garden/` traz `sparse/` e `images_4/`
+- [ ] Primeiro treino, com `image_cache_device='gpu'` se a RAM apertar
+- [ ] Registrar `deviceName`, wave size efetivo, e **tempo de um treino** — é o que dimensiona N
+- [ ] Levar o plano ao Prof. Gilvan
+- [ ] Atualizar `experimentos/caderno-de-campo.md` a cada tentativa, com timestamp e erro literal
 
 ## 6. Decisões registradas
 
 | Data | Decisão | Justificativa |
 |---|---|---|
-| 2026-06-23 | Tipo de TCC: monografia bibliográfica com experimento próprio | Hardware disponível (RX 9070 XT) e gap empírico real no estado da prática |
-| 2026-06-23 | Norma: ABNT | Padrão UFC |
-| 2026-06-23 | Formato: `.md` agora, LaTeX `abntex2` no fim | Iteração rápida agora; conformidade ABNT no fim |
-| 2026-06-23 | Setup de execução: Tailscale + SSH + git | Iteração ágil com debug remoto; pausado para retomar antes do Sprint 0 |
-| 2026-06-23 | Caminho experimental: 3DGS via PR #1297 + VkSplat (Vulkan), Instant-NGP via taichi-ngp-renderer, baseline PyTorch+ROCm | Verificação de fontes primárias confirma viabilidade; tiny-cuda-nn AMD direto não é viável (CDNA-only) |
-| 2026-06-23 | **Reformulação do escopo: TCC é análise comparativa CUDA × não-CUDA, não trabalho de portabilidade própria** | VkSplat e Linyou/taichi-ngp-renderer já fornecem implementações não-CUDA, então o foco move-se para medição e comparação nas 4 dimensões (performance, portabilidade, energia, gap funcional) |
-| 2026-08-06 | Re-verificação de fontes primárias (após perda da memória `reference_experimento_rdna4.md` em reinstall) confirma viabilidade geral, mas rebaixa a confiança no VkSplat e no PR #1297 como baselines "prontos" | PR #1297 está parado há ~8 meses sem atividade; VkSplat ainda não foi testado pelos autores em RDNA 4 (só até RDNA 3) e o paper está "submitted", não aceito em Eurographics 2026 — ver `bibliografia/verificacao-experimento-rdna4.md` |
-| 2026-08-06 | **Lado CUDA será executado em RTX 5070 Ti alugada na vast.ai** (resolve o bloqueante de hardware NVIDIA) | Custo baixo viabiliza execução pareada CUDA × não-CUDA nos mesmos datasets e protocolo, em vez de comparação indireta com números de papers; RTX 5070 Ti é a concorrente direta de mercado da RX 9070 XT (mesma geração, mesma faixa de preço/TDP), o que fortalece a comparabilidade. Introduz ameaças de validade próprias do ambiente de nuvem — ver §8 |
-| 2026-08-20 | **Reenquadramento científico: de benchmarking comparativo para decomposição do custo de abstração** (ver §2) | Crítica de "falta de produção de ciência" levantada por um segundo professor. Procede contra o desenho anterior: (a) três fatores variavam simultaneamente, tornando o resultado inatribuível; (b) as hipóteses afirmavam magnitude, que envelhece, em vez de mecanismo, que generaliza. Correção é de moldura, não de tema — nenhuma leitura ou verificação já feita é descartada |
-| 2026-08-20 | **Desenho fatorial com a coluna intra-máquina como afirmação principal** | A comparação cross-vendor é inblindável (host de nuvem, código distinto, drivers distintos). A comparação intra-máquina — mesmo hardware, mesmo dataset, mesmo commit, só o backend varia — é totalmente controlável e é onde a evidência é forte. Hierarquizar em vez de tentar blindar tudo |
-| 2026-08-20 | **Vulkan passa a caminho crítico; ROCm rebaixado a objeto de análise documental** | Vulkan é a única pilha já parcialmente pronta na máquina, não depende da restrição de SO do ROCm nem dos grupos `render`/`video`. H4 sustenta-se em evidência documental já coletada, sem exigir instalação bem-sucedida — uma instalação que falhe vira dado |
-| 2026-08-20 | **Pré-registro do protocolo experimental em git antes do Sprint 3** | Custo próximo de zero; o histórico do repositório passa a provar que o protocolo não foi ajustado aos resultados. Endereça diretamente a crítica de rigor experimental |
-| 2026-08-20 | **Novo título de trabalho:** "Renderização neural em hardware heterogêneo: decomposição do custo de desempenho de backends agnósticos de fornecedor". Formulação anterior preservada em §1 como **título alternativo** | Mantém o título principal já validado pelo orientador e altera só o subtítulo — sinaliza mecanismo (decomposição) em vez de medição comparativa, sem prometer magnitude nem se comprometer com um pipeline que ainda não subiu |
+| 2026-08-25 | Permanecer em Ubuntu 24.04.4 apesar de a premissa da reinstalação ter sido falsa | 24.04.4 também está na matriz; segundo reformat custaria mais um dia por delta marginal |
+| 2026-08-26 | **Abandonar o benchmarking** como gênero de trabalho | Decisão do aluno; o desenho comparativo cross-vendor era inatribuível e dependia de aluguel de GPU |
+| 2026-08-26 | Formulação "MLP fundido em Vulkan" **proposta e abandonada no mesmo dia** | Verificação da superfície de API mostrou atrito incompatível com 10 semanas: forma única 16×16×16, wave64 forçado, `coopmat` não residente em `shared`, `maintenance1` ausente no Mesa instalado, e o backward não é fundido nem na tiny-cuda-nn |
+| 2026-08-26 | Objeto volta a ser **renderização neural**, não superfície de API | As formulações intermediárias haviam derivado para microarquitetura de GPU, contrariando o escopo pedido |
+| 2026-08-26 | **Reaproveitar o VkSplat** em vez de escrever pipeline | Ele treina, roda em Vulkan, e já emite tempo por estágio, VRAM e PSNR/SSIM/LPIPS em JSON. O bring-up em RDNA 4 é, por si, contribuição |
+| 2026-08-26 | Incluir a **intervenção determinística** (eixo 2) | Sem ela o trabalho é observacional e leve para Engenharia de Computação; com ela há código autoral, causa em vez de correlação, e escopo fechado em um estágio |
 
 ## 7. Decisões pendentes
 
-- [x] ~~**BLOQUEANTE: acesso a hardware NVIDIA contemporâneo**~~ **RESOLVIDO em 2026-08-06:** RTX 5070 Ti alugada na vast.ai; disponibilidade no catálogo confirmada pelo aluno em 2026-08-06. Pendências derivadas (ver §8): (a) validar que `nvidia-smi --query-gpu=power.draw` funciona no container alugado; (b) definir critérios de seleção de instância (PCIe x16, CPU/RAM adequados) para não confundir H1; (c) decidir como tratar a métrica "tempo até bring-up" dada a imagem Docker pré-construída
-- [x] ~~Hospedagem do repositório git: GitHub privado / GitLab UFC / só local~~ **RESOLVIDO** (constatado em 2026-08-20): GitHub, remote `origin` = `github-personal:fabio-gabriel/tcc.git`, branch `main` sincronizada. A decisão já havia sido tomada na prática sem ser registrada aqui
-- [x] ~~**(2026-08-20) Decidir sobre o SO:** reinstalar/dual-boot Ubuntu 24.04 LTS (traz ROCm de volta como rota executável) ou permanecer no 26.04 (ROCm fica só como objeto documental de H4)~~ **RESOLVIDO em 2026-08-25 — com ressalva importante.** A máquina foi reinstalada com **Ubuntu 24.04.4 LTS**, kernel `7.0.0-30-generic` (HWE). **A premissa que motivou a reinstalação estava errada:** o 26.04 nunca esteve fora da matriz do ROCm (ver §8 e `verificacao-experimento-rdna4.md` §1.1). Como 24.04.4 também é suportado, a configuração atual é válida e a decisão é **não reverter** — um segundo reformat custaria mais um dia da janela de 10 semanas e 5 dias em troca de um delta marginal de Mesa, e o ecossistema de terceiros (wheels PyTorch+ROCm, dependências pré-compiladas) é testado majoritariamente em 24.04. Duas consequências a carregar:
-  - **Desvio de kernel a declarar no Cap. 4:** a matriz nomeia, para 24.04.4, `GA kernel: 6.8`. A máquina roda HWE `7.0.0-30`. Nenhuma das combinações literais da matriz (26.04+7.0, ou 24.04.4+6.8+driver AMD) descreve exatamente o estado atual. O `amdgpu` in-kernel do 7.0 enxerga o Navi 48; o 6.8 é anterior ao Navi 48. Instalar ROCm **sem DKMS**, aproveitando o driver in-kernel, e registrar o desvio.
-  - **Perda menor:** Mesa 25.2.8 e loader Vulkan 1.3.275 no 24.04.4, contra 26.0.3 e 1.4.341 no 26.04 — pior justamente para o caminho crítico. Reavaliar **apenas** se `vulkaninfo` mostrar ausência de `VK_KHR_cooperative_matrix`; nesse caso, PPA de Mesa antes de cogitar reinstalação.
-- [ ] Datasets finais: Synthetic-NeRF + Mip-NeRF 360 + Tanks and Temples? Outro?
-- [ ] Energia: confirmar instrumentação no Sprint 0. O `rocm-smi --showpower` reporta corretamente em RDNA 4? Caso contrário, plano B (medidor externo de tomada para potência total da workstation, ou outro método)
-- [x] Validação bibliográfica do paper/repo VkSplat (arXiv:2605.00219) — confirmado real e ativo em 2026-08-06 (ver `bibliografia/verificacao-experimento-rdna4.md`); **pendente:** bring-up prático na RX 9070 XT, já que os autores só testaram até RDNA 3 (RX 7800 XT) e o paper ainda está "submitted" (não aceito) em Eurographics 2026
+- [ ] **Validação do tema com o Prof. Gilvan** — bloqueante de fato, ainda que não de execução
+- [ ] N (número de repetições): fixar no pré-registro, considerando o custo de cada treino, ainda desconhecido
+- [ ] Qual estágio do backward recebe a intervenção determinística — depende de ler o código do VkSplat e do `breakdown` da primeira execução
+- [ ] Segunda cena: entra ou não
+- [ ] Como levantar as "diferenças reportadas como ganho" na literatura de 3DGS para fixar o limiar de H2, sem transformar isso em revisão sistemática
 
 ## 8. Riscos e ameaças à validade
 
-> **Nota de leitura (2026-08-20):** as linhas anteriores a 2026-08-20 referem-se às hipóteses na numeração antiga. Após o reenquadramento de §2, "H1" designa a heterogeneidade do custo de abstração e "H2" a decomposição fatorial — onde o texto antigo diz "confunde H1" (comparação de desempenho cross-vendor), leia "confunde o eixo exploratório da hierarquia de afirmações".
-
 | Risco | Impacto | Mitigação |
 |---|---|---|
-| ~~**Sem hardware NVIDIA**~~ **RESOLVIDO (2026-08-06):** lado CUDA em RTX 5070 Ti alugada na vast.ai | — | Execução pareada agora é possível; riscos residuais nas 4 linhas seguintes |
-| **Energia (H3) em ambiente de nuvem não-controlado:** o lado AMD roda na sua bancada (temperatura, gabinete, refrigeração conhecidos), o lado NVIDIA num host desconhecido | Comparação de energia system-level fica indefensável; até a potência de placa sofre efeito indireto de temperatura ambiente sobre clocks/ventoinha | Restringir H3 explicitamente a **potência de placa** (telemetria interna da GPU via `nvidia-smi`/`rocm-smi`), nunca energia do sistema; registrar temperatura da GPU junto da potência; declarar a limitação no Cap. 4 |
-| **Variância de host da vast.ai confunde H1:** instâncias variam em CPU, RAM, lanes PCIe (rigs de mineração com riser x1/x4 são comuns) e disco — e treino de NeRF/3DGS tem componente real de CPU/IO | Um host fraco faz o lado NVIDIA parecer artificialmente lento, invalidando a comparação de performance | Filtrar instâncias por PCIe x16 + CPU/RAM adequados; registrar especificações do host de cada sessão; rodar as N repetições na mesma instância; repetir subconjunto em segundo host para medir variância entre hosts |
-| **"Tempo até bring-up" deixa de ser comparável:** a vast.ai entrega imagem Docker com CUDA+PyTorch pré-construídos (setup ≈ 0 por construção), contra instalação ROCm do zero no Ubuntu | A dimensão de portabilidade favoreceria CUDA por artefato do provedor, não por mérito técnico | Escolher uma das opções e declarar: (a) medir bring-up a partir de imagem base limpa nos dois lados, (b) abandonar tempo-de-bring-up e manter tamanho de patch + contagem de bugs como proxies de portabilidade, ou (c) reportar com ressalva explícita |
-| **Instância da vast.ai é efêmera:** desaparece ao ser liberada | Resultados não reproduzíveis se o ambiente não for capturado | Snapshot obrigatório por sessão: versão de driver, CUDA, digest da imagem Docker, CPU/RAM/PCIe do host, `nvidia-smi -q` completo |
-| Bugs ativos em PyTorch+ROCm RDNA 4 | Resultados podem incluir falhas de correção, não só de desempenho | Documentar como achado empírico; reportar issue upstream se inédito |
-| PR #1297 do 3DGS é rascunho da comunidade, **parado há ~8 meses sem atividade** (confirmado 2026-08-06) | Pode regressar, exigir patch local, ou já estar desatualizado contra o `main` upstream | Forkar e fixar commit; documentar versões usadas; testar cedo no Sprint 0 para não descobrir problemas tarde |
-| VkSplat confirmado real (paper+repo existem e estão ativos), mas **não testado em RDNA 4 pelos autores** (só até RDNA 3) e paper ainda "submitted", não aceito em Eurographics 2026 | Baseline-chave do lado Vulkan pode não funcionar de primeira em RDNA 4; bring-up na 9070 XT passa a ser validação original, não replicação de resultado já demonstrado no mesmo hardware | Bring-up continua sendo a primeira tarefa prática do Sprint 0; não citar como "aceito" em Eurographics até confirmação |
-| `rocm-smi --showpower` pode não reportar corretamente em RDNA 4 | H3 (energia) fica comprometida | Validar no Sprint 0; plano B com medidor externo de tomada |
-| **Janela de 10 semanas e 5 dias** (24/ago → **depósito em 06/nov**, recalculada em 2026-08-20), sem nenhuma margem para atraso | Escopo estoura, ou o depósito atrasa | Cortes candidatos de §5 passam a escopo-base, não opções; Cap. 4 antecipado ao Sprint 2 e Cap. 6 ao Sprint 4 para desafogar o fim; preparação de defesa movida para pós-depósito; hard-cap de 1 semana no bring-up; go/no-go por pipeline no Sprint 0 |
-| Mudanças de versão ROCm/PyTorch durante o experimento | Resultados não-reprodutíveis | Fixar versões com `requirements.txt` / Dockerfile; registrar SHA |
-| Bibliografia "estava na cabeça" e ainda precisa ser fichada | Atraso no Cap. 2 | Fichamento em `bibliografia/fichamento.md` (~50 entradas). O aluno deve ler os papers prioritários listados ao final do fichamento |
-| Comparativos cross-paper entre CUDA e ROCm são frágeis | Conclusões da H1 ficam fracas se não houver execução pareada | **Mitigado em 2026-08-06:** o aluguel da 5070 Ti na vast.ai permite execução pareada (mesmos datasets, protocolo e instrumentação nos dois lados). Onde ainda houver comparação indireta com literatura, marcar explicitamente como tal. **Mitigado estruturalmente em 2026-08-20:** a afirmação principal deixou de depender do eixo cross-vendor (ver hierarquia em §2) |
-| ~~**(2026-08-20) Ubuntu 26.04 está fora da matriz de suporte do ROCm**~~ **RETIRADO em 2026-08-25 — A AFIRMAÇÃO ERA FALSA.** A matriz do ROCm 7.14.0 (2026-07-16) lista, para gfx1201: `Ubuntu 26.04 (GA kernel: 7.0)`, `Ubuntu 24.04.4 (GA kernel: 6.8)`, `Ubuntu 22.04.5 (GA kernel: 5.15)` | O risco não existia. Pior: ele foi registrado aqui **como evidência de H4**, e com base nele a máquina foi reinstalada em 2026-08-25 sem necessidade. Um achado fabricado esteve a caminho do Cap. 5 | Origem do erro: consulta a página obsoleta (`install-on-linux/.../system-requirements.html`, 2026-07-15) que ostenta o aviso *"This page has moved!"*. **Regra de método adotada:** nenhuma afirmação sobre suporte entra em capítulo sem checar se a página foi superseded, e nenhuma inconveniência de ambiente vira "evidência" antes da verificação. Detalhe em `verificacao-experimento-rdna4.md` §1.1 |
-| **(2026-08-25) Viés de confirmação já se materializou uma vez neste projeto** — uma inconveniência de ambiente foi convertida em "evidência de imaturidade do stack" sem verificação da fonte vigente (linha acima) | O §2 identifica esse viés como ameaça; ele deixou de ser hipotético. Se ocorreu com um fato verificável em 10 minutos, pode ocorrer com afirmações mais difíceis de checar | Todo achado que **favoreça** a tese passa por verificação em fonte primária vigente antes de entrar no texto, com data de acesso registrada. Achados que favorecem a tese recebem escrutínio maior, não menor |
-| **(2026-08-25) Configuração atual não corresponde literalmente a nenhuma linha da matriz:** Ubuntu 24.04.4 (matriz nomeia `GA kernel: 6.8`) rodando kernel HWE `7.0.0-30` | Se ROCm falhar, a atribuição da falha fica ambígua entre "bug em gfx1201" e "kernel fora do nomeado" — exatamente o tipo de confusão que invalida achado de portabilidade | Instalar ROCm **sem DKMS** (o `amdgpu` in-kernel do 7.0 já suporta Navi 48; o 6.8 não suportaria). Declarar o desvio no Cap. 4. Se surgir falha atribuível ao kernel, testar antes de reportá-la como bug de plataforma |
-| **(2026-08-20) 15 GiB de RAM de sistema** na máquina de bancada | Cenas grandes de 3DGS (Mip-NeRF 360: `bicycle`, `garden`) e o pré-processamento COLMAP podem não caber | Synthetic-NeRF como dataset principal (leve, canônico). Mip-NeRF 360 entra só se couber, e como corte candidato declarado no Sprint 3 |
-| ~~**(2026-08-20) Python 3.14.4 é o único interpretador instalado**, sem 3.10–3.13~~ **RESOLVIDO em 2026-08-25 como efeito colateral da reinstalação:** o Ubuntu 24.04.4 traz **Python 3.12.3**, dentro da faixa suportada pelo ROCm 7.14.0 (`3.14, 3.13, 3.12, 3.11`) | Risco eliminado | Falta apenas `python3-pip`/`python3-venv`, ausentes na instalação limpa |
-| **(2026-08-20) rocWMMA (C.14) é o "trunfo central" do fichamento e não passou pela reconfirmação de 2026-08-06** | A afirmação mais forte do TCC repousa numa leitura de README de junho, com versão de referência defasada (ROCm 7.2.4 vs 7.14.0) | Reverificar antes de qualquer uso argumentativo. No enquadramento reformulado o peso dessa afirmação cai — ela sustenta H4, não a afirmação principal |
+| **(2026-08-26) O VkSplat pode ter eliminado as atômicas por pixel** | Ameaça direta a H3a | **RESOLVIDO pela auditoria do commit `b3ad2b0`: as atômicas em `float32` permanecem.** São **9 sítios de `_ATOMIC_ADD` por implementação, 27 no total**, sobre os mesmos 4 tensores da versão CUDA — `v_xy_vs`, `v_inv_cov_vs_opacity[0..2]`, `v_inv_cov_vs_opacity[3]`, `v_rgb`. O redesenho descrito no artigo mudou a **granularidade** (contenção, problema de desempenho), não a **natureza** da acumulação. A pré-redução por subgrupo (`WaveActiveSum`) e por memória compartilhada é determinística *localmente*; a combinação final entre workgroups continua atômica e sem ordem imposta pelo código |
+| **(2026-08-26) Seleção entre kernels de backward por amostragem de Thompson guiada por latência medida** | Segunda fonte de não-determinismo, dependente de carga da máquina; contamina a série de N execuções | **Mitigável e mitigado no protocolo:** `RASTERIZE_BACKWARD_USE_SCHEDULING 0` em `src/config.h:24` + recompilação da extensão, o que fixa a implementação `PerSplat`. Não há variável de ambiente nem opção de config — é patch de compilação, e por isso entra no pré-registro com commit do fork. Em AMD o escalonador alterna entre `PerSplat` (autodiff) e `Tensor_0_8_8` (formulação em espaço-log), que **não são numericamente equivalentes**: formulação distinta, ordem de redução distinta, compilação com `-fp-mode fast`, e divergência literal no guarda de limiar de alpha (`<=` contra `>=`) no ponto `a == 1/255` |
+| **(2026-08-26) A seed não é fixável de ponta a ponta** | A ordem de visitação das imagens difere entre execuções, o que altera o **conteúdo** dos gradientes e não apenas a ordem de soma — fonte que precede as atômicas | Patch de uma linha: descomentar `random.seed(step)` em `simple_trainer.py:206`. O lado GPU já é determinístico — `rng.seed(42)` hard-coded em `gs_trainer.cpp:127`, alimentando inicialização de quatérnions, densificação default, MCMC e ruído SGLD, todos com RNG *counter-based* sem estado. Não há campo `seed` em nenhum `TrainerConfig` nem nos bindings; os dois patches são a razão de o fork com commit fixado ser obrigatório |
+| **(2026-08-26) Reordenação Morton periódica** (`step % refine_every == 0`) muda os índices de destino das atômicas | Se a reordenação não for determinística, é fonte adicional que pode sobreviver a D3 e falsificar H3a | **Não auditado.** Item de Sprint 0: verificar `morton_sort.slang`. O radix sort principal **é** determinístico e estável (ranking por ballot, slots disjuntos, atômicos apenas inteiros) |
+| **`llvmpipe` enumerado como 2º dispositivo Vulkan** | Uma execução cai em rasterizador de CPU e produz números absurdos; contamina a série | Fixar seleção de dispositivo; registrar `deviceName` em toda saída; o harness falha alto se não for a GPU esperada |
+| **(2026-08-26) Convenção de normalização do LPIPS** — o pipeline de avaliação herdado do 3DGS normaliza com estatísticas de faixa [−1,1] passando imagens em [0,1], o que torna o LPIPS reportado sistematicamente mais favorável e **não comparável** entre convenções | Atinge **H4** diretamente: comparar LPIPS obtido com LPIPS publicado por terceiros pode ser inválido | Declarar a convenção usada no pré-registro; verificar qual o `torchmetrics` aplica no caminho do VkSplat; se necessário, reportar as duas |
+| **`llvmpipe` enumerado como 2º dispositivo Vulkan** | Uma execução cai em rasterizador de CPU e produz números absurdos; contamina a série | Fixar seleção de dispositivo; registrar `deviceName` em toda saída; o harness falha alto se não for a GPU esperada |
+| **Wave size não fixado** | RADV pode compilar em wave64 por padrão; layout e alinhamento mudam; mede-se duas coisas crendo medir uma | Fixar explicitamente e declarar qual foi usado |
+| **VkSplat nunca testado em RDNA 4** | Bring-up pode não fechar | É o hard-cap da semana 1; falha documentada é resultado (N0) |
+| **15 GiB de RAM com `image_cache_device='cpu'`** | OOM no carregamento do dataset | Usar `'gpu'` (16 GB de VRAM); `images_4`; uma cena |
+| **Shaders podem exigir recompilação** (`USE_EMULATED_F32_ATOMIC`) | Requer toolchain Slang, ausente do apt | Baixar Slang preventivamente. **Se o caminho emulado for acionado, o objeto de estudo muda** e isso precisa ser declarado, não contornado |
+| **Viés de confirmação já se materializou neste projeto** (2026-08-25) | Aqui o incentivo é direto: o aluno quer que a dispersão seja grande, porque dispersão grande é o achado interessante | Pré-registro dos limiares **antes** de medir; escrutínio maior para resultados que favorecem a tese |
+| **(2026-08-26) H2 pode nascer refutada — a dispersão pode ser menor que o limiar** | Evidência contrária ao esperado: em `gsplat` #872, as execuções 2–5 numa mesma máquina mostram amplitude de PSNR de **~0,07 dB**; e o σ publicado pelo 3DGS-MCMC é **0,0276 dB** (init SfM, nível de dataset, seed variável). O limiar de H2 está em **0,10 dB**. **A dispersão pode ficar abaixo dele** | **Isto é resultado válido e está declarado como tal antes de medir** (ver linha abaixo). Duas notas técnicas que preservam a pergunta: (a) os σ publicados são de **média sobre 7 cenas**; a dispersão **por cena** — que é o que este trabalho mede, em `garden` — é maior, e o σ por cena seria da ordem de 0,07–0,14 dB se as cenas fossem independentes (inferência, não valor publicado); (b) a comparação relevante é por cena contra o menor delta por cena, não médias contra médias. **Fixar isso no pré-registro antes de medir** |
+| **Dispersão pode ser pequena** | H1/H2 refutadas; o achado "interessante" desaparece | **Isso é resultado válido e deve ser escrito como tal.** "Treino de 3DGS é reprodutível dentro de X dB" é informação útil e publicável, e responde a uma pergunta aberta desde 2023 que ninguém quantificou. Declarar isso agora, por escrito, é o que impede o ajuste posterior do limiar |
+| **A causa pode não ser a atômica** | H3 refutada | Passa a ser o achado: enumerar as outras fontes candidatas (ordem de redução, seleção de kernel, alocador) |
+| **Ponto fixo pode degradar qualidade** | Intervenção "funciona" mas piora o modelo | É o *trade-off* determinismo × qualidade, e é resultado |
+| **N execuções × custo por treino desconhecido** | Cronograma de S2 estoura | Medir o custo de um treino na semana 1 e dimensionar N a partir disso, antes do pré-registro |
+| **Configuração fora da combinação literal da matriz ROCm** (24.04.4 com kernel HWE 7.0) | Irrelevante aqui: ROCm está fora do caminho crítico | Declarar no Cap. 4 por completude |
+| **Zero papers lidos** das 62 entradas do fichamento antigo, e a triagem descartou 27 | Cap. 2 e 3 sem base | A bibliografia do tema novo precisa ser construída: reprodutibilidade em ML, determinismo em GPU, aritmética de ponto flutuante não-associativa, prática de reporte em 3DGS |
+| **Janela de 10 semanas e 2 dias, após três reenquadramentos em uma semana** | Depósito atrasa | Cortes de §4 são escopo-base; hard-cap na semana 1; escrita começa na semana 2 e não espera o experimento |
 
-### Ressalvas diferidas para o momento da execução (registrado em 2026-08-06)
+## 9. Estado atual (2026-09-09)
 
-As duas ressalvas metodológicas abaixo são **decisões diferidas**, não pendências bloqueantes. Ficam registradas aqui para serem retomadas quando o experimento for de fato executado (Sprint 2 para o protocolo, Sprint 3 para a execução). Postura definida pelo aluno: **se não houver alternativa viável, a ressalva pode ser abandonada — declarando a limitação honestamente no texto — em vez de descartar a dimensão de medição.**
+> **Ponto de entrada para sessão nova:** a seção final de `experimentos/caderno-de-campo.md`, intitulada **"Estado em 2026-09-09 — para retomada em sessão nova"**. Ela é mantida atualizada e lista feito, em andamento, bloqueado e pendente. Esta seção resume.
 
-1. **Energia (H3) em host de nuvem não-controlado.** Plano atual: restringir a potência de placa e registrar temperatura. Se a instrumentação na vast.ai não permitir nem isso de forma confiável, a alternativa é reduzir H3 a uma análise qualitativa/bibliográfica, ou removê-la das hipóteses testadas — decidir com o Prof. Gilvan, não silenciosamente.
-2. **Métrica "tempo até bring-up" viciada pela imagem Docker pré-construída.** Três saídas registradas na tabela acima. Se nenhuma for praticável, a métrica sai da dimensão de portabilidade e o peso migra para tamanho de patch + contagem de bugs upstream, com a exclusão justificada no Cap. 4.
+### Experimento
 
+- **Pré-registro estágio 1 commitado** em `879dc8751e9c3d229506028600998840f24bb227`, cobrindo D0 a D3. Desvio declarado do teste estatístico commitado em `aa79cf9`.
+- **80 execuções medidas concluídas:** N=20 em cada um dos degraus D0, D1, D2 e D3. Ciclo N=30 em andamento.
+- **H1 confirmada de forma categórica: 80 execuções, 80 hashes de `splat.ply` distintos.** Zero repetição em qualquer degrau. H1 **sobrevive a D1**, o que elimina a explicação mundana do embaralhamento não semeado.
+- **H2 sustentada** sobre D0: 14,2% dos pares com |ΔPSNR| ≥ 0,10 dB em N=20, contra critério de ≥ 5%.
+- **Nenhuma H3.x sustentada em N=20.** Fligner-Killeen rejeita homogeneidade só em D0 vs D3 (p = 0,034), e o IC bootstrap da razão de IQRs inclui 1,0 em todos os pares. Diagnóstico: falta de poder — razão de dispersões é estatística faminta de dados.
+- Dispersão de PSNR por degrau, IQR: D0 0,0507 · D1 0,0331 · D2 0,0442 · D3 0,0214.
+- **Custo do determinismo medido:** D3 é **14% mais lento** que D2 (942,4 s contra 826,3 s), por perda do *coalescing* que a reordenação Morton provê.
+- **Anomalia aberta:** D2 tem mais dispersão que D1 (razão de IQR 1,335), persistente de N=10 a N=20. Se sobreviver a N=50, exige explicação.
+- Dados e manifestos de hash versionados em `dados/<degrau>/`. Scripts: `run_degree.sh`, `coleta_serie.sh`, `analise_dispersao.py`.
 
+### Caminho crítico
 
-## 9. Estado atual (atualizado em 2026-08-20)
+**D4** — acumulação em ponto fixo. É o experimento decisivo: se produzir hashes idênticos, a dispersão é **exatamente zero**, resultado categórico que dispensa teste e dissolve o problema de poder dos degraus intermediários. Dois pré-requisitos:
 
-**Progresso contra o cronograma**
+1. **Toolchain Slang, verificada em 2026-09-21:** tag `v2026.2.1`, asset `slang-2026.2.1-linux-x86_64.tar.gz`, 70.742.686 bytes, em `github.com/shader-slang/slang/releases`. Binário autocontido, **não exige Vulkan SDK**. Não existe em apt — e cuidado, o pacote apt chamado `slang` é a **S-Lang**, biblioteca de terminal sem relação.
+2. **Medir a magnitude típica dos gradientes** nos 9 sítios, para fixar bits fracionários, faixa dinâmica e saturação. Vai ao adendo do estágio 2 do pré-registro, antes de D4 rodar.
 
-- A janela de execução foi **recalculada em 2026-08-20** para 24/ago → 06/nov/2026 (**10 semanas e 5 dias**), substituindo o cronograma original de 17 semanas que tinha início em 23/jun e término estimado em 23/nov. O plano original acumulou atraso; esta janela é a reprogramação, e o aluno está trabalhando para compensar
-- **`06/nov` é a data de depósito**, não de defesa (confirmado pelo aluno em 2026-08-20). A defesa e eventuais correções são posteriores e ficam fora da janela
-- **Nenhum sprint concluído.** O Sprint 0 está parcial: os itens de git e o inventário de ambiente estão feitos, o bring-up não começou
-- **Zero papers lidos** das 62 entradas do fichamento (60 referências distintas; D.1 e D.3 são remissões); **zero capítulos escritos**; **zero execuções** de pipeline
-- Efeito prático da compressão: os cortes candidatos anotados em §5 devem ser tratados como escopo-base. Ver §4, "Consequências da compressão"
+### Ambiente
 
-**Repositório**
+Ubuntu 24.04.4, kernel HWE `7.0.0-30`, RX 9070 XT (`gfx1201`), Mesa 25.2.8, RADV, loader Vulkan de instância 1.3.275. `shaderBufferFloat32AtomicAdd` **nativo**, sem emulação por CAS. Toolchain de build completo, venv em `~/code/tcc/.venv`, PyTorch de CPU.
 
-- Git **inicializado** (primeiro commit em 2026-06-23), branch `main`, **4 commits**: `78b7fbc` initial commit → `ab4fdd0` state of the art study → `acadd3c` Sprint 0: script de inventário + verificação de viabilidade → `004f23d` inventario
-- **Hospedado no GitHub** — remote `origin` = `github-personal:fabio-gabriel/tcc.git` (alias SSH), sincronizado com o local. Isso resolve na prática a pendência de hospedagem de §7 e os dois itens de git do Sprint 0
-- `.gitignore` presente
+### Texto
 
-**Material produzido**
+**Nenhum capítulo escrito.** Bibliografia com 24 referências verificadas em fonte primária, nenhuma lida integralmente exceto Hoefler e Belli (2015). Pendências: acrescentar Efron e Tibshirani ao fichamento; duas buscas de originalidade por frase exata; survey `Advanced3DGS` não consultado; decidir formato ABNT para citar comentário de issue de repositório.
 
-- `PLANO.md` (este arquivo) e `CLAUDE.md`
-- `bibliografia/fichamento.md`: **62 entradas em 5 eixos (A–E)** — A.1–A.14, B.1–B.14, C.1–C.22, D.1–D.6, E.1–E.6 — das quais D.1 e D.3 são remissões, logo **60 referências distintas**. Contagem corrigida em 2026-08-25; o documento afirmava 54, número que não corresponde a nenhuma contagem defensável do arquivo. Nenhuma marcada como lida — o campo `status_validacao` rastreia verificação de *metadados*, não leitura. O **Eixo E inteiro está `incerto`** (criado em 2026-08-20, metadados não validados)
-- `bibliografia/verificacao-experimento-rdna4.md`: verificação de viabilidade concluída em 2026-06-23, reconfirmada em fontes primárias em 2026-08-06 e **corrigida em 2026-08-25** (§1.1: a restrição de SO registrada nas duas primeiras rodadas estava errada)
-- `experimentos/00-inventario/`: script `inventario-ambiente.sh` + duas saídas datadas — `inventario-fabio-computer-20260818T212900Z.md` (Ubuntu 26.04) e `inventario-fabio-desktop-20260825T222551Z.md` (Ubuntu 24.04.4). São dois estados de ambiente, não um substituindo o outro
-- Material de partida: 3 PDFs exploratórios na raiz (números a tratar com cautela)
-- **Não há** capítulos da monografia escritos, nem código de experimento
+### Institucional
 
-**Ambiente de execução (inventário de 2026-08-25) — nenhum pipeline rodou ainda**
+**O Prof. Gilvan não foi informado de nenhum dos quatro reenquadramentos.** É o risco mais malcoberto do projeto e não depende de nada técnico.
 
-- **Ubuntu 24.04.4 LTS** (mídia `20260210`), kernel `7.0.0-30-generic` (HWE), Python 3.12.3, 15 GiB de RAM, 122 GB livres. Reinstalado em 2026-08-25; ver §7 quanto ao desvio de kernel e à premissa errada que motivou a troca
-- GPU detectada em PCI (`Device [1002:7550]`) com `amdgpu` in-kernel ativo, sem DKMS, e `/dev/kfd` + `/dev/dri/renderD128` criados — mas o inventário **não desambigua** se a placa é a XT (o ID cobre 9070 / 9070 XT / 9070 GRE). No 24.04.4 o `pci.ids` sequer resolve o nome comercial, que aparecia como `Navi 48` no 26.04
-- **Nada instalado:** sem ROCm, PyTorch, Taichi, pip, gcc/clang, cmake, hipcc, glslc, COLMAP, docker
-- Usuário fora dos grupos `render`/`video`. **Mudou em relação ao 26.04:** `/dev/kfd` agora **não** tem ACL POSIX (`crw-rw----`), então a inclusão no grupo `render` passou a ser obrigatória para ROCm. `card1` e `renderD128` mantêm ACL, então Vulkan funciona sem alteração de grupo
-- Vulkan parcialmente pronto: RADV (Mesa 25.2.8) + `libvulkan1` 1.3.275 instalados, faltando `vulkan-tools` e compiladores de shader. No 26.04 eram Mesa 26.0.3 e loader 1.4.341
-- **6 de 6 gates reprovados** pelo próprio script — mas a tabela de gates **não distingue "NÃO" de "indeterminado por ferramenta ausente"** e por isso afirma coisas falsas. Leitura correta: o único NÃO verdadeiro é `render`/`video`; o gate de potência (H3) está **atendido** via `sysfs`/hwmon (`power1_average` = 9,0 W); os demais são indeterminados. Corrigir a lógica do resumo do script antes que essa tabela chegue ao Cap. 4
-- Nenhum indício de execução prévia: sem datasets, sem checkpoints, `$HOME` com 893 MB
+## 10. Materiais
 
-**Outros**
-
-- Domínios liberados no sandbox: `www.google.com`, `rocm.docs.amd.com`, `github.com`, `api.github.com`, `www.amd.com`, `arxiv.org`, `pytorch.org`, `docs.taichi-lang.org`, `raw.githubusercontent.com`, `phoronix.com`, `pypi.org`
-- Tailscale: pausado a pedido do usuário; retomar antes do bring-up
-
-## 10. Materiais e localização
-
-- `CLAUDE.md`: papel do assistente, convenções, escopo confirmado, resumo do enquadramento científico
-- `PLANO.md`: este arquivo — **fonte de verdade do enquadramento científico (§2)**, cronograma, sprints e decisões
-- `bibliografia/fichamento.md`: fichamento do estado da arte, 62 entradas em 5 eixos (60 referências distintas) (em construção)
-- `bibliografia/verificacao-experimento-rdna4.md`: log de verificação de viabilidade do experimento (fonte de verdade sobre suporte ROCm, status de PRs/repos de terceiros e bugs upstream, versionado)
-- `experimentos/00-inventario/`: script de inventário de ambiente e suas saídas datadas
-- 3 PDFs iniciais na raiz (material exploratório, não usar como fonte direta sem validar)
-
-**Memórias persistentes — atenção, estão órfãs (verificado em 2026-08-20)**
-
-Existem 3 arquivos de memória em `~/.claude/projects/-Users-fabiogomes-code-tcc/memory/`: `MEMORY.md`, `postura_ressalvas_metodologicas.md` e `reference_experimento_rdna4.md`. Todos são **ponteiros curtos**, não fatos brutos — os fatos vivem no repositório, por decisão registrada após a perda de uma memória anterior em reinstall.
-
-Porém, o slug daquele diretório corresponde ao caminho **antigo** do projeto (`/Users/fabiogomes/code/tcc`). O projeto vive hoje em `/Users/fabiogomes/code/etc/tcc`, cujo diretório de memória correspondente está **vazio**. Consequência prática: **essas 3 memórias não são mais carregadas automaticamente.** Duas saídas: recriá-las no caminho atual, ou ignorá-las — o conteúdo delas já está refletido neste `PLANO.md` (a postura sobre ressalvas está em §8, e o ponteiro para os fatos de viabilidade está logo acima).
+| Caminho | Conteúdo |
+|---|---|
+| `CLAUDE.md` | Papel do assistente, tema, armadilhas técnicas, disciplina de método |
+| `PLANO.md` (este arquivo) | Fonte de verdade do enquadramento |
+| `bibliografia/verificacao-vulkan-rdna4.md` | Fatos verificados sobre Vulkan/RADV/RDNA 4, com fonte e data. Inclui material da formulação abandonada, ainda citável |
+| Tema anterior (`PLANO.md`, `CLAUDE.md` e `bibliografia/` antigos, PDFs, `docs/`) | Removidos do repositório em 2026-10-30, quando esta pasta passou a ser a raiz. Continuam no histórico: `git show 4f2a61d:PLANO.md`, `git show 4f2a61d:bibliografia/fichamento.md`, `git show 4f2a61d:bibliografia/verificacao-experimento-rdna4.md` |
+| `experimentos/00-inventario/saidas/` | Dois inventários datados (26.04 e 24.04.4) |
+| `experimentos/caderno-de-campo.md` | Log de bring-up: tentativas, falhas e classificação |

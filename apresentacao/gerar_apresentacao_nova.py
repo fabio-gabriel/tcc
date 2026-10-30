@@ -31,7 +31,7 @@ ap.add_argument("--data", help="data da reunião, AAAA-MM-DD")
 ARGS = ap.parse_args()
 
 AQUI = Path(__file__).resolve().parent
-DADOS = AQUI.parent / "pivo-reprodutibilidade-3dgs" / "dados"
+DADOS = AQUI.parent / "dados"
 VISTAS = AQUI / "imagens" / "vistas"
 SAIDA = AQUI / "apresentacao-gilvan-nova.html"
 SAIDA_NOTAS = AQUI / "notas-gilvan-nova.html"

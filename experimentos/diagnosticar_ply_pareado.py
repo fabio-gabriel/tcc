@@ -58,7 +58,7 @@ from datetime import datetime, timezone
 import numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-DADOS = os.path.join(AQUI, "..", "pivo-reprodutibilidade-3dgs", "dados")
+DADOS = os.path.join(AQUI, "..", "dados")
 N_PROPS = 59
 PADRAO = {"D3": ("run020", [f"run{i:03d}" for i in range(21, 30)]),
           "D4": ("run000", [f"run{i:03d}" for i in range(1, 10)]),

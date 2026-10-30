@@ -24,7 +24,7 @@ import sys
 import numpy as np
 
 DADOS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "..", "pivo-reprodutibilidade-3dgs", "dados", "conica")
+    os.path.dirname(os.path.abspath(__file__)), "..", "dados", "conica")
 C = ["conic_0", "conic_1", "conic_2"]
 S_D4 = {"conic_0": 18, "conic_1": 18, "conic_2": 20}
 REGIME, REGIME_ALT, LIM_SAT = (3051, 30000), (5000, 30000), 1e-3

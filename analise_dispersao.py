@@ -11,7 +11,7 @@ Reporta, por degrau:
   - fracao de pares de execucoes com |dPSNR| >= 0,10 dB   <- estatistica de H2
   - Shapiro-Wilk, se scipy estiver disponivel (diagnostico, nao decisao)
 
-Uso: python3 analise_dispersao.py pivo-reprodutibilidade-3dgs/dados/D0
+Uso: python3 analise_dispersao.py dados/D0
 """
 
 import json
@@ -169,4 +169,4 @@ def main(base):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "pivo-reprodutibilidade-3dgs/dados/D0")
+    main(sys.argv[1] if len(sys.argv) > 1 else "dados/D0")

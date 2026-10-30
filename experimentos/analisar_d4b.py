@@ -3,7 +3,9 @@
 Analise da serie D4b pelos criterios de pre-registro.md §11.12.6. Somente leitura.
 
 Procedimento do §5.2 IDENTICO ao usado em D3 -> D4 (apresentacao/
-gerar_apresentacao.py:127-136, 179-189): Fligner-Killeen sobre PSNR; razao
+gerar_apresentacao.py:127-136, 179-189; arquivo removido em 2026-10-30 e
+preservado em `git show 4f2a61d:apresentacao/gerar_apresentacao.py`):
+Fligner-Killeen sobre PSNR; razao
 IQR(degrau)/IQR(D3); IC 95% bootstrap percentilico com default_rng(20260909)
 NOVO por comparacao e 10.000 reamostragens; criterio conjuntivo p < 0,05 e
 limite superior do IC < 1. Sanidade: recalcula D3 -> D4, que tem de dar
@@ -22,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import fligner
 
-DADOS = Path(__file__).resolve().parent.parent / "pivo-reprodutibilidade-3dgs" / "dados"
+DADOS = Path(__file__).resolve().parent.parent / "dados"
 SEED, B, LIM = 20260909, 10000, 0.10
 ANSI = re.compile(rb"\x1b\[[0-9;]*[A-Za-z]")
 PAT = re.compile(rb"(\d+) dupli, (\d+) split, (\d+) prune -> (\d+) splats")

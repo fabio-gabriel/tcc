@@ -51,7 +51,7 @@ USO (na Ubuntu)
         --out ~/tcc-runs/d4-build
 
 Saida: codigo 0 so se V2, V3 e V4 passarem. Relatorio em <out>/verificacao_d4.json,
-a copiar para pivo-reprodutibilidade-3dgs/dados/toolchain/.
+a copiar para dados/toolchain/.
 """
 
 import argparse

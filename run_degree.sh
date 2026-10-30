@@ -3,7 +3,7 @@
 #
 # Vive no repositório do TCC, NÃO no fork do VkSplat: é camada acima da escada
 # de ablação e não pertence ao estado de código de nenhum degrau. Ver
-# pivo-reprodutibilidade-3dgs/pre-registro.md §3.2.
+# pre-registro.md §3.2.
 #
 # Uso:  bash run_degree.sh <D0|D1|D2|D3> <indice_inicial> <indice_final>
 # Ex.:  bash run_degree.sh D0 0 9      # primeira janela de 10

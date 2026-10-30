@@ -30,8 +30,8 @@ vez na RAM). Escreve um JSON pequeno com os resultados.
 USO (na Ubuntu, onde estao os .ply de D4)
 -----------------------------------------
     python3 experimentos/diagnosticar_ply_d4.py \\
-        --dados pivo-reprodutibilidade-3dgs/dados/D4 \\
-        --out   pivo-reprodutibilidade-3dgs/dados/D4/diagnostico_ply.json
+        --dados dados/D4 \\
+        --out   dados/D4/diagnostico_ply.json
 """
 
 import argparse
@@ -169,7 +169,7 @@ def comparar(nomes, a, b, ha_ordenado=None, bloco=1 << 20):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dados", required=True, help="pivo-reprodutibilidade-3dgs/dados/D4")
+    ap.add_argument("--dados", required=True, help="dados/D4")
     ap.add_argument("--out", required=True)
     ap.add_argument("--ref", default="run000", help="execucao de referencia")
     a = ap.parse_args()

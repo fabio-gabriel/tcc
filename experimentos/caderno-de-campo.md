@@ -2838,9 +2838,157 @@ Todas as referências citadas foram conferidas em fonte primária em 2026-10-18 
 - O PR #1 do VkSplat oferece um teste barato da candidata à fonte residual; não foi executado.
 - Migração para LaTeX/abntex2 e paginação das listas e do sumário ainda por fazer.
 
+## 2026-10-27 — Revisão do PDF da monografia (`monografia/latex/tcc.pdf`, 89 p.): um achado novo sobre o alcance de H2, uma contradição de vocabulário, 13 discrepâncias numéricas e a lista de normalização. **Nenhum arquivo da monografia foi editado**
+
+**Escopo e método.** Leitura integral do PDF (texto extraído com `pdftotext` para `/tmp/tcc.txt`), confrontada com este caderno, o `pre-registro.md` e os dados. Em paralelo, duas conferências independentes, somente leitura:
+- números: reexecução de `analisar_d4b.py`, `analisar_h3b.py`, `analisar_conica_d4b.py` e de cópias de `gerar_figuras.py` e `gerar_apresentacao.py` em `/tmp/verif`, mais scripts próprios para Apêndice B, diagnóstico pareado, gradientes, *toolchain* e `git log`. As 7 figuras saíram byte a byte idênticas às versionadas, o Apêndice B regenerado é idêntico ao `.md`, e os 1.790 tokens numéricos dos `.md` aparecem no PDF (PDF sincronizado com os `.md`);
+- normalização: Guia de normalização de trabalhos acadêmicos da UFC (versão de 2022-05-17, seções 3 e 4) e skill `artigo-ufc`.
+
+`git status` estava limpo antes da revisão. Depois dela, o único arquivo modificado é este caderno, por esta entrada. **Estado do git:** `4f2a61d` ("initial tcc", 2026-10-27) existe só localmente; `origin/main` está em `766ee14`.
+
+O PDF compila sem erro, com 0 *overfull* e 3 *underfull*.
+
+### Achado novo: o "1 em cada 10 pares ≥ 0,10 dB" depende de a ordem das imagens não ser semeada
+
+Recalculado a partir dos `eval.json`. É exploratório e fora de critério:
+
+| Série | Ordem das imagens | \|ΔPSNR\| máx. (dB) | ≥ 0,03 dB | ≥ 0,05 dB | ≥ 0,09 dB | ≥ 0,10 dB |
+|---|---|---|---|---|---|---|
+| D0 | **não semeada** | 0,1905 | 60,7% | 37,7% | 12,2% | **9,0%** (39/435) |
+| D1 | semeada | 0,1303 | 50,8% | 24,4% | 3,7% | 2,3% (10/435) |
+| D2 | semeada | 0,1803 | 54,7% | 30,1% | 8,7% | 6,2% (27/435) |
+| D3 | semeada | 0,0944 | 39,1% | 13,3% | 0,5% | **0,0%** (0/435) |
+| D4b | semeada | 0,0090 | 0,0% | 0,0% | 0,0% | 0,0% (0/45) |
+| H3b | semeada | 0,0665 | 31,1% | 11,1% | 0,0% | 0,0% (0/45) |
+
+Em D1, os pares ≥ 0,10 dB dentro de cada bloco de 10 são 0, 1 e 0. Os outros 9 dos 10 são pares entre blocos. Não conferi se coincidem com os estratos de ambiente; a observação fica sem interpretação.
+
+**Leitura.**
+- **H2 continua sustentada como pré-registrada:** o §6 define a estatística sobre D0, o código como distribuído.
+- **O que não se sustenta é a narrativa.**
+  - A monografia descreve D0 como "a mesma semente", mas em D0 só a semente da GPU é fixa (42). O embaralhamento das imagens usa o gerador do Python sem semente, como a própria seção 4.5.1 diz.
+  - Daí ela generaliza para treinos com semente fixa: "quase uma em cada dez comparações entre execuções do mesmo código, com a mesma semente".
+  - E a própria 6.2 adverte que uma dispersão que mistura variação algorítmica com não-determinismo de execução é ilegível. É exatamente o caso de D0.
+- **Com a ordem semeada, a afirmação de comparabilidade vale na escala de poucas centésimas, mas não na de 0,10 dB:** em D3 nenhum par atinge 0,10 dB, enquanto 39,1% passam de 0,03 dB e 13,3% de 0,05 dB.
+- **Onde aparece:**
+  - `00-pre-textuais.md:66` (resumo: "diferenças da ordem de um décimo de decibel");
+  - `06-discussao.md:7`, `:13` e `:17`;
+  - `07-conclusao.md:5`, `:7` ("ou em um décimo de decibel") e `:15` ("dispersão a semente fixa");
+  - `01-introducao.md:41` ("com a semente fixa").
+
+### Contradição de vocabulário: "repetível"
+
+O Quadro 1 (`02-fundamentacao.md`) define repetibilidade por identidade de hash. O texto chama D4b de "repetível", embora D4b tenha 10 hashes distintos em 10:
+- `06-discussao.md:23` ("D4b é repetível na prática") e `:27`;
+- `07-conclusao.md:13` e `:15` ("separação experimental entre repetibilidade e estabilidade");
+- `01-introducao.md:15`, `:31` e `:47`;
+- `02-fundamentacao.md:88`;
+- resumo.
+
+A contribuição central depende desse termo. É preciso definir uma noção mais fraca (por exemplo, "mesma sequência de densificação e mesmo número final de gaussianas") ou trocar a palavra.
+
+### Formulações acima da evidência
+
+1. **"Indistinguível", "volta ao nível do código original":** não rejeição tratada como equivalência.
+   - Onde: resumo, Tabela 5 (`05-resultados.md:74`), Quadro 6 (`06-discussao.md:112`), `07-conclusao.md:13`.
+   - Fato: o IC de H3b/D0 é [0,14; 1,32], com estimativa pontual de 0,56.
+   - "Não exclui que seja metade" (`05-resultados.md:276`, `06-discussao.md:29`) subestima a incerteza: o intervalo não exclui nem um sétimo.
+2. **Bonferroni.** A 6.6.1(i) mostra que H3b × D4b (p = 0,0139) não passa, mas a 6.3 apoia nesse critério a afirmação de que H3b é "mais forte que uma ausência de evidência". Falta a ressalva na 6.3, no resumo e na conclusão.
+3. **Generalizações sem marca de inferência:**
+   - "a largura é dada pela instabilidade do treino, e não pelos atômicos" (`07-conclusao.md:13`);
+   - "a dispersão medida em D0 e D3 [...] depende também de o treino amplificar" (6.3). A amplificação foi medida só em D4b, com ~23% do gradiente de cônica zerado no regime.
+4. **Resumo:** "a retropropagação foi o único estágio não determinístico". Só três estágios foram testados (forward, perda, backward).
+5. **Introdução** (`01-introducao.md:7`): "nenhuma delas declara medir com a semente fixa" é verdadeiro na letra, mas é mais forte que a ressalva do §3.2 sobre a v1 do NerfBaselines.
+6. **Outras, menores:**
+   - "o hash das posições [...] confirma que a inicialização é determinística" (5.10): só o buffer de posições foi conferido;
+   - D-11 diz que a forma "fica congelada", quando o dado é "igual entre execuções";
+   - na 6.4, "afeta todos os degraus igualmente" supõe que os bytes não escritos das *push constants* sejam iguais entre degraus;
+   - "ratificada" em `02-fundamentacao.md:46` deveria ser "publicada": extensão EXT não é ratificada.
+
+**Retirados da revisão depois de conferidos:**
+- o IC do VkSplat está correto como "IC de 90%" (`03-trabalhos-relacionados.md:23`, conferido em 2026-10-18);
+- a citação direta de Hoefler e Belli tem página (`02-fundamentacao.md:90`, p. 10).
+
+### Números: 0 alta, 3 média, 10 baixa (de cerca de 2.000 conferidos)
+
+Nenhum critério, veredito ou conclusão muda.
+
+**Média:**
+1. "SSIM e LPIPS de D4b coincidem com os de D3 na quarta casa decimal" (`05-resultados.md:178`). Diferem na 4ª casa (0,86374 × 0,86378; 0,07606 × 0,07591; 0,10724 × 0,10714) e coincidem até a 3ª.
+2. "Terminou às 01:15" na Tabela 1 (`04-metodologia.md:30`): 01:15:47 é o **início** de D3 `run019`. O término foi por volta de 01:32; este caderno já registrava "~01:31" (linha 711). A anterioridade do §5.2 não muda.
+3. "Duas seguidas acima dela, com cerca de 3%" (`05-resultados.md:223`). **O mesmo erro está neste caderno, linhas 2128–2140, e fica corrigido aqui.**
+   - Por permutabilidade, a probabilidade de as duas novas serem as duas maiores de 12 é 2/(11·12) = 1/66 ≈ 1,5%.
+   - Os 3% correspondem ao evento "fora da faixa, de qualquer lado".
+   - O "2/11" para uma única execução está correto.
+
+**Baixa:**
+- D0 × D3 com N = 20: p = 0,03348, que arredonda para **0,033**, e não 0,034 (também neste caderno).
+- "Mesmo estrato de ambiente de D4/D4b" para D3 `run020`–`029` (`04:262`, `05:108`, `05:120`, `05:184`). Pelo Apêndice E são estratos C, D e E, com o mesmo software. O certo é "mesmas versões de software".
+- "Nenhum par tem o mesmo multiconjunto" (`05:142`): só os 9 pares com a referência foram testados.
+- "99,9%" (`05:252`) vale para D4b; D4 dá 0,998.
+- "Até o passo 13.500" (`05:112`, `05:120`): o 129º evento é o 13.400.
+- "Cerca de 2²³" (`05:146`) é ambíguo: 2,3·10⁶ ≈ 2^21,1.
+- "9.948 passos" (`05:156`): são amostras (3.316 × 3).
+- "3,6 vezes entre blocos" (`06:35`, `07:9`): vale para D3; em D1 o fator é 4,2.
+- "17 min" (`04:36`): o certo é ≈ 18 min.
+- "~90 horas" (`05:92`): não fecha. Dá ≈ 95–100 h no total ou ≈ 65–70 h nas execuções novas.
+
+**Não verificável localmente:**
+- valores de literatura (gsplat, Mip-Splatting, NerfBaselines, Zhuang et al., páginas de Summers e Dinneen);
+- horário de *push* da tag D4;
+- itens de hardware e *toolchain* que só constam deste caderno.
+
+### Normalização (Guia UFC 2022)
+
+**Crítico:**
+- 28 `[CONFIRMAR]` impressos, 21 deles nos pré-textuais;
+- ficha catalográfica ausente;
+- p. 5 só com o marcador de dedicatória;
+- referências CHEN, BOUTHILLIER e EFRON incompletas.
+
+**Importante:**
+- paginação conta a ficha e a p. 5 (a Introdução sai como 15);
+- seções 4.8, 5.8 e 6.6 sem texto próprio;
+- última parte das tabelas longas com "(continuação)" em vez de "(conclusão)";
+- Tabelas 1, 2 e E.1 deveriam ser quadros;
+- Tabela 10, Quadro 6 e ilustrações dos apêndices sem chamada no texto;
+- legenda da Figura 6 ilegível;
+- "Yu et al., 2024" contra a entrada YU de 2023;
+- entrada VKSPLAT sem negrito e citação "(Vksplat, 2026)";
+- 17 referências sem "Disponível em"/"Acesso em";
+- pré-registro, caderno, fork e GLSL.std.450 usados como fonte sem referência;
+- "A fonte residual é X" no Quadro 6 parece marcador esquecido;
+- siglas sem forma por extenso na primeira ocorrência.
+
+**Menor:**
+- termos do resumo não uniformes ("retropropagação" × "backward");
+- hífen em "não-determinismo", contra o VOLP;
+- citações diretas em itálico além de entre aspas;
+- "apud" em redondo;
+- "elaborado pelo autor (2026)" em vez de "Elaborada pelo autor.";
+- quebras de identificadores no PDF.
+
+O relatório completo, com página e linha, ficou só na conversa de revisão de 2026-10-27 e **não foi versionado**. Os itens acima são o resumo do que pede decisão do aluno.
+
+### Pendências criadas
+
+- Decisão do aluno sobre cada item. **Faltam 10 dias para o depósito de 06/11.**
+- Os itens de conteúdo (achado de H2, "repetível", "indistinguível", Bonferroni na 6.3) mudam o resumo, a conclusão e a Discussão. É preciso resolvê-los antes dos itens de forma.
+- Continuam abertos:
+  - *push* de `4f2a61d`;
+  - cópia fora da máquina dos `.ply` de D4, D4b e H3b (hoje só no SSD da Ubuntu);
+  - validação do tema e do título com o Prof. Gilvan.
+
 ## Estado em 2026-10-07 — ponto de entrada para sessão nova
 
 ### Atualização de 2026-10-07: ler isto primeiro
+
+> **Acréscimo de 2026-10-27:** o PDF da monografia foi revisado. Ver a entrada "2026-10-27 — Revisão do PDF da monografia", logo acima desta seção. Há três problemas de conteúdo a resolver antes dos de forma:
+> - o "9,0% dos pares ≥ 0,10 dB" vem de D0, com a ordem das imagens não semeada; com a ordem semeada, D3 tem 0/435;
+> - D4b é chamado de "repetível", contra a definição do Quadro 1;
+> - "indistinguível" é usado para não rejeição.
+>
+> O commit `4f2a61d` não foi enviado ao remoto.
 
 > **Acréscimo de 2026-10-18:** a monografia foi redigida (capítulos 1 a 7, apêndices e referências em `pivo-reprodutibilidade-3dgs/monografia/`). Ver a entrada "2026-10-18 — Monografia redigida", logo acima desta seção, inclusive os desvios R-1 e R-2 e a data do §5.2 encontrados na auditoria.
 
@@ -3051,3 +3199,7 @@ Não corrigidos na sessão paralela, para não editar fonte de verdade sem o alu
 - Que **a redução de dispersão D3→D4 se deve só à acumulação inteira**. Passa no §5.2, mas há confundidor aberto: em D4 o gradiente de cônica é quase todo zerado. Só o D4b separa os dois efeitos.
 - Que **as execuções de D4 diferem só na ordem das gaussianas**. Não é permutação: ~99% das gaussianas diferem em valor, alinhadas por índice.
 - Que **se sabe quando a divergência de D4 começa**. Densificação idêntica até o evento 129 não implica parâmetros bit-idênticos até lá.
+- *(2026-10-27)* Que **"com a mesma semente, cerca de 1 em cada 10 pares difere ≥ 0,10 dB"**. Os 9,0% são de D0, em que o embaralhamento das imagens não é semeado. Com a ordem semeada, as frações são 2,3% (D1), 6,2% (D2) e **0,0% (D3, 0/435, máximo de 0,0944 dB)**. Na escala de 0,03 a 0,05 dB, a dispersão de D3 ainda atinge 39,1% e 13,3% dos pares.
+- *(2026-10-27)* Que **D4b é repetível** no sentido do Quadro 1 da monografia (hash idêntico). São 10 hashes distintos; idênticos são a sequência de densificação e o número final de gaussianas.
+- *(2026-10-27)* Que **a dispersão de H3b é igual ou "indistinguível" da de D0**. O teste não rejeitou a igualdade, o que é diferente de demonstrá-la: razão de 0,56, IC [0,14; 1,32].
+- *(2026-10-27)* Que **duas execuções novas de D4 ficarem acima do máximo da série tem chance de ~3%**. Por permutabilidade, é ~1,5% (1/66). O valor de 3% nas linhas 2128–2140 está errado.

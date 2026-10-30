@@ -44,14 +44,23 @@ experimentos/**/checkpoints/
 # IMPORTANTE: métricas (CSV/JSON), logs de execução e inventários de ambiente
 # são DADOS DE PESQUISA e devem ser versionados. Não adicionar *.csv/*.json aqui.
 
-# --- LaTeX (migração futura para abntex2) ----------------------------------
+# --- LaTeX da monografia (abnTeX2) -------------------------------------------
+# Intermediários da compilação. O tcc.pdf é versionado. O log da compilação
+# fica fora; logs de execução das séries (dados/**/*.log) continuam versionados.
 *.aux
 *.bbl
 *.blg
 *.fdb_latexmk
 *.fls
 *.lof
+*.loq
 *.lot
 *.out
 *.synctex.gz
 *.toc
+monografia/latex/tcc.log
+
+# --- Cópias locais de trabalho ----------------------------------------------
+# Cópia da monografia de 2026-10-28, anterior aos cortes de 2026-10-30.
+# Fica só nesta máquina.
+.backup-monografia-*/

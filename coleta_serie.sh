@@ -12,7 +12,7 @@ set -euo pipefail
 
 DEGREE="${1:?uso: coleta_serie.sh <D0|D1|D2|D3>}"
 SRC="$HOME/tcc-runs/series/$DEGREE"
-DST="$HOME/code/tcc/pivo-reprodutibilidade-3dgs/dados/$DEGREE"
+DST="$HOME/code/tcc/dados/$DEGREE"
 
 [ -d "$SRC" ] || { echo "ABORTA: $SRC nao existe" >&2; exit 1; }
 mkdir -p "$DST"
