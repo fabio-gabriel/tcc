@@ -1,10 +1,8 @@
 # 2 FUNDAMENTAÇÃO TEÓRICA
 
-Este capítulo reúne os conceitos de que os capítulos seguintes dependem.
-
 ## 2.1 3D Gaussian Splatting e treino diferenciável
 
-A síntese de novas vistas a partir de fotografias com poses conhecidas ganhou um formato diferenciável com os campos de radiância neurais (NeRF), que representam a cena como uma função contínua de densidade e cor avaliada por uma rede neural ao longo de raios (Mildenhall et al., 2020). O *3D Gaussian Splatting* (3DGS) substitui a rede por um conjunto explícito de gaussianas 3D anisotrópicas, otimizadas diretamente, e renderiza a imagem por rasterização em vez de amostragem ao longo de raios (Kerbl et al., 2023).
+Os campos de radiância neurais (NeRF) tratam a síntese de novas vistas a partir de fotografias com poses conhecidas como um problema de otimização. A cena é representada por uma rede neural que dá a densidade em cada ponto do espaço e a cor emitida em cada direção, e a imagem é obtida amostrando essa função ao longo do raio de cada pixel. Como esse processo é diferenciável, é possível calcular quanto o erro entre a imagem renderizada e a fotografia varia com cada parâmetro e ajustar os parâmetros por descida de gradiente (Mildenhall et al., 2020). O 3DGS mantém essa ideia, mas representa a cena de forma explícita: em vez dos pesos de uma rede, os parâmetros otimizados são os de um conjunto de gaussianas 3D anisotrópicas, isto é, com extensões diferentes em cada direção. A imagem é obtida por rasterização, em vez de amostragem ao longo de raios (Kerbl et al., 2023). O cálculo desses gradientes, chamado backward ou retropropagação, é a etapa em que este trabalho se concentra (seção 2.2).
 
 Cada gaussiana tem posição, covariância (parametrizada por escalas e por uma rotação em quatérnio), opacidade e coeficientes de harmônicos esféricos que descrevem a cor dependente da direção de visão. Para renderizar uma vista, cada gaussiana é projetada no plano da imagem como uma gaussiana 2D, com média $\mu_i$ e covariância $\Sigma'_i$. A cor de um pixel $p$ é a composição, da frente para trás, das $K$ gaussianas que o cobrem, ordenadas por profundidade (Kerbl et al., 2023):
 
@@ -13,7 +11,7 @@ C(p) = \sum_{i=1}^{K} c_i \, \alpha_i \, T_i, \qquad T_i = \prod_{j=1}^{i-1} (1 
 \tag{1}
 $$
 
-em que $c_i$ é a cor da gaussiana na direção de visão e $T_i$ é a transmitância acumulada. A opacidade efetiva no pixel depende da distância $\Delta = p - \mu_i$ e da inversa da covariância projetada, chamada cônica:
+em que $c_i$ é a cor da gaussiana na direção de visão e $T_i$ é a transmitância acumulada, isto é, a fração da luz que atravessa as gaussianas à frente de $i$ sem ser bloqueada. A opacidade efetiva no pixel depende da distância $\Delta = p - \mu_i$ e da inversa da covariância projetada, chamada cônica:
 
 $$
 \alpha_i = o_i \exp\!\left(-\tfrac{1}{2}\, \Delta^{\top} A_i \, \Delta\right), \qquad A_i = (\Sigma'_i)^{-1}
@@ -22,30 +20,23 @@ $$
 
 em que $o_i$ é a opacidade da gaussiana. A cônica $A_i$ é simétrica e tem três componentes independentes; são os três componentes de cônica que aparecem nos capítulos 4 e 5.
 
-O treino minimiza uma perda fotométrica entre a imagem renderizada e a fotografia, combinando um termo L1 e um termo baseado em SSIM, com o otimizador Adam (Kerbl et al., 2023). Durante a primeira metade do treino, um controle adaptativo de densidade (ADC) duplica ou divide gaussianas cujo gradiente médio da posição projetada ultrapassa um limiar, remove gaussianas de opacidade baixa e, periodicamente, reinicia as opacidades. No VkSplat, com a configuração padrão usada neste trabalho, a densificação ocorre a cada 100 passos entre os passos 500 e 15.000, o limiar de gradiente é 0,0002 e o limiar de poda de opacidade é 0,005. Como as decisões de densificação são comparações de limiar, uma diferença numérica pequena no gradiente acumulado pode inverter uma decisão e alterar o número de primitivas.
+O treino minimiza uma perda fotométrica entre a imagem renderizada e a fotografia, combinando um termo L1 e um termo baseado em SSIM, com o otimizador Adam (Kerbl et al., 2023). Durante a primeira metade do treino, um controle adaptativo de densidade (ADC) duplica ou divide gaussianas cujo gradiente médio da posição projetada ultrapassa um limiar, remove gaussianas de opacidade baixa e, periodicamente, reinicia as opacidades. No VkSplat, com a configuração padrão usada neste trabalho, a densificação ocorre a cada 100 passos, estritamente entre os passos 500 e 15.000 (do 600 ao 14.900, 144 eventos), o limiar de gradiente é 0,0002 e o limiar de poda de opacidade é 0,005. Como as decisões de densificação são comparações de limiar, uma diferença numérica pequena no gradiente acumulado pode inverter uma decisão e alterar o número de primitivas.
 
 ## 2.2 Rasterização por *tiles* e acumulação de gradientes
 
 A rasterização do 3DGS divide a imagem em *tiles* de 16 × 16 pixels, associa cada gaussiana aos *tiles* que ela toca, ordena as gaussianas de cada *tile* por profundidade e compõe cada pixel pela Equação (1) (Kerbl et al., 2023). O backward calcula os gradientes da perda em relação à média projetada, à cônica, à opacidade e à cor de cada gaussiana. A derivação completa do forward e do backward está em Ye e Kanazawa (2023).
 
-O ponto relevante para este trabalho é a estrutura da acumulação. Uma gaussiana contribui para muitos pixels, em muitos *tiles*, e o gradiente em relação a seus parâmetros é a soma das contribuições de todos eles. Numa GPU, essas contribuições são calculadas por invocações paralelas, e o modo mais simples de somá-las é cada invocação adicionar sua parcela ao acumulador da gaussiana com uma operação atômica. O VkSplat reorganizou o backward para reduzir a contenção nessas operações, com implementações por gaussiana e por tensor que eliminam a contenção atômica no nível de pixel (Chen; Ibrahim; Liu, 2026). Na implementação por gaussiana (`per_splat`), os termos de um *tile* são somados em registrador numa ordem fixa, e a combinação entre *tiles* continua sendo feita por adição atômica em ponto flutuante, com um termo por *tile* tocado. A reorganização mudou a granularidade da acumulação, e não a sua natureza.
+Uma gaussiana contribui para muitos pixels, em muitos *tiles*, e o gradiente em relação aos seus parâmetros é a soma das contribuições de todos eles. Numa GPU, essas contribuições são calculadas por invocações paralelas, e o modo mais simples de somá-las é cada invocação adicionar a sua parcela ao acumulador da gaussiana com uma operação atômica. Quando muitas invocações atualizam o mesmo acumulador ao mesmo tempo, essas operações disputam o mesmo endereço de memória e acabam executadas uma de cada vez, o que se chama contenção. O VkSplat reorganizou o backward para reduzi-la, com implementações por gaussiana e por tensor que eliminam a contenção entre pixels (Chen; Ibrahim; Liu, 2026). Na implementação por gaussiana (`per_splat`), os termos de um *tile* são somados em registrador, numa ordem fixa, e só a combinação entre *tiles* continua sendo feita por adição atômica em ponto flutuante, com um termo para cada *tile* que a gaussiana cobre. A adição atômica deixou de ser feita por pixel e passou a ser feita por *tile*, mas continua em ponto flutuante e em ordem não determinada. É essa adição entre *tiles* que este trabalho estuda.
 
-A magnitude dos termos varia muito. O gradiente que entra no backward já vem dividido pelo número de pixels e canais, e o gradiente em relação à cônica é proporcional ao quadrado da distância ao centro da gaussiana, de modo que gaussianas que cobrem muitos pixels produzem termos grandes. A medição do capítulo 5 mostra que, por isso, o gradiente acumulado de cônica cobre uma faixa de valores muito larga.
+Os termos dessa soma têm ordens de grandeza muito diferentes. O gradiente que entra no backward já vem dividido pelo número de pixels e de canais, o que torna os termos pequenos. Em sentido oposto, o gradiente em relação à cônica é proporcional ao quadrado da distância entre o pixel e o centro da gaussiana, e por isso gaussianas que cobrem muitos pixels produzem termos grandes. A medição do capítulo 5 confirma que o gradiente acumulado de cônica cobre uma faixa de valores muito larga.
 
 ## 2.3 Ponto flutuante, operações atômicas e não-associatividade
 
-O formato `binary32` da norma IEEE 754, do Institute of Electrical and Electronics Engineers (IEEE), representa números com 24 bits de significando, e cada operação aritmética básica produz o resultado exato arredondado segundo o modo vigente (IEEE, 2019). Cada adição isolada é, portanto, determinística. A soma de muitos termos não é: como cada adição arredonda, o resultado depende da ordem em que os termos são somados (Goldberg, 1991; Higham, 2002). Um exemplo mínimo em `binary32`, com $\oplus$ denotando a adição arredondada:
+O formato `binary32` da norma IEEE 754, do Institute of Electrical and Electronics Engineers (IEEE), representa números com 24 bits de significando, e cada operação aritmética básica produz o resultado exato arredondado segundo o modo vigente (IEEE, 2019). Por isso, as adições isoladas são determinísticas. A soma de muitos termos não é: como cada adição arredonda o resultado, ele depende da ordem em que os termos são somados (Goldberg, 1991; Higham, 2002).
 
-$$
-(2^{24} \oplus 1) \oplus 1 = 2^{24}, \qquad 2^{24} \oplus (1 \oplus 1) = 2^{24} + 2
-\tag{3}
-$$
+Numa operação atômica, cada invocação lê o acumulador, soma a sua parcela e grava o resultado sem que outra invocação interfira no meio, e por isso nenhuma parcela se perde. No entanto, a ordem em que as invocações fazem isso não é especificada e pode mudar de uma execução para outra. Com a adição em ponto flutuante, essa ordem muda o resultado. Em Vulkan, a adição atômica em ponto flutuante vem da extensão `VK_EXT_shader_atomic_float` (Khronos Group, 2020), e a adição atômica inteira faz parte do núcleo do SPIR-V, que é a representação intermediária em que o Vulkan recebe os *shaders* (Khronos Group, 2026a).
 
-No primeiro caso, $2^{24} + 1$ não é representável e é arredondado para $2^{24}$, e o mesmo ocorre na segunda adição; no segundo caso, $1 + 1 = 2$ é exato e $2^{24} + 2$ é representável. A documentação do PyTorch resume a consequência para implementações paralelas: "*because floating-point addition is not associative, the results will differ between backends*" (PyTorch Contributors, 2026).
-
-Uma operação atômica de leitura, modificação e escrita é indivisível em relação a outras operações atômicas sobre a mesma posição de memória, mas a ordem em que invocações concorrentes executam suas operações não é especificada. Quando a operação é uma adição em ponto flutuante, o valor final depende dessa ordem. A mesma documentação classifica como não determinístico o backward de uma implementação de atenção que, por padrão, usa operações atômicas não determinísticas (PyTorch Contributors, 2026). Em Vulkan, a adição atômica em ponto flutuante sobre *buffers* é oferecida pela extensão `VK_EXT_shader_atomic_float`, ratificada pelo Khronos Group e com última modificação em julho de 2020 (Khronos Group, 2020); a adição atômica inteira faz parte do núcleo da especificação SPIR-V, a representação intermediária em que o Vulkan recebe os *shaders*.
-
-Há duas famílias de remédio para a dependência de ordem. Uma melhora a exatidão do somatório, como o somatório compensado (Kahan, 1965), mas continua sendo uma sequência de operações de ponto flutuante cujo resultado depende da ordem dos termos. A outra garante o mesmo resultado para qualquer ordem: Demmel e Nguyen (2013, 2015) propuseram somatórios reprodutíveis por pré-arredondamento em faixas de expoente, com análise de erro e de custo em ambiente paralelo; Ahrens, Demmel e Nguyen (2020) consolidaram a linha; e Collange et al. (2015) aplicaram acumuladores longos à redução paralela em processadores de muitos núcleos, incluindo GPUs. A acumulação em ponto fixo da seção seguinte é uma versão simplificada da segunda família.
+Existem duas abordagens principais para lidar com o problema da dependência de ordem. A primeira melhora a exatidão do somatório, como o somatório compensado (Kahan, 1965), mas continua sendo uma sequência de operações de ponto flutuante cujo resultado depende da ordem dos termos. A segunda garante o mesmo resultado para qualquer ordem: Demmel e Nguyen (2013, 2015) propuseram somatórios reprodutíveis por pré-arredondamento, com análise de erro e de custo em ambiente paralelo; Ahrens, Demmel e Nguyen (2020) consolidaram a linha; e Collange et al. (2015) aplicaram acumuladores longos à redução paralela em processadores de muitos núcleos, incluindo GPUs. A acumulação em ponto fixo da seção seguinte é uma versão simplificada da segunda abordagem.
 
 ## 2.4 Acumulação em ponto fixo e aritmética modular
 
@@ -53,19 +44,19 @@ Na representação em ponto fixo, um valor real $t$ é representado por um intei
 
 $$
 q_k = \mathrm{round}\big(\mathrm{clamp}(t_k \cdot 2^{s}, -L, L)\big), \qquad \hat{g} = 2^{-s} \sum_{k=1}^{K} q_k
-\tag{4}
+\tag{3}
 $$
 
 em que $L$ limita cada termo à faixa representável. A soma é feita com inteiros de 32 bits em complemento de dois, em que a adição é módulo $2^{32}$. A adição modular é associativa e comutativa, de modo que, para qualquer permutação $\pi$ dos termos,
 
 $$
 \left(\sum_{k=1}^{K} q_{\pi(k)}\right) \bmod 2^{32} = \left(\sum_{k=1}^{K} q_k\right) \bmod 2^{32}
-\tag{5}
+\tag{4}
 $$
 
-e o acumulado não depende da ordem das invocações, mesmo que somas intermediárias ultrapassem a faixa. Duas condições preservam essa propriedade. A quantização de cada termo tem de ser uma função pura do termo, como o `clamp` e o arredondamento da Equação (4), aplicados antes da adição. E o acumulador não pode ser saturado: uma soma que satura no limite deixa de ser associativa, porque o resultado passa a depender de quando o limite é atingido.
+e o acumulado não depende da ordem das invocações, mesmo que somas intermediárias ultrapassem a faixa. Duas condições preservam essa propriedade. A quantização de cada termo tem de ser uma função pura do termo, como o `clamp` e o arredondamento da Equação (3), aplicados antes da adição. E o acumulador não pode ser saturado: uma soma que satura no limite deixa de ser associativa, porque o resultado passa a depender de quando o limite é atingido.
 
-A determinação tem um preço numérico, que é a troca entre resolução e faixa. Com $s$ bits fracionários num inteiro de 32 bits, termos com $|t_k| < 2^{-(s+1)}$ viram zero, e o acumulado só é representado sem estouro se $|\hat{g}| < 2^{31-s}$. Aumentar $s$ melhora a resolução e reduz a faixa. Se o gradiente cobre mais potências de dois do que os 32 bits comportam, nenhuma escala evita ao mesmo tempo zerar termos pequenos e estourar ou saturar termos grandes. Quando há estouro, a soma modular continua independente da ordem, mas o valor desquantizado é numericamente errado; o determinismo e a correção numérica são propriedades separadas, a primeira garantida pela aritmética modular e a segunda pela escolha da escala.
+O determinismo tem um preço numérico, que é a troca entre resolução e faixa. Com $s$ bits fracionários num inteiro de 32 bits, termos com $|t_k| < 2^{-(s+1)}$ viram zero, e o acumulado só é representado sem estouro se $|\hat{g}| < 2^{31-s}$. Aumentar $s$ melhora a resolução e reduz a faixa. Se o gradiente cobre mais potências de dois do que os 32 bits comportam, nenhuma escala evita ao mesmo tempo zerar termos pequenos e estourar ou saturar termos grandes. Quando há estouro, a soma modular continua independente da ordem, mas o valor desquantizado é numericamente errado; o determinismo e a correção numérica são propriedades separadas, a primeira garantida pela aritmética modular e a segunda pela escolha da escala.
 
 ## 2.5 Determinismo, repetibilidade, reprodutibilidade e estabilidade
 
@@ -75,7 +66,7 @@ Quadro 1 – Termos e o sentido adotado neste trabalho
 
 | Termo | Sentido neste trabalho |
 |---|---|
-| Execuções nominalmente idênticas | execuções com o mesmo código, a mesma configuração, os mesmos dados, a mesma semente e a mesma máquina; em D0, a mesma semente fixa só a GPU, e a ordem das imagens não depende de semente nenhuma; o ambiente de software só passa a fazer parte da definição a partir do congelamento de 2026-09-21 |
+| Execuções nominalmente idênticas | execuções com o mesmo código, a mesma configuração, os mesmos dados, a mesma semente declarada e a mesma máquina, isto é, idênticas em tudo o que o usuário controla; em D0, o código como distribuído não semeia a ordem das imagens, e por isso essas execuções não treinam com a mesma sequência; o ambiente de software só passa a fazer parte da definição a partir do congelamento de 2026-09-21 |
 | Estocasticidade algorítmica | variação que o algoritmo introduz de propósito, controlada por sementes: ordem das imagens, inicialização aleatória, amostragem |
 | Não-determinismo de execução | variação entre execuções nominalmente idênticas que não vem de sementes, e sim da ordem de execução na GPU, da escolha de *kernel* por latência ou de reordenações que dependem de somas em ponto flutuante |
 | Repetibilidade | propriedade operacional de um degrau cujas execuções produzem o mesmo modelo, verificada pela identidade do hash do `splat.ply` |
@@ -86,9 +77,9 @@ Quadro 1 – Termos e o sentido adotado neste trabalho
 
 Fonte: elaborado pelo autor (2026), com base em Hoefler e Belli (2015) e Summers e Dinneen (2021).
 
-A distinção entre estocasticidade algorítmica e não-determinismo de execução é a que organiza a escada de ablação. D1 remove a primeira fonte de estocasticidade não semeada do VkSplat; D2, D3 e D4 atacam fontes de não-determinismo de execução. A distinção entre repetibilidade e estabilidade é a que H3b foi desenhada para testar: um treino pode ser repetível, por ter eliminado as fontes de não-determinismo, e ainda assim instável, se uma diferença mínima na condição inicial se amplificar até o modelo final. Como nenhum degrau chegou à repetibilidade, H3b foi aplicada a D4b, que tem apenas trajetória discreta repetível (seção 6.3). Summers e Dinneen (2021) mostraram, em redes neurais, que todas as fontes de não-determinismo que estudaram têm efeito semelhante sobre a diversidade de modelos e atribuíram isso à instabilidade do treino como processo de ponta a ponta.
+A distinção entre estocasticidade algorítmica e não-determinismo de execução é a que organiza a escada de ablação. D1 remove a primeira fonte de estocasticidade não semeada do VkSplat; D2, D3 e D4 atacam fontes de não-determinismo de execução. H3b foi desenhada para testar a distinção entre repetibilidade e estabilidade. Um treino pode ser repetível, por ter eliminado as fontes de não-determinismo, e ainda assim instável, se uma diferença mínima na condição inicial se amplificar até o modelo final. Como nenhum degrau chegou à repetibilidade, H3b foi aplicada a D4b, que tem apenas trajetória discreta repetível (seção 6.3). Summers e Dinneen (2021) mostraram, em redes neurais, que todas as fontes de não-determinismo que estudaram têm efeito semelhante sobre a diversidade de modelos e atribuíram isso à instabilidade do treino como processo de ponta a ponta.
 
-Hoefler e Belli (2015, p. 10) afirmam que "*exact reproduction of experiments on large parallel computers is close to impossible*" e por isso propõem a interpretabilidade como meta. Essa noção serve também a este trabalho: se o treino de 3DGS não é reprodutível bit a bit por construção numérica, o que se pode exigir de um resultado publicado é que ele seja interpretável, isto é, que informe a dispersão e o que foi fixado.
+Hoefler e Belli (2015, p. 10) afirmam que "*exact reproduction of experiments on large parallel computers is close to impossible*" e por isso propõem a interpretabilidade como meta. Essa noção também se aplica ao treino de 3DGS. Se a própria aritmética impede a reprodução bit a bit, pode-se ao menos exigir que um resultado publicado seja interpretável, ou seja, que informe a dispersão e o que foi fixado.
 
 ## 2.6 Estatísticas de dispersão
 
@@ -98,7 +89,7 @@ Para a mediana, Hoefler e Belli (2015) indicam um intervalo de confiança (IC) n
 
 $$
 l = \left\lfloor \frac{N - z_{\alpha/2}\sqrt{N}}{2} \right\rfloor, \qquad u = \left\lceil \frac{N + z_{\alpha/2}\sqrt{N}}{2} \right\rceil + 1
-\tag{6}
+\tag{5}
 $$
 
 com $z_{\alpha/2} = 1{,}96$ para 95% de confiança. Com N = 30, o intervalo vai da 9ª à 22ª observação ordenada; com N = 10, os ranks cobrem a amostra inteira. Os autores observam que são necessárias mais de cinco medições para avaliar intervalos de forma não paramétrica (Hoefler; Belli, 2015).
@@ -107,7 +98,7 @@ A relevância da dispersão é medida pela fração de pares de execuções cuja
 
 $$
 F_{\delta} = \binom{N}{2}^{-1} \sum_{i<j} \mathbf{1}\big[\,|x_i - x_j| \geq \delta\,\big]
-\tag{7}
+\tag{6}
 $$
 
 $F_{\delta}$ é uma estatística U: se as execuções vêm da mesma distribuição, seu valor esperado é a probabilidade de que duas execuções independentes difiram em pelo menos $\delta$, e não depende de N. Com $\delta$ igual a uma diferença que a literatura apresenta como resultado, $F_{\delta}$ estima com que frequência uma comparação de execução única entre duas versões idênticas do código daria, por acaso, uma diferença daquele tamanho.
@@ -116,7 +107,7 @@ Para comparar a dispersão de duas séries $X$ e $Y$, o trabalho usa duas ferram
 
 $$
 \rho = \frac{\mathrm{IQR}(Y)}{\mathrm{IQR}(X)}
-\tag{8}
+\tag{7}
 $$
 
 com intervalo de confiança bootstrap percentílico. O bootstrap reamostra cada série com reposição, recalcula $\rho$ em cada reamostragem e toma os percentis 2,5 e 97,5 da distribuição obtida como limites do intervalo (Efron; Tibshirani, 1993). Uma razão menor que 1 indica que $Y$ tem menos dispersão que $X$. Razões de dispersão estimadas com amostras pequenas têm intervalos largos, e esse é o principal limite de poder da escada (seção 5.4).

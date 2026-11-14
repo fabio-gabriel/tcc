@@ -24,6 +24,7 @@ import pathlib
 AQUI = pathlib.Path(__file__).resolve().parent
 MD = AQUI.parent
 OUT = AQUI / "gerado"
+BRASAO = "brasao - Editado.png"  # em monografia/figuras/, fornecido pelo autor
 
 CAPITULOS = [
     "01-introducao.md",
@@ -86,22 +87,36 @@ def esc_texto(s):
     return "".join(ESPECIAIS.get(c, c) for c in s)
 
 
-def esc_codigo(s):
-    """Trecho `código`: tt, com quebra permitida depois de / _ . - = , :
+RE_HEX_LONGO = re.compile(r"[0-9a-fA-F]{16,}")
 
-    Sequências alfanuméricas longas (hashes SHA-1/SHA-256) também recebem
-    pontos de quebra a cada 8 caracteres, para não estourarem a margem.
+
+def cortes_codigo(s):
+    """Índices antes dos quais um trecho `código` pode quebrar de linha.
+
+    Depois de / _ . - = , :, entre minúscula e maiúscula (camelCase) e, em
+    sequências hexadecimais longas (hashes SHA-1/SHA-256), a cada 8
+    caracteres. Palavras comuns não são partidas.
     """
+    cortes = {i + 1 for i, c in enumerate(s[:-1]) if c in "/_.-=,:"}
+    cortes |= {i for i in range(1, len(s)) if s[i].isupper() and s[i - 1].islower()}
+    for m in RE_HEX_LONGO.finditer(s):
+        cortes |= set(range(m.start() + 8, m.end(), 8))
+    return cortes
+
+
+def segmentos_codigo(s):
+    pos = [0] + sorted(cortes_codigo(s)) + [len(s)]
+    return [s[a:b] for a, b in zip(pos, pos[1:]) if b > a]
+
+
+def esc_codigo(s):
+    """Trecho `código`: tt, com \\allowbreak nos pontos de cortes_codigo."""
+    cortes = cortes_codigo(s)
     out = []
-    corrida = 0
     for i, c in enumerate(s):
+        if i in cortes:
+            out.append(r"\allowbreak{}")
         out.append(ESPECIAIS.get(c, c))
-        corrida = corrida + 1 if c.isalnum() else 0
-        fim = i == len(s) - 1
-        if not fim and c in "/_.-=,:":
-            out.append(r"\allowbreak{}")
-        elif not fim and corrida >= 8 and corrida % 8 == 0 and len(s) >= 20:
-            out.append(r"\allowbreak{}")
     return r"\code{" + "".join(out) + "}"
 
 
@@ -238,15 +253,15 @@ def largura_texto(txt, negrito=False):
 def medir(celula, negrito):
     """(largura total, maior trecho inquebrável) em pt, a 10 pt.
 
-    Quebras possíveis: espaços, depois de hífen e, em código, depois de
-    / _ . - = , : (os mesmos pontos em que esc_codigo insere \\allowbreak).
+    Quebras possíveis: espaços, depois de hífen e, em código, nos pontos de
+    cortes_codigo (os mesmos em que esc_codigo insere \\allowbreak).
     """
     total, maior = 0.0, 0.0
     for parte in re.split(r"(`[^`]+`)", celula):
         if parte.startswith("`"):
             conteudo = parte.strip("`")
             total += len(conteudo) * PT_MONO + largura_texto(" ", negrito)
-            for seg in re.split(r"(?<=[/_.\-=,:])", conteudo):
+            for seg in segmentos_codigo(conteudo):
                 maior = max(maior, len(seg) * PT_MONO)
         elif parte:
             txt = texto_plano(parte)
@@ -654,10 +669,16 @@ def converter_pretextuais(texto):
     k = next(i for i, t in enumerate(capa) if t.startswith("CURSO"))
     inst, autor, titulo = capa[: k + 1], capa[k + 1], capa[k + 2]
     notas_titulo, cidade, ano = capa[k + 3 : -2], capa[-2], capa[-1]
+    brasao = MD / "figuras" / BRASAO
+    if brasao.exists():
+        topo = rf"\includegraphics[height=2.2cm]{{{BRASAO}}}\par\vspace{{0.5\onelineskip}}"
+    else:
+        aviso(f"brasão não encontrado em figuras/{BRASAO}")
+        topo = r"\confirmar{brasão da UFC}\par\vspace{0.5\onelineskip}"
     o += [
         r"\begin{capa}",
         r"\centering\bfseries",
-        r"\confirmar{brasão da UFC}\par\vspace{0.5\onelineskip}",
+        topo,
         r" \\ ".join(inline(t) for t in inst) + r"\par",
         r"\vspace{3\onelineskip}",
         inline(autor) + r"\par",
@@ -734,19 +755,48 @@ def converter_pretextuais(texto):
         r"\begin{center}BANCA EXAMINADORA\end{center}",
     ]
     for mb in membros:
-        o.append(r"\assinatura{" + r" \\ ".join(inline(l.strip()) for l in mb) + "}")
+        # "(membro da banca a definir)" vira só a linha de assinatura, em branco
+        if para(mb).startswith("(membro da banca"):
+            o.append(r"\assinatura{\mbox{}}")
+        else:
+            o.append(r"\assinatura{" + r" \\ ".join(inline(l.strip()) for l in mb) + "}")
     o += [r"\end{folhadeaprovacao}", ""]
 
-    # Elementos opcionais (só o marcador)
-    opc = para(s["ELEMENTOS OPCIONAIS"][0])
-    o += [
-        r"\clearpage\thispagestyle{empty}",
-        r"\vspace*{\fill}",
-        r"\begin{center}" + inline(opc) + r"\end{center}",
-        r"\vspace*{\fill}",
-        r"\clearpage",
-        "",
-    ]
+    # Dedicatória, agradecimentos e epígrafe (opcionais, NBR 14724)
+    if "DEDICATÓRIA" in s:
+        o += [
+            r"\begin{dedicatoria}",
+            r"\vspace*{\fill}",
+            r"\hfill\begin{minipage}{8cm}\RaggedRight",
+            "\n\n".join(inline(para(b)) for b in s["DEDICATÓRIA"]),
+            r"\end{minipage}",
+            r"\end{dedicatoria}",
+            "",
+        ]
+    if "AGRADECIMENTOS" in s:
+        o += [r"\begin{agradecimentos}[AGRADECIMENTOS]"]
+        o += [inline(para(b)) + "\n" for b in s["AGRADECIMENTOS"]]
+        o += [r"\end{agradecimentos}", ""]
+    if "EPÍGRAFE" in s:
+        o += [
+            r"\begin{epigrafe}",
+            r"\vspace*{\fill}",
+            r"\hfill\begin{minipage}{8cm}\RaggedLeft\itshape",
+            "\n\n".join(inline(para(b)) for b in s["EPÍGRAFE"]),
+            r"\end{minipage}",
+            r"\end{epigrafe}",
+            "",
+        ]
+    if "ELEMENTOS OPCIONAIS" in s:
+        opc = para(s["ELEMENTOS OPCIONAIS"][0])
+        o += [
+            r"\clearpage\thispagestyle{empty}",
+            r"\vspace*{\fill}",
+            r"\begin{center}" + inline(opc) + r"\end{center}",
+            r"\vspace*{\fill}",
+            r"\clearpage",
+            "",
+        ]
 
     # Resumo e abstract
     o += resumo_tex(s["RESUMO"], "RESUMO") + [""]

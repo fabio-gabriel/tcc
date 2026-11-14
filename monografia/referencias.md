@@ -4,9 +4,9 @@ AHRENS, Willow; DEMMEL, James; NGUYEN, Hong Diep. Algorithms for efficient repro
 
 BARRON, Jonathan T. et al. Mip-NeRF 360: unbounded anti-aliased neural radiance fields. In: IEEE/CVF CONFERENCE ON COMPUTER VISION AND PATTERN RECOGNITION, 2022, New Orleans. **Proceedings** [...]. [S. l.]: IEEE, 2022. p. 5460-5469. DOI: 10.1109/CVPR52688.2022.00539.
 
-BOUTHILLIER, Xavier et al. Accounting for variance in machine learning benchmarks. **Proceedings of Machine Learning and Systems**, [s. l.], v. 3, 2021. [CONFIRMAR: paginação]. Disponível em: https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html. Acesso em: 18 out. 2026.
+BOUTHILLIER, Xavier et al. Accounting for variance in machine learning benchmarks. **Proceedings of Machine Learning and Systems**, [s. l.], v. 3, p. 747-769, 2021. Disponível em: https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html. Acesso em: 18 out. 2026.
 
-CHEN, Jingxiang; IBRAHIM, Mohamed; LIU, Yang. VkSplat: high-performance 3DGS training in Vulkan compute. In: EUROGRAPHICS 2026. **Short papers**. [S. l.]: The Eurographics Association, 2026. [CONFIRMAR: número e local do evento; paginação]. DOI: 10.2312/egs.20261024.
+CHEN, Jingxiang; IBRAHIM, Mohamed; LIU, Yang. VkSplat: high-performance 3DGS training in Vulkan compute. In: EUROGRAPHICS, 2026. **Eurographics 2026**: short papers. Editado por I. Lim e P. Musialski. [S. l.]: The Eurographics Association, 2026. Não paginado. ISBN 978-3-03868-299-8. DOI: 10.2312/egs.20261024.
 
 COLLANGE, Caroline et al. Numerical reproducibility for the parallel reduction on multi- and many-core architectures. **Parallel Computing**, [s. l.], v. 49, p. 83-97, Nov. 2015. DOI: 10.1016/j.parco.2015.09.001.
 
@@ -18,7 +18,7 @@ DEMMEL, James; NGUYEN, Hong Diep. Parallel reproducible summation. **IEEE Transa
 
 DIFF-GAUSSIAN-RASTERIZATION. Commit 9c5c202. [S. l.], 2024. Repositório de código. GitHub: graphdeco-inria/diff-gaussian-rasterization. Disponível em: https://github.com/graphdeco-inria/diff-gaussian-rasterization/tree/9c5c2028f6fbee2be239bc4c9421ff894fe4fbe0. Acesso em: 28 out. 2026.
 
-EFRON, Bradley; TIBSHIRANI, Robert J. **An introduction to the bootstrap**. New York: Chapman & Hall, 1993. [CONFIRMAR: ano e editora; o registro do DOI no Crossref indica Chapman and Hall/CRC, 1994, e a edição de 1993 é a citada por Hoefler e Belli (2015)]. DOI: 10.1201/9780429246593.
+EFRON, Bradley; TIBSHIRANI, Robert J. **An introduction to the bootstrap**. New York: Chapman & Hall, 1993.
 
 FLIGNER, Michael A.; KILLEEN, Timothy J. Distribution-free two-sample tests for scale. **Journal of the American Statistical Association**, [s. l.], v. 71, n. 353, p. 210-213, Mar. 1976. DOI: 10.1080/01621459.1976.10481517.
 
@@ -38,7 +38,9 @@ KERBL, Bernhard et al. 3D Gaussian splatting for real-time radiance field render
 
 KHRONOS GROUP. **VK_EXT_shader_atomic_float**. [S. l.]: Khronos Group, 2020. Extensão Vulkan n. 261, revisão 1, última modificação em 15 jul. 2020. Disponível em: https://registry.khronos.org/vulkan/specs/latest/man/html/VK_EXT_shader_atomic_float.html. Acesso em: 18 out. 2026.
 
-KHRONOS GROUP. **SPIR-V specification**: version 1.6, revision 8. [S. l.]: Khronos Group, 2026. Última atualização em 8 set. 2026. Disponível em: https://registry.khronos.org/SPIR-V/specs/unified1/SPIRV.html. Acesso em: 18 out. 2026.
+KHRONOS GROUP. **SPIR-V specification**: version 1.6, revision 8. [S. l.]: Khronos Group, 2026a. Última atualização em 8 set. 2026. Disponível em: https://registry.khronos.org/SPIR-V/specs/unified1/SPIRV.html. Acesso em: 18 out. 2026.
+
+KHRONOS GROUP. **Vulkan 1.4.368**: a specification (with all registered extensions). [S. l.]: Khronos Group, 2026b. Revisão de 6 nov. 2026. Disponível em: https://registry.khronos.org/vulkan/specs/latest/html/vkspec.html. Acesso em: 9 nov. 2026.
 
 KULHANEK, Jonas; SATTLER, Torsten. **NerfBaselines**: consistent and reproducible evaluation of novel view synthesis methods. Versão 1. [S. l.]: arXiv, 2024. arXiv:2406.17345v1. Disponível em: https://arxiv.org/abs/2406.17345v1. Acesso em: 18 out. 2026.
 
@@ -48,7 +50,7 @@ LEE, Lucas Yunkyu et al. **FreeTimeGS++**: secrets of dynamic Gaussian splatting
 
 MATURK. [Comentário]. In: AESKANDARI68. **Non-reproducible results with fixed seed using ns-eval on custom dataset**. [S. l.], 11 mar. 2024. GitHub: nerfstudio-project/nerfstudio, issue 2996. Disponível em: https://github.com/nerfstudio-project/nerfstudio/issues/2996. Acesso em: 18 out. 2026.
 
-MILDENHALL, Ben et al. **NeRF**: representing scenes as neural radiance fields for view synthesis. [S. l.]: arXiv, 2020. arXiv:2003.08934. Disponível em: https://arxiv.org/abs/2003.08934. Acesso em: 18 out. 2026.
+MILDENHALL, Ben et al. NeRF: representing scenes as neural radiance fields for view synthesis. In: EUROPEAN CONFERENCE ON COMPUTER VISION, 16., 2020, Glasgow. **Computer Vision – ECCV 2020** [...]. Cham: Springer, 2020. p. 405-421. (Lecture Notes in Computer Science). DOI: 10.1007/978-3-030-58452-8_24.
 
 PYTORCH CONTRIBUTORS. Reproducibility. In: PYTORCH. **PyTorch documentation**: version 2.14. [S. l.], 14 maio 2026. Disponível em: https://docs.pytorch.org/docs/2.14/notes/randomness.html. Acesso em: 18 out. 2026.
 
@@ -58,7 +60,7 @@ SHAPIRO, S. S.; WILK, M. B. An analysis of variance test for normality (complete
 
 SJOJOK. **Randomness in the optimization progress**. [S. l.], 14 ago. 2023. GitHub: graphdeco-inria/gaussian-splatting, issue 89. Disponível em: https://github.com/graphdeco-inria/gaussian-splatting/issues/89. Acesso em: 18 out. 2026.
 
-SNOSIXTYBOO. [Comentários]. In: SJOJOK. **Randomness in the optimization progress**. [S. l.], 14 ago. 2023. GitHub: graphdeco-inria/gaussian-splatting, issue 89. [CONFIRMAR: se a conta pertence a Bernhard Kerbl; a atribuição se apoia na assinatura "Bernhard" e no papel de colaborador do repositório; confirmada a identidade, a entrada passa a ser feita pelo sobrenome do autor, com o nome da conta entre colchetes]. Disponível em: https://github.com/graphdeco-inria/gaussian-splatting/issues/89. Acesso em: 18 out. 2026.
+SNOSIXTYBOO. [Comentários]. In: SJOJOK. **Randomness in the optimization progress**. [S. l.], 14 ago. 2023. GitHub: graphdeco-inria/gaussian-splatting, issue 89. Disponível em: https://github.com/graphdeco-inria/gaussian-splatting/issues/89. Acesso em: 18 out. 2026.
 
 SUMMERS, Cecilia; DINNEEN, Michael J. Nondeterminism and instability in neural network optimization. In: INTERNATIONAL CONFERENCE ON MACHINE LEARNING, 38., 2021. **Proceedings** [...]. [S. l.]: PMLR, 2021. p. 9913-9922. (Proceedings of Machine Learning Research, v. 139). Disponível em: https://proceedings.mlr.press/v139/summers21a.html. Acesso em: 18 out. 2026.
 

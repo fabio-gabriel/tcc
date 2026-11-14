@@ -10,7 +10,7 @@ O instrumento foi testado antes do uso com modelos sintéticos de resposta conhe
 
 ## S4.2 Resultados complementares
 
-A Tabela 9 (seção 5.9) resume os resultados principais. A Tabela S4.1 traz a fração de valores diferentes por tipo de parâmetro na comparação por índice.
+A Tabela 9 (seção 5.9) resume os resultados principais; as demais grandezas do pareamento por vizinho mútuo estão na seção S4.4. A Tabela S4.1 traz a fração de valores diferentes por tipo de parâmetro na comparação por índice.
 
 Tabela S4.1 – Fração de valores diferentes entre execuções, por tipo de parâmetro, na comparação por índice (mediana entre pares)
 
@@ -48,3 +48,23 @@ Tabela S4.2 – Calibração do pareamento por deslocamento isotrópico
 Fonte: elaborado pelo autor (2026), a partir de `dados/diag_pareado/D4b_calib.json` e `D3_calib.json`.
 
 A calibração superestimou a cobertura observada nos três pontos conferíveis, por 0,077, 0,095 e cerca de 0,12, acima da tolerância. Pela regra, ela é otimista, e a fração de correspondência em D3 fica sem número. As curvas nas geometrias de D3 e de D4b são praticamente iguais, com diferença de no máximo 0,002 na cobertura, o que indica que a dificuldade do pareamento vem do deslocamento, e não da geometria da cena. Um refinamento possível, reamostrar os deslocamentos reais de D4b, não foi feito, porque seria mais uma escolha posterior aos dados e a regra mandava parar.
+
+## S4.4 Grandezas complementares do pareamento por vizinho mútuo
+
+A Tabela S4.3 traz as grandezas do pareamento por vizinho mútuo que não estão na Tabela 9. São o espaçamento local, a distância dos pares, a validação pelo índice e as diferenças de parâmetros nos pares. Em D3, as diferenças nos pares são as de gaussianas não relacionadas, e a rotação mediana nos pares, de 1,46 rad, é de cerca de 84 graus. Os modelos de D3 diferem em estrutura, na escala do próprio espaçamento entre gaussianas. Em D4, a rotação e a diferença de log da escala nos pares têm mediana zero, com 64% e 66% dos valores exatamente iguais a zero.
+
+Tabela S4.3 – Grandezas do pareamento por vizinho mútuo: referência contra as outras nove execuções (mediana entre pares)
+
+| Grandeza | D3 (`run020` × `run021`–`029`) | D4 (`run000` × `run001`–`009`) | D4b (`run000` × `run001`–`009`) |
+|---|---|---|---|
+| Espaçamento local mediano entre gaussianas | 1,45·10⁻³ | 1,24·10⁻³ | 1,45·10⁻³ |
+| Distância mediana dos pares | 1,10·10⁻³ | 3,98·10⁻⁴ (2,00 a 3,99·10⁻⁴) | 6,94·10⁻⁵ |
+| Validação pelo índice: acerto / cobertura | sem correspondência conhecida | 0,91 / 0,75 (4 pares) | 0,968 / 0,896 |
+| Rotação nos pares, mediana (rad) | 1,46 | 0 (64% exatamente zero) | 0,028 |
+| Diferença de log da escala nos pares, mediana | 1,40 | 0 (66% exatamente zero) | 0,039 |
+| Diferença de opacidade nos pares, mediana | 0,111 | 0,0094 | 0,0030 |
+| Diferença de cor (`f_dc`) nos pares, mediana | 0,248 | 0,065 | 0,012 |
+
+Fonte: elaborado pelo autor (2026), a partir de `dados/diag_pareado/D3.json`, `D4.json` e `D4b.json`.
+
+Nota: distâncias nas unidades da cena reconstruída. Em D4, a validação pelo índice só se aplica aos quatro pares com o mesmo número de gaussianas; entre parênteses, a faixa entre pares quando ela difere da mediana.

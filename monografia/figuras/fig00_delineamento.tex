@@ -1,0 +1,57 @@
+% Figura do delineamento experimental (capítulo 4 da monografia).
+% Compilar de dentro de monografia/figuras/:
+%   tectonic fig00_delineamento.tex
+% Gera fig00_delineamento.pdf, incluído pelo conversor como figura vetorial.
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[
+  >={Stealth[length=2.2mm]},
+  degrau/.style={draw, rounded corners=1.5pt, align=center, text width=3.05cm,
+                 minimum height=1.75cm, inner sep=3pt, fill=gray!8},
+  derivada/.style={degrau, fill=white},
+  teste/.style={draw, dashed, align=left, text width=3.05cm, minimum height=1.4cm,
+                inner sep=3pt},
+  rotulo/.style={font=\scriptsize\itshape, text=black!70},
+  seta/.style={->, semithick},
+]
+% --- séries principais, N = 30 -------------------------------------------
+\node[degrau] (d0) {\textbf{D0}\\código como distribuído\\(ordem das imagens\\não semeada)\\[1pt] N = 30};
+\node[degrau, right=0.45cm of d0] (d1) {\textbf{D1}\\+ ordem das imagens\\semeada\\[1pt] N = 30};
+\node[degrau, right=0.45cm of d1] (d2) {\textbf{D2}\\+ \textit{kernel} do backward\\fixo (\texttt{per\_splat})\\[1pt] N = 30};
+\node[degrau, right=0.45cm of d2] (d3) {\textbf{D3}\\+ reordenação Morton\\desligada\\[1pt] N = 30};
+\draw[seta] (d0) -- (d1);
+\draw[seta] (d1) -- (d2);
+\draw[seta] (d2) -- (d3);
+
+% --- acumulação inteira e séries derivadas --------------------------------
+\node[degrau, below=1.15cm of d0] (d4) {\textbf{D4}\\+ acumulação inteira\\em ponto fixo\\[1pt] N = 10};
+\node[degrau, right=0.45cm of d4] (d4b) {\textbf{D4b}\\+ escala da cônica pela\\medição densa e limite\\por termo\\[1pt] N = 10};
+\node[derivada, right=0.45cm of d4b] (h3b) {\textbf{H3b}\\D4b + 1 bit invertido\\numa posição inicial\\[1pt] N = 10};
+\node[derivada, right=0.45cm of h3b] (plc) {\textbf{Placebo}\\D4b + \textit{buffer}\\regravado, sem inverter bit\\[1pt] N = 3};
+\draw[seta] (d3.south) -- ++(0,-0.45) -| (d4.north);
+\draw[seta] (d4) -- (d4b);
+\draw[seta] (d4b) -- (h3b);
+\draw[seta] (d4b.south) -- ++(0,-0.3) -| (plc.south);
+
+% --- testes complementares ------------------------------------------------
+\node[teste, below=1.05cm of d4] (tg) {medição de gradientes e da cônica (em D3), que fixou as escalas de D4 e D4b};
+\node[teste, right=0.45cm of tg] (te) {teste de estágios com parâmetros congelados (D3 e D4)};
+\node[teste, right=0.45cm of te] (tr) {rastreamento da divergência entre execuções (D4)};
+\node[teste, right=0.45cm of tr] (tp) {diagnóstico pareado dos modelos (D3, D4 e D4b)};
+
+% --- medições de cada execução --------------------------------------------
+\node[draw, align=left, text width=15.05cm, inner sep=4pt, below=0.45cm of tg.south west, anchor=north west] (med)
+  {\textbf{Em cada execução:} PSNR, SSIM e LPIPS nas 24 vistas de validação; número final de gaussianas;
+   eventos de densificação; \textit{hash} do \texttt{splat.ply}; tempo de treino.
+   \textbf{Entre execuções:} distribuição e dispersão de cada série e comparação de dispersão entre degraus.};
+
+% rótulos das faixas
+\node[rotulo, anchor=south west] at ($(tg.north west)+(0.0,0.02)$) {testes complementares};
+\end{tikzpicture}
+\end{document}

@@ -1,37 +1,19 @@
 \chapter{CONCLUSÃO}\label{md:sec:7}
 
-Este trabalho mediu a dispersão das métricas de qualidade entre execuções nominalmente idênticas do treino de 3DGS e a atribuiu a mecanismos do código, numa escada de ablação pré-registrada sobre o VkSplat, com a cena \code{garden} do Mip-NeRF 360 e uma GPU AMD RX 9070 XT.
+Na configuração estudada (VkSplat, cena \code{garden} do Mip-NeRF 360, uma AMD RX 9070 XT), nenhuma das 153 execuções medidas repetiu o modelo de outra, e a dispersão do PSNR tem o tamanho das diferenças que trabalhos da área relatam como paridade ou ganho. No código como distribuído, que não semeia a ordem das imagens, 9,0\% dos pares de execuções diferem em 0,10 dB ou mais. Quando só restam os atômicos de \code{float32} (D3), nenhum par chega a 0,10 dB, mas 13,3\% chegam a 0,05 dB. Uma comparação feita com uma execução de cada variante numa cena não separa do ruído um décimo de decibel no primeiro caso, nem algumas centésimas no segundo.
 
-A resposta à primeira parte da pergunta é que, nesta configuração, as métricas não são reprodutíveis bit a bit e a dispersão não é desprezível: nenhum par das 153 execuções medidas deu modelos idênticos, e no código como distribuído, em que a ordem das imagens não é semeada, 9,0\% dos pares diferem em pelo menos 0,10 dB de PSNR. Quando só restam os atômicos de \code{float32} (D3), nenhum dos 435 pares chega a essa diferença.
+Até onde isso vale fora daqui depende do que cada implementação fixa. O 3DGS original semeia a ordem das imagens e nesse ponto se parece com D3, mas acumula os gradientes de outro modo, e a sua dispersão não foi medida. A afirmação também é por cena: médias sobre sete ou nove cenas são menos afetadas quando a variação entre cenas não é perfeitamente correlacionada, em grau que este trabalho não mediu. E a fração de 9,0\% vem de uma série interrompida antes do ponto de parada pré-registrado, com intervalo bootstrap que não exclui 5\%.
 
-A resposta à segunda parte depende do que a implementação fixa. No código como distribuído, uma comparação de execução única, numa cena, entre variantes que diferem em um décimo de decibel não separa o efeito da variante do ruído; quando só restam os atômicos, isso vale para poucas centésimas, e não para um décimo. O 3DGS original, que semeia a ordem das imagens, se aproxima do segundo caso quanto à ordem, mas a sua dispersão não foi medida. A conclusão é por cena; médias sobre várias cenas são menos afetadas, em grau não medido. A conclusão sobre D0 tem margem incerta e foi avaliada antes do ponto de parada pré-registrado.
+A escada só localizou a fonte dominante no degrau anterior à intervenção. Em D3, com os parâmetros congelados, o backward deu um gradiente diferente em cada uma das 140 repetições, e forward e perda não variaram; ali, o não-determinismo está na acumulação atômica em \code{float32}. Os três degraus anteriores ficaram sem atribuição. Com 30 execuções, a variação do próprio IQR entre blocos de um mesmo degrau é da ordem da diferença entre degraus, e só a comparação cumulativa entre D0 e D3 exigiria cerca de 95 execuções por degrau.
 
-Quanto às fontes, quando as demais já foram removidas, a acumulação atômica em \code{float32} do backward é a dominante: com parâmetros congelados, ela deu um gradiente diferente em cada uma de 140 repetições, enquanto forward e perda não variaram. A contribuição isolada da ordem das imagens, do \emph{kernel} e da reordenação não foi estabelecida, por falta de poder: exigiria cerca de 95 execuções por degrau.
+Somar o gradiente como inteiro em ponto fixo reduziu o IQR de PSNR de D3 a cerca de um oitavo, sem custo de tempo nesta implementação, mas não tornou o treino repetível: sobra uma fonte rara e tardia, não identificada. O método também esbarra na largura do inteiro. Trinta e dois bits não cobrem a faixa do gradiente de cônica, e a escala decide o resultado. Com a escala tirada da amostragem esparsa (D4), a qualidade caiu 0,39 dB; com a da medição densa (D4b), voltou à margem de D3, ainda com cerca de 23\% desse gradiente zerado.
 
-A acumulação inteira em ponto fixo reduziu o IQR de PSNR a cerca de um oitavo, sem custo de tempo nesta implementação, mas não eliminou a dispersão, que vem de uma fonte residual rara e não identificada. Um inteiro de 32 bits não cobre a faixa dinâmica do gradiente de cônica: com a escala da amostragem esparsa, a variante perdeu 0,39 dB; com a da medição densa, recuperou a qualidade, mas ainda zera cerca de 23\% desse gradiente. Ela não é, portanto, uma substituição neutra do \code{float32}.
-
-O resultado de maior alcance metodológico é o de H3b: em D4b, as execuções seguem a mesma sequência de densificação, embora não sejam bit a bit idênticas, e trocar um bit menos significativo de uma coordenada de uma gaussiana inicial eleva a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo. Uma trajetória repetível não implica estabilidade. Por inferência, uma implementação determinística responderia sempre com o mesmo número, uma amostra de uma distribuição que ela não mostra. Para comparar métodos, eliminar o não-determinismo não dispensa amostrar a distribuição e reportar quantas execuções foram feitas, o que foi fixado e qual foi a dispersão.
-
-O trabalho não descobre o fenômeno, já reconhecido por autores e mantenedores, e não alega ineditismo: sua contribuição está em medi-lo com distribuição e intervalo, em atribuí-lo a mecanismos por ablação e em separar a repetição das decisões discretas do treino da sua estabilidade.
+D4b mostrou ainda que repetir as decisões discretas do treino não basta. As suas dez execuções seguem a mesma sequência de densificação e terminam com o mesmo número de gaussianas, mas inverter o bit menos significativo de uma coordenada de uma gaussiana inicial multiplicou o IQR por 7,4, até um nível sem diferença detectada em relação ao de D0, com N = 10 e intervalo largo. O placebo afasta a regravação do \emph{buffer} como explicação. Se o treino amplifica uma diferença de um ULP, uma implementação determinística devolve sempre o mesmo número, e esse número é uma amostra de uma distribuição que ela não mostra. Isso é inferência a partir de uma única perturbação, mas basta para que comparar métodos continue exigindo várias execuções e um relato de quantas foram, do que foi fixado e da dispersão obtida.
 
 \section{Trabalhos futuros}\label{md:sec:7.1}
 
-Os resultados deixam questões abertas, em ordem aproximada de custo:
+A fonte residual de D4 e D4b continua não identificada. O primeiro teste é aplicar a correção das \emph{push constants} do backward do SSIM, publicada depois das séries; o segundo, repetir a captura de eventos sem a sincronização pesada da instrumentação atual. No mecanismo numérico, um acumulador de 64 bits ou de várias palavras cobriria a faixa do gradiente de cônica sem zerar termos e separaria o efeito da acumulação inteira do efeito da quantização, o que D4b fez só em parte. Na reordenação Morton, tornar determinística apenas a fase de estatísticas, em vez de desligá-la, permitiria verificar se o tempo de treino de D2 se mantém.
 
-\begin{alineasmd}
+A atribuição passo a passo precisa de muito mais que 30 execuções por degrau, de preferência com o ambiente congelado desde a primeira série. H3b precisa de mais execuções e de outras perturbações, como outros parâmetros, outros bits e ruído na ordem das imagens.
 
-\item[a)] identificar a fonte residual de D4 e D4b, começando por testar a correção das \emph{push constants} do backward do SSIM, publicada depois das séries, e por repetir a captura de eventos sem a sincronização pesada da instrumentação atual;
-
-\item[b)] tornar determinística apenas a fase de estatísticas da reordenação Morton, em vez de desligá-la, e medir se isso preserva o tempo de treino de D2;
-
-\item[c)] testar acumuladores mais largos que 32 bits, ou de várias palavras, que cubram a faixa dinâmica do gradiente de cônica sem zerar termos;
-
-\item[d)] repetir H3b com outros tipos de perturbação (outros parâmetros, outros bits, ruído na ordem das imagens) e com mais execuções;
-
-\item[e)] ampliar as séries D0 a D3 até o N necessário para a atribuição passo a passo, de preferência com o ambiente congelado desde o início;
-
-\item[f)] medir outras cenas e outras implementações, inclusive em CUDA, e estimar quanto a média sobre cenas comprime a dispersão por cena;
-
-\item[g)] executar a comparação com os valores publicados do VkSplat, com as imagens PNG e a convenção de LPIPS dos autores, e a configuração com densificação MCMC prevista no pré-registro.
-
-\end{alineasmd}
+Por fim, falta sair desta configuração: medir outras cenas e outras implementações, inclusive em CUDA, e estimar quanto a média sobre cenas comprime a dispersão por cena. Ficaram por executar a comparação com os valores publicados do VkSplat nas condições dos autores (seção 4.9) e a configuração com densificação MCMC prevista no pré-registro.

@@ -64,3 +64,20 @@ monografia/latex/tcc.log
 # Cópia da monografia de 2026-10-28, anterior aos cortes de 2026-10-30.
 # Fica só nesta máquina.
 .backup-monografia-*/
+
+# --- Material local, fora do repositório público ----------------------------
+# Estudo para a defesa, revisões de trabalho, exemplos de outros TCCs,
+# notas de pesquisa e configuração do assistente. Ficam só nesta máquina.
+MISSION.md
+NOTES.md
+RESOURCES.md
+lessons/
+learning-records/
+reference/
+assets/
+estudo/
+revisao/
+Exemplos/
+bibliografia/
+CLAUDE.md
+.optimus/

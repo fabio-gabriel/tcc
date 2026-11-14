@@ -213,3 +213,4 @@ Tabela S1.8 – Resultados por execução da série Placebo
 
 Fonte: elaborado pelo autor (2026), a partir de `dados/H3b_placebo/`. Commit do fork em todas as execuções da série: `8942107f13`.
 
+

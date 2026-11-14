@@ -47,3 +47,17 @@ Fonte: elaborado pelo autor (2026), a partir de `dados/toolchain/` e de `pre-reg
 O compilador emitiu `Round`, e não `RoundEven`, para o arredondamento. A especificação GLSL.std.450 deixa a direção do desempate em 0,5 a critério da implementação, o que é irrelevante para a identidade de hash, porque qualquer regra fixa é determinística. Os SHA-256 dos dois `.spv` de D4b no commit são `9f1977b9…09d773880` (`rasterize_backward_1.spv`) e `498ec669…f1ad651c` (`fused_projection_backward_optimizer.spv`), iguais aos aprovados pelo verificador antes do commit.
 
 Uma conferência independente, feita a partir de outra máquina sobre os objetos commitados no remoto, reproduziu V2 a V5 para D4b e confirmou, para D4, que as fontes eram idênticas às do rascunho e os binários tinham os SHA-256 aprovados.
+
+## S2.4 Desvios operacionais de compilação (DV-5 a DV-7)
+
+O Apêndice A resume estes três desvios do pré-registro numa linha. Todos foram fixados em 2026-09-25, antes da série D4, e não alteram o código medido.
+
+Quadro S2.3 – Desvios DV-5 a DV-7
+
+| Código | O que o pré-registro dizia | O que valeu | Justificativa registrada |
+|---|---|---|---|
+| DV-5 | constantes e macro em `config.slang`; variante de `read_t3_float3` | arquivo novo `d4_fixed_point.slang`; `config.slang` e `utils.slang` intocados | evitar recompilar grupos de *shaders* alheios a D4 |
+| DV-6 | recompilar com `compile_shaders.py` | `slangc` invocado diretamente, com o comando replicado | o script exige `glslc` e decide sozinho o que recompilar |
+| DV-7 | *rebuild* de *shader* e C++ | só *shader* | D4 não altera C++; o orquestrador recompila o C++ de todo modo |
+
+Fonte: elaborado pelo autor (2026), a partir de `pre-registro.md` §11.7.

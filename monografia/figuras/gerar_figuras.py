@@ -307,17 +307,18 @@ def fig_conica():
     m = frac > 0
     fig, ax = plt.subplots(figsize=(7.0, 3.8))
     ax.bar(E[m] - 1, frac[m], width=0.9, color="0.6", ec="0.3", align="edge")  # bin e: [2^(e-1), 2^e)
-    linhas = [(-19, "D4 (s = 18): abaixo de 2^-19 vira zero", "--", "0.0"),
-              (13, "D4 (s = 18): a partir de 2^13 estoura o acumulador", "-", "0.0"),
-              (-31, "D4b (s = 30): abaixo de 2^-31 vira zero", ":", "0.0"),
-              (-12, "D4b (s = 30): a partir de 2^-12 satura (proxy)", "-.", "0.0")]
+    linhas = [(-19, r"D4 ($s = 18$): abaixo de $2^{-19}$ vira zero", "--", "0.0"),
+              (13, r"D4 ($s = 18$): a partir de $2^{13}$ estoura o acumulador", "-", "0.0"),
+              (-31, r"D4b ($s = 30$): abaixo de $2^{-31}$ vira zero", ":", "0.0"),
+              (-12, r"D4b ($s = 30$): a partir de $2^{-12}$ satura (proxy)", "-.", "0.0")]
     for xv, txt, ls, cor in linhas:
         ax.axvline(xv, color=cor, ls=ls, lw=1.1, label=txt)
     ax.set_yscale("log")
     ax.set_xlim(-55, 26)
-    ax.set_xlabel("log2 |g| (gradiente acumulado de conic_0 por gaussiana, passos 5.000 a 30.000)")
+    ax.set_xlabel(r"$\log_2 |g|$ (gradiente acumulado de conic_0 por gaussiana, passos 5.000 a 30.000)")
     ax.set_ylabel("fração dos valores não nulos (log)")
-    ax.legend(frameon=False, fontsize=7, loc="upper right")
+    # legenda fora da área de plotagem, abaixo do rótulo do eixo x
+    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     salvar(fig, "fig06_conica_faixa_dinamica")
 
 

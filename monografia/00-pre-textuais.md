@@ -2,33 +2,31 @@
 
 UNIVERSIDADE FEDERAL DO CEARÁ
 
-[CONFIRMAR: CENTRO OU CAMPUS AO QUAL O CURSO ESTÁ VINCULADO]
+CENTRO DE TECNOLOGIA
 
-[CONFIRMAR: DEPARTAMENTO, SE HOUVER]
+DEPARTAMENTO DE ENGENHARIA DE TELEINFORMÁTICA
 
 CURSO DE GRADUAÇÃO EM ENGENHARIA DE COMPUTAÇÃO
 
-[CONFIRMAR: NOME COMPLETO DO AUTOR]
+FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
 
-[CONFIRMAR: título provisório, a validar com o orientador]
-
-FORTALEZA [CONFIRMAR: cidade]
+FORTALEZA
 
 2026
 
 # FOLHA DE ROSTO
 
-[CONFIRMAR: NOME COMPLETO DO AUTOR]
+FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
 
-> Trabalho de conclusão de curso apresentado ao Curso de Graduação em Engenharia de Computação do [CONFIRMAR: centro ou campus] da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de Bacharel em Engenharia de Computação.
+> Trabalho de Conclusão de Curso apresentado ao Curso de Graduação em Engenharia de Computação do Centro de Tecnologia da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de bacharel em Engenharia de Computação.
 >
-> Orientador: Prof. [CONFIRMAR: titulação e nome completo] Gilvan [CONFIRMAR: sobrenome].
+> Orientador: Prof. José Gilvan Rodrigues Maia.
 
-FORTALEZA [CONFIRMAR: cidade]
+FORTALEZA
 
 2026
 
@@ -38,38 +36,44 @@ FORTALEZA [CONFIRMAR: cidade]
 
 # FOLHA DE APROVAÇÃO
 
-[CONFIRMAR: NOME COMPLETO DO AUTOR]
+FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
 
-> Trabalho de conclusão de curso apresentado ao Curso de Graduação em Engenharia de Computação do [CONFIRMAR: centro ou campus] da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de Bacharel em Engenharia de Computação.
+> Trabalho de Conclusão de Curso apresentado ao Curso de Graduação em Engenharia de Computação do Centro de Tecnologia da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de bacharel em Engenharia de Computação.
 
-Aprovada em: [CONFIRMAR: data de aprovação].
+Aprovada em: ___/___/______.
 
 BANCA EXAMINADORA
 
-Prof. [CONFIRMAR: titulação e nome completo] Gilvan [CONFIRMAR: sobrenome] (Orientador)
+Prof. José Gilvan Rodrigues Maia (Orientador)
 Universidade Federal do Ceará (UFC)
 
-[CONFIRMAR: titulação e nome do segundo membro da banca]
-[CONFIRMAR: instituição]
+(membro da banca a definir)
 
-[CONFIRMAR: titulação e nome do terceiro membro da banca]
-[CONFIRMAR: instituição]
+(membro da banca a definir)
 
-# ELEMENTOS OPCIONAIS
+# DEDICATÓRIA
 
-[CONFIRMAR: dedicatória, agradecimentos e epígrafe são opcionais e ficam a cargo do autor; não foram incluídos nesta versão.]
+[CONFIRMAR: texto da dedicatória, a escrever pelo autor]
+
+# AGRADECIMENTOS
+
+[CONFIRMAR: texto dos agradecimentos, a escrever pelo autor]
+
+# EPÍGRAFE
+
+[CONFIRMAR: epígrafe, com a autoria; se for citação de obra, a obra entra nas referências]
 
 # RESUMO
 
-O treino de 3D Gaussian Splatting (3DGS) acumula os gradientes de cada gaussiana com adições atômicas em ponto flutuante, cuja ordem de execução na unidade de processamento gráfico não é determinada; como a adição em ponto flutuante não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho quantifica a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. O experimento usa um fork do VkSplat, implementação do treino de 3DGS em Vulkan, numa placa AMD Radeon RX 9070 XT, com a cena garden do conjunto Mip-NeRF 360 e densificação adaptativa. Uma escada de ablação pré-registrada remove, em degraus cumulativos, a ordem não semeada das imagens, a escolha do kernel de retropropagação por latência medida, a reordenação periódica das gaussianas e a acumulação em ponto flutuante de 32 bits, esta substituída por acumulação inteira em ponto fixo. Foram medidos 153 treinos, e todos produziram modelos com hashes distintos. No código como distribuído, em que a ordem das imagens não é semeada, o PSNR teve mediana de 27,36 dB, intervalo interquartil de 0,053 dB e amplitude de 0,19 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, ordem de grandeza das diferenças que trabalhos da área apresentam como resultado. No degrau em que só restavam os atômicos de ponto flutuante, 13,3% dos pares diferiram em pelo menos 0,05 dB e nenhum chegou a 0,10 dB. Nesse degrau, com os parâmetros congelados, dos três estágios testados só a retropropagação variou, com gradiente diferente em 140 de 140 repetições. A contribuição isolada das três primeiras fontes não foi estabelecida com 30 execuções por degrau. A acumulação inteira reduziu o intervalo interquartil do PSNR a cerca de um oitavo, sem eliminar a dispersão, que persiste por uma fonte rara não identificada; redimensionada a partir de uma medição densa do gradiente, recuperou a qualidade, mas um inteiro de 32 bits não cobre a faixa dinâmica do gradiente da cônica. Na variante redimensionada, as execuções tomaram as mesmas decisões de densificação, embora não fossem idênticas bit a bit, e a inversão de um único bit numa posição inicial elevou a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo: o treino é instável, e reduzir o não-determinismo não o torna estável. Conclui-se que, no código como distribuído, comparações de execução única, por cena, com diferenças da ordem de um décimo de decibel não separam o efeito estudado do ruído; quando só restam os atômicos, o mesmo vale para diferenças de poucas centésimas de decibel. Resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão observada.
+O treino de 3D Gaussian Splatting (3DGS) acumula gradientes com adições atômicas em ponto flutuante, cuja ordem não é determinada na unidade de processamento gráfico; como essa adição não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho mede a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. Uma escada de ablação pré-registrada, num fork do VkSplat, com a cena garden do Mip-NeRF 360 e uma AMD Radeon RX 9070 XT, remove em degraus cumulativos a ordem não semeada das imagens, a escolha do kernel por latência, a reordenação das gaussianas e a acumulação em ponto flutuante, substituída por inteiros em ponto fixo. Os 153 treinos medidos produziram modelos com hashes distintos, inclusive com a ordem das imagens semeada. No código como distribuído, que não semeia essa ordem, o PSNR teve mediana de 27,36 dB e intervalo interquartil de 0,053 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, tamanho comparável ao de ganhos relatados na área. Quando só restavam os atômicos, nenhum par chegou a 0,10 dB, e 13,3% chegaram a 0,05 dB; nesse degrau, com os parâmetros congelados, dos estágios testados só o backward (retropropagação) variou, em 140 de 140 repetições. A contribuição das três primeiras fontes não foi estabelecida. A acumulação inteira reduziu o intervalo interquartil a cerca de um oitavo, sem eliminar a dispersão, e manteve a qualidade quando redimensionada, mas 32 bits não cobrem a faixa dinâmica do gradiente da cônica. Nessa variante, a inversão de um bit numa posição inicial elevou a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo, o que indica um treino instável. Assim, uma comparação com uma execução por cena não distingue do ruído uma diferença de um décimo de decibel no código como distribuído, nem de algumas centésimas quando só restam os atômicos. Resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão.
 
 Palavras-chave: 3D Gaussian Splatting; reprodutibilidade; não-determinismo; aritmética de ponto flutuante; operações atômicas.
 
 # ABSTRACT
 
-Training 3D Gaussian Splatting (3DGS) accumulates the gradients of each Gaussian through floating-point atomic additions whose execution order on the graphics processing unit is not determined; because floating-point addition is not associative, nominally identical runs can produce different models. This work quantifies the dispersion of quality metrics across such runs, attributes it to mechanisms in the code, and discusses its implications for comparing published results. The experiment uses a fork of VkSplat, a Vulkan implementation of 3DGS training, on an AMD Radeon RX 9070 XT, with the garden scene from the Mip-NeRF 360 dataset and adaptive densification. A pre-registered ablation ladder removes, in cumulative steps, the unseeded image order, the latency-based selection of the backward kernel, the periodic reordering of Gaussians, and 32-bit floating-point accumulation, the latter replaced by fixed-point integer accumulation. A total of 153 training runs were measured, and all of them produced models with distinct hashes. In the code as distributed, where the image order is not seeded, PSNR had a median of 27.36 dB, an interquartile range of 0.053 dB, and a range of 0.19 dB over 30 runs, and 9.0% of pairs differed by at least 0.10 dB, the order of magnitude of differences that work in the field presents as results. In the step where only the floating-point atomics remained, 13.3% of pairs differed by at least 0.05 dB and none reached 0.10 dB. In that step, with parameters frozen, only the backward pass varied among the three stages tested, producing a different gradient in 140 of 140 repetitions. The isolated contribution of the first three sources was not established with 30 runs per step. Integer accumulation reduced the interquartile range of PSNR to about one eighth without eliminating dispersion, which persists through a rare, unidentified source; rescaled from a dense measurement of the gradient, it recovered quality, but a 32-bit integer does not cover the dynamic range of the conic gradient. With the rescaled variant, runs made the same densification decisions, although they were not bit-for-bit identical, and flipping a single bit in one initial position raised dispersion to a level with no detected difference from that of the original code, with a wide interval: training is unstable, and reducing nondeterminism does not make it stable. In the code as distributed, single-run, per-scene comparisons with differences of about a tenth of a decibel do not separate the studied effect from noise; when only the atomics remain, the same holds for differences of a few hundredths of a decibel. 3DGS training results should report the number of runs, what was held fixed, and the observed dispersion.
+Training 3D Gaussian Splatting (3DGS) accumulates gradients through floating-point atomic additions whose order on the graphics processing unit is not determined; because this addition is not associative, nominally identical runs can produce different models. This work measures the dispersion of quality metrics across such runs, attributes it to mechanisms in the code, and discusses its implications for comparing published results. A pre-registered ablation ladder, on a fork of VkSplat, with the garden scene from Mip-NeRF 360 and an AMD Radeon RX 9070 XT, removes in cumulative steps the unseeded image order, the latency-based kernel selection, the reordering of Gaussians, and floating-point accumulation, replaced by fixed-point integers. All 153 measured training runs produced models with distinct hashes, including those with a seeded image order. In the code as distributed, which does not seed that order, PSNR had a median of 27.36 dB and an interquartile range of 0.053 dB over 30 runs, and 9.0% of pairs differed by at least 0.10 dB, comparable in size to gains reported in the field. When only the atomics remained, no pair reached 0.10 dB, and 13.3% reached 0.05 dB; in that step, with parameters frozen, only the backward pass varied among the stages tested, in 140 of 140 repetitions. The contribution of the first three sources was not established. Integer accumulation reduced the interquartile range to about one eighth without eliminating dispersion, and kept quality when rescaled, but 32 bits do not cover the dynamic range of the conic gradient. In this variant, flipping one bit in an initial position raised dispersion to a level with no detected difference from that of the original code, with a wide interval, which indicates unstable training. A single run per scene therefore cannot distinguish a difference of a tenth of a decibel from noise in the code as distributed, nor of a few hundredths when only the atomics remain. 3DGS training results should report the number of runs, what was held fixed, and the dispersion.
 
 Keywords: 3D Gaussian Splatting; reproducibility; nondeterminism; floating-point arithmetic; atomic operations.
 
@@ -77,13 +81,15 @@ Keywords: 3D Gaussian Splatting; reproducibility; nondeterminism; floating-point
 
 [A paginação das listas e do sumário será gerada na versão em LaTeX.]
 
-Figura 1 – PSNR final de cada execução, por série
+Figura 1 – Delineamento experimental: degraus da escada de ablação, séries derivadas de D4b e testes complementares
 
-Figura 2 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
+Figura 2 – PSNR final de cada execução, por série
 
-Figura 3 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
+Figura 3 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
 
-Figura 4 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
+Figura 4 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
+
+Figura 5 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
 
 Figura B.1 – Gráficos Q-Q do PSNR contra a distribuição normal
 
@@ -99,8 +105,6 @@ Quadro 4 – Escada de ablação
 
 Quadro 5 – Hipóteses, critérios de decisão e estatuto
 
-Quadro 6 – O que os resultados sustentam e com que força
-
 Quadro A.1 – Desvios declarados no pré-registro
 
 Quadro A.2 – Correções datadas, registros fora de ordem e desvios identificados na redação
@@ -115,7 +119,7 @@ Tabela 3 – Escalas de ponto fixo por componente em D4 e D4b
 
 Tabela 4 – Descritivas de PSNR por série (dB)
 
-Tabela 5 – Comparações de dispersão de PSNR pelo procedimento do §5.2
+Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.8.2)
 
 Tabela 6 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
 
@@ -139,6 +143,7 @@ Tabela B.1 – Teste de Shapiro-Wilk sobre o PSNR de cada série
 | ADC | controle adaptativo de densidade (*adaptive density control*) |
 | API | interface de programação de aplicações (*application programming interface*) |
 | CPU | unidade central de processamento (*central processing unit*) |
+| CUDA | plataforma de computação paralela da NVIDIA (*Compute Unified Device Architecture*) |
 | ECC | código de correção de erros (*error-correcting code*) |
 | GPU | unidade de processamento gráfico (*graphics processing unit*) |
 | HIP | interface de programação de GPUs da AMD (*Heterogeneous-compute Interface for Portability*) |
@@ -146,10 +151,12 @@ Tabela B.1 – Teste de Shapiro-Wilk sobre o PSNR de cada série
 | IC | intervalo de confiança |
 | IEEE | Institute of Electrical and Electronics Engineers |
 | IQR | intervalo interquartil (*interquartile range*) |
+| JPEG | formato de compressão de imagens com perdas (*Joint Photographic Experts Group*) |
 | LPIPS | similaridade perceptual aprendida entre recortes de imagem (*learned perceptual image patch similarity*) |
 | MAD | desvio absoluto mediano (*median absolute deviation*) |
 | MCMC | Monte Carlo via cadeias de Markov (*Markov chain Monte Carlo*) |
 | NeRF | campos de radiância neurais (*neural radiance fields*) |
+| PNG | formato de imagem sem perdas (*Portable Network Graphics*) |
 | PSNR | razão sinal-ruído de pico (*peak signal-to-noise ratio*) |
 | RADV | driver Vulkan de código aberto para GPUs AMD, do projeto Mesa |
 | RAM | memória de acesso aleatório (*random access memory*) |
@@ -281,13 +288,13 @@ Fonte: elaborado pelo autor (2026).
 
 6.2 O que a dispersão implica para a comparabilidade de resultados publicados
 
-6.3 Trajetória repetível não implica estabilidade
+6.3 Repetibilidade e estabilidade
 
 6.4 Atribuição: o que a escada mostra e o que não mostra
 
 6.5 Custo do determinismo e limites do ponto fixo de 32 bits
 
-6.6 Ameaças à validade
+6.6 Limitações e ameaças à validade
 
 6.6.1 Validade interna
 
@@ -296,8 +303,6 @@ Fonte: elaborado pelo autor (2026).
 6.6.3 Validade externa
 
 6.6.4 Verificabilidade
-
-6.7 Limitações
 
 7 CONCLUSÃO
 
