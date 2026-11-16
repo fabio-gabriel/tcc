@@ -1,14 +1,14 @@
 # REFERÊNCIAS
 
-AHRENS, Willow; DEMMEL, James; NGUYEN, Hong Diep. Algorithms for efficient reproducible floating point summation. **ACM Transactions on Mathematical Software**, [s. l.], v. 46, n. 3, p. 1-49, 2020. DOI: 10.1145/3389360.
+AHRENS, Willow; DEMMEL, James; NGUYEN, Hong Diep. Algorithms for efficient reproducible floating point summation. **ACM Transactions on Mathematical Software**, New York, v. 46, n. 3, p. 1-49, 2020. DOI: 10.1145/3389360.
 
 BARRON, Jonathan T. et al. Mip-NeRF 360: unbounded anti-aliased neural radiance fields. In: IEEE/CVF CONFERENCE ON COMPUTER VISION AND PATTERN RECOGNITION, 2022, New Orleans. **Proceedings** [...]. [S. l.]: IEEE, 2022. p. 5460-5469. DOI: 10.1109/CVPR52688.2022.00539.
 
 BOUTHILLIER, Xavier et al. Accounting for variance in machine learning benchmarks. **Proceedings of Machine Learning and Systems**, [s. l.], v. 3, p. 747-769, 2021. Disponível em: https://proceedings.mlsys.org/paper_files/paper/2021/hash/0184b0cd3cfb185989f858a1d9f5c1eb-Abstract.html. Acesso em: 18 out. 2026.
 
-CHEN, Jingxiang; IBRAHIM, Mohamed; LIU, Yang. VkSplat: high-performance 3DGS training in Vulkan compute. In: EUROGRAPHICS, 2026. **Eurographics 2026**: short papers. Editado por I. Lim e P. Musialski. [S. l.]: The Eurographics Association, 2026. Não paginado. ISBN 978-3-03868-299-8. DOI: 10.2312/egs.20261024.
+CHEN, Jingxiang; IBRAHIM, Mohamed; LIU, Yang. VkSplat: high-performance 3DGS training in Vulkan compute. In: LIM, I.; MUSIALSKI, P. (ed.). **Eurographics 2026**: short papers. [S. l.]: The Eurographics Association, 2026. Não paginado. ISBN 978-3-03868-299-8. DOI: 10.2312/egs.20261024.
 
-COLLANGE, Caroline et al. Numerical reproducibility for the parallel reduction on multi- and many-core architectures. **Parallel Computing**, [s. l.], v. 49, p. 83-97, Nov. 2015. DOI: 10.1016/j.parco.2015.09.001.
+COLLANGE, Caroline et al. Numerical reproducibility for the parallel reduction on multi- and many-core architectures. **Parallel Computing**, Amsterdam, v. 49, p. 83-97, Nov. 2015. DOI: 10.1016/j.parco.2015.09.001.
 
 DAILY, Jeff [jeffdaily]. **Add ROCm/HIP support for AMD GPUs (Linux + Windows)**. [S. l.], 2 jun. 2026. GitHub: nerfstudio-project/gsplat, pull request 970. Disponível em: https://github.com/nerfstudio-project/gsplat/pull/970. Acesso em: 18 out. 2026.
 
@@ -24,7 +24,7 @@ FLIGNER, Michael A.; KILLEEN, Timothy J. Distribution-free two-sample tests for 
 
 GAUSSIAN-SPLATTING. Commit 54c035f. [S. l.], 2024. Repositório de código. GitHub: graphdeco-inria/gaussian-splatting. Disponível em: https://github.com/graphdeco-inria/gaussian-splatting/tree/54c035f7834b564019656c3e3fcc3646292f727d. Acesso em: 28 out. 2026.
 
-GOLDBERG, David. What every computer scientist should know about floating-point arithmetic. **ACM Computing Surveys**, [s. l.], v. 23, n. 1, p. 5-48, Mar. 1991. DOI: 10.1145/103162.103163.
+GOLDBERG, David. What every computer scientist should know about floating-point arithmetic. **ACM Computing Surveys**, New York, v. 23, n. 1, p. 5-48, Mar. 1991. DOI: 10.1145/103162.103163.
 
 HIGHAM, Nicholas J. **Accuracy and stability of numerical algorithms**. 2. ed. Philadelphia: SIAM, 2002. DOI: 10.1137/1.9780898718027.
 
@@ -32,9 +32,9 @@ HOEFLER, Torsten; BELLI, Roberto. Scientific benchmarking of parallel computing 
 
 IEEE. **IEEE Std 754-2019**: IEEE standard for floating-point arithmetic. [S. l.]: IEEE, 2019. DOI: 10.1109/IEEESTD.2019.8766229.
 
-KAHAN, W. Pracniques: further remarks on reducing truncation errors. **Communications of the ACM**, [s. l.], v. 8, n. 1, p. 40, Jan. 1965. DOI: 10.1145/363707.363723.
+KAHAN, W. Pracniques: further remarks on reducing truncation errors. **Communications of the ACM**, New York, v. 8, n. 1, p. 40, Jan. 1965. DOI: 10.1145/363707.363723.
 
-KERBL, Bernhard et al. 3D Gaussian splatting for real-time radiance field rendering. **ACM Transactions on Graphics**, [s. l.], v. 42, n. 4, p. 1-14, July 2023. DOI: 10.1145/3592433.
+KERBL, Bernhard et al. 3D Gaussian splatting for real-time radiance field rendering. **ACM Transactions on Graphics**, New York, v. 42, n. 4, p. 1-14, July 2023. DOI: 10.1145/3592433.
 
 KHRONOS GROUP. **VK_EXT_shader_atomic_float**. [S. l.]: Khronos Group, 2020. Extensão Vulkan n. 261, revisão 1, última modificação em 15 jul. 2020. Disponível em: https://registry.khronos.org/vulkan/specs/latest/man/html/VK_EXT_shader_atomic_float.html. Acesso em: 18 out. 2026.
 
@@ -51,6 +51,8 @@ LEE, Lucas Yunkyu et al. **FreeTimeGS++**: secrets of dynamic Gaussian splatting
 MATURK. [Comentário]. In: AESKANDARI68. **Non-reproducible results with fixed seed using ns-eval on custom dataset**. [S. l.], 11 mar. 2024. GitHub: nerfstudio-project/nerfstudio, issue 2996. Disponível em: https://github.com/nerfstudio-project/nerfstudio/issues/2996. Acesso em: 18 out. 2026.
 
 MILDENHALL, Ben et al. NeRF: representing scenes as neural radiance fields for view synthesis. In: EUROPEAN CONFERENCE ON COMPUTER VISION, 16., 2020, Glasgow. **Computer Vision – ECCV 2020** [...]. Cham: Springer, 2020. p. 405-421. (Lecture Notes in Computer Science). DOI: 10.1007/978-3-030-58452-8_24.
+
+OUTER WILDS. Desenvolvimento: Mobius Digital. [S. l.]: Annapurna Interactive, 2019. 1 jogo eletrônico.
 
 PYTORCH CONTRIBUTORS. Reproducibility. In: PYTORCH. **PyTorch documentation**: version 2.14. [S. l.], 14 maio 2026. Disponível em: https://docs.pytorch.org/docs/2.14/notes/randomness.html. Acesso em: 18 out. 2026.
 

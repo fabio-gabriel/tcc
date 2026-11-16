@@ -50,7 +50,7 @@ Uma conferência independente, feita a partir de outra máquina sobre os objetos
 
 ## S2.4 Desvios operacionais de compilação (DV-5 a DV-7)
 
-O Apêndice A resume estes três desvios do pré-registro numa linha. Todos foram fixados em 2026-09-25, antes da série D4, e não alteram o código medido.
+O Apêndice A só os menciona, porque reúne os desvios que afetam afirmações. No pré-registro, eles têm os códigos D-5 a D-7, renomeados aqui para não se confundirem com os degraus. Todos foram fixados em 2026-09-25, antes da série D4, e não alteram o código medido.
 
 Quadro S2.3 – Desvios DV-5 a DV-7
 

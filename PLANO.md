@@ -18,7 +18,7 @@
 
 **Título de trabalho:**
 
-> Reprodutibilidade em treino de 3D Gaussian Splatting: dispersão entre execuções, acumulação atômica não-associativa e a comparabilidade de resultados publicados
+> Reprodutibilidade em treino de 3D Gaussian Splatting: dispersão entre execuções e acumulação atômica não-associativa
 
 **Títulos anteriores, mantidos como registro:**
 

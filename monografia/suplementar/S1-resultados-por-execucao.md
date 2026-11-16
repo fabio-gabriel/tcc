@@ -203,6 +203,8 @@ Tabela S1.7 – Resultados por execução da série H3b
 
 Fonte: elaborado pelo autor (2026), a partir de `dados/H3b/`. Commit do fork em todas as execuções da série: `8942107f13`.
 
+Nota: na execução k, a gaussiana perturbada é a k-ésima válida da permutação `default_rng(20261016).permutation(138766)`; assim, as 10 execuções perturbam 10 gaussianas distintas. O executor relê o *buffer* e aborta se mais de um valor de 32 bits tiver mudado. Ele também grava o hash das posições antes da perturbação, que deve ser o mesmo nas 10 execuções.
+
 Tabela S1.8 – Resultados por execução da série Placebo
 
 | Execução | Estrato | PSNR (dB) | SSIM | LPIPS-Alex | LPIPS-VGG | Gaussianas | Tempo (s) | Hash |

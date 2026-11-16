@@ -43,7 +43,7 @@ Nota: cada ponto é uma execução, com espalhamento horizontal apenas para visu
 
 Em D0, 39 dos 435 pares de execuções diferem em pelo menos 0,10 dB de PSNR, uma fração de 9,0%. O critério pré-registrado era uma fração de pelo menos 5%, e H2 está sustentada.
 
-O intervalo de 95% bootstrap da fração, com 10.000 reamostragens, vai de 0,9% a 18,6% e não exclui 5%. Esse intervalo não é o critério pré-registrado, que se aplica à fração observada. A fração foi de 17,8% com N = 10, 14,2% com N = 20 e 9,0% com N = 30, mas a sequência não indica tendência. Em blocos de 10 execuções, a fração de D0 é de 17,8%, 13,3% e 0,0%, e a de D2 é de 0,0%, 17,8% e 0,0%. A fração oscila, assim, do mínimo ao máximo dentro do mesmo degrau. A estimativa de N = 30 é a melhor disponível. H2 foi avaliada em N = 30, antes do ponto de parada da regra do §5.1 (desvio R-1).
+O intervalo de 95% bootstrap da fração, com 10.000 reamostragens, vai de 0,9% a 18,6% e não exclui 5%. Esse intervalo não é o critério pré-registrado, que se aplica à fração observada. A fração foi de 17,8% com N = 10, 14,2% com N = 20 e 9,0% com N = 30, mas a sequência não indica tendência. Em blocos de 10 execuções, a fração de D0 é de 17,8%, 13,3% e 0,0%, e a de D2 é de 0,0%, 17,8% e 0,0%. A fração oscila, assim, do mínimo ao máximo dentro do mesmo degrau. A estimativa de N = 30 é a melhor disponível. H2 foi avaliada em N = 30, antes do ponto de parada que a regra fixava (Apêndice A).
 
 H2 foi formulada sobre D0, o código como distribuído, em que a ordem das imagens é embaralhada sem semente (seção 4.5.1). A mesma estatística foi calculada nos degraus em que a ordem já é semeada, como descritivo fora do critério. A fração de pares com diferença de pelo menos 0,10 dB é de 2,3% em D1, 6,2% em D2 e 0,0% em D3, contra 9,0% em D0. Com pelo menos 0,05 dB, a fração é de 24,4%, 30,1% e 13,3%, contra 37,7%. A maior diferença entre pares é de 0,1303, 0,1803 e 0,0944 dB, contra 0,1905 dB. A subida de D1 para D2, com uma fonte a menos, mostra que essas frações oscilam com N = 30 como as de blocos (seções 5.4 e 6.2).
 
@@ -53,7 +53,7 @@ As 30 execuções de D0 têm 30 valores distintos do número final de gaussianas
 
 Nenhuma das três hipóteses de atribuição passo a passo foi sustentada em N = 30. A Tabela 5 traz todas as comparações de dispersão do trabalho, inclusive as das seções seguintes.
 
-Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.8.2)
+Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
 
 | Comparação | Razão de IQR | IC 95% bootstrap | Fligner-Killeen (p) | Critério | Resultado |
 |---|---|---|---|---|---|
@@ -81,7 +81,7 @@ Figura 3 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de
 
 Fonte: elaborado pelo autor (2026).
 
-Uma projeção feita em 2026-09-22 contrai o intervalo bootstrap em proporção a $1/\sqrt{N}$, mantendo a razão de 0,631. Por ela, excluir 1 da comparação D0 × D3 exigiria cerca de 95 execuções por degrau, ou cerca de 90 horas de máquina. A projeção é uma inferência aproximada, e foi ela que motivou a parada em N = 30 (desvio R-1).
+Uma projeção feita em 2026-09-22 contrai o intervalo bootstrap em proporção a $1/\sqrt{N}$, mantendo a razão de 0,631. Por ela, excluir 1 da comparação D0 × D3 exigiria cerca de 95 execuções por degrau, ou cerca de 90 horas de máquina. A projeção é uma inferência aproximada, e foi ela que motivou a parada em N = 30.
 
 D3 tem três estratos de ambiente, com 10 execuções cada (seção 4.4). Separá-los não é critério pré-registrado, e restringir D3 ao estrato de menor dispersão, o que favoreceria H3.3 e a comparação D0 × D3, não foi feito. As medianas dos dois primeiros blocos de D3 diferem em 0,0033 dB (seção 6.6.1).
 
@@ -89,11 +89,11 @@ D3 tem três estratos de ambiente, com 10 execuções cada (seção 4.4). Separ�
 
 As 10 execuções de D4 produziram 10 hashes distintos. Pelo critério do pré-registro, H3.4 está refutada: tornar inteira a acumulação do backward não eliminou a dispersão, e resta uma fonte de não-determinismo não identificada.
 
-A redução de dispersão, porém, é grande. Pelo critério conjuntivo (seção 4.8.2), a transição D3 → D4 é a primeira da escada que satisfaz o critério (Tabela 5). A razão de IQR é de 0,115, com intervalo de 0,028 a 0,606 e p = 2,2·10⁻³. O IQR de PSNR cai de 0,0334 dB para 0,0038 dB. O critério usa D3 inteiro. Uma análise de sensibilidade restringe D3 ao estrato de ambiente de D4 e D4b (`run020` a `run029`). Ela favorece a redução por construção, porque esse é o bloco de D3 com maior IQR (0,0477 dB). Para D4, dá p = 1,5·10⁻³, razão 0,080 e intervalo [0,020; 0,473]; para D4b, p = 9,0·10⁻⁴, razão 0,084 e intervalo [0,029; 0,345].
+A redução de dispersão, porém, é grande. Pelo critério conjuntivo (seção 4.9.2), a transição D3 → D4 é a primeira da escada que satisfaz o critério (Tabela 5). A razão de IQR é de 0,115, com intervalo de 0,028 a 0,606 e p = 2,2·10⁻³. O IQR de PSNR cai de 0,0334 dB para 0,0038 dB. O critério usa D3 inteiro. Uma análise de sensibilidade restringe D3 ao estrato de ambiente de D4 e D4b (`run020` a `run029`). Ela favorece a redução por construção, porque esse é o bloco de D3 com maior IQR (0,0477 dB). Para D4, dá p = 1,5·10⁻³, razão 0,080 e intervalo [0,020; 0,473]; para D4b, p = 9,0·10⁻⁴, razão 0,084 e intervalo [0,029; 0,345].
 
 O número de gaussianas mostra a mesma redução com mais clareza (Tabela 6). Em D3, as 30 execuções têm 30 valores distintos, com IQR de 15.693,5; em D4, seis valores distintos em 10 execuções, com IQR de 18,25 e amplitude de 104. Cinco execuções terminam com exatamente 5.940.143 gaussianas, e mesmo assim com hashes diferentes; a diferença não é uma permutação das mesmas gaussianas (seção 5.9). Pelo mesmo critério, a comparação de `num_splats` dá p = 7,2·10⁻⁵ e razão de 0,0012, com intervalo de 0 a 0,0064.
 
-A densificação mostra onde as trajetórias se separam (Figura 4). Em D3, as execuções já diferem no primeiro evento de densificação. Em D4, as 10 execuções são idênticas nos 129 primeiros eventos, até o passo 13.400, e começam a divergir no evento seguinte, no passo 13.500; um grupo de cinco é idêntico nos 144. A coincidência das decisões de densificação não implica parâmetros bit a bit iguais até ali: as cinco execuções de densificação idêntica também têm hashes distintos.
+A densificação mostra onde as trajetórias se separam (Figura 4). Em D3, as execuções já diferem no primeiro evento de densificação. Em D4, as 10 execuções são idênticas nos 129 primeiros eventos, até o passo 13.400, e começam a divergir no evento seguinte, no passo 13.500; um grupo de cinco é idêntico nos 144. A coincidência das decisões de densificação não implica parâmetros exatamente iguais até ali, as cinco execuções de densificação idêntica também têm hashes distintos.
 
 Figura 4 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
 
@@ -157,11 +157,11 @@ Nada disso afeta o critério de H3.4, porque a soma modular continua independent
 
 As 10 execuções de D4b produziram 10 hashes distintos. H3.4b está refutada, como o adendo previa: a fonte residual de D4 não foi tocada.
 
-Os dois outros critérios do §11.12.6 foram satisfeitos. A redução de dispersão D3 → D4b é sustentada pelo critério conjuntivo, com razão de IQR de 0,120, intervalo de 0,038 a 0,311 e p = 6,1·10⁻⁴ (Tabela 5). A qualidade fica dentro da margem pré-registrada. A mediana de PSNR de D4b fica 0,034 dB abaixo da de D3, dentro do limite de 0,10 dB do critério QD4b. SSIM, LPIPS-Alex e LPIPS-VGG coincidem com os de D3 na quarta casa decimal (Tabela 6). Em relação a D4, D4b ganha 0,357 dB, cerca de 91% da perda de 0,39 dB.
+Os dois outros critérios do adendo de D4b foram satisfeitos. A redução de dispersão D3 → D4b é sustentada pelo critério conjuntivo, com razão de IQR de 0,120, intervalo de 0,038 a 0,311 e p = 6,1·10⁻⁴ (Tabela 5). A qualidade fica dentro da margem pré-registrada. A mediana de PSNR de D4b fica 0,034 dB abaixo da de D3, dentro do limite de 0,10 dB do critério QD4b. SSIM, LPIPS-Alex e LPIPS-VGG coincidem com os de D3 na quarta casa decimal (Tabela 6). Em relação a D4, D4b ganha 0,357 dB, cerca de 91% da perda de 0,39 dB.
 
 As 10 execuções de D4b seguem a mesma sequência nos 144 eventos de densificação e terminam com o mesmo número de gaussianas, 5.830.035. Os 10 arquivos têm o mesmo tamanho e hashes distintos. O IQR do número de gaussianas é zero, e o intervalo bootstrap da comparação com D3 fica degenerado em [0; 0] (p = 6,8·10⁻⁵). O resultado é melhor descrito como "mesmo número de gaussianas nas 10 execuções" do que como um intervalo.
 
-Pela tabela de leitura fixada antes da série (§11.12.6), o desfecho é "redução sustentada e qualidade recuperada". Esse desfecho fortalece a atribuição da redução de dispersão à acumulação inteira e enfraquece o confundidor de D4, sem eliminá-lo. O mesmo resultado é evidência direta a favor da hipótese de que a perda de qualidade de D4 vinha da quantização da cônica (seção 6.5).
+Pela tabela de leitura que o adendo fixou antes da série, o desfecho é "redução sustentada e qualidade recuperada". Esse desfecho fortalece a atribuição da redução de dispersão à acumulação inteira e enfraquece o confundidor de D4, sem eliminá-lo. O mesmo resultado é evidência direta a favor da hipótese de que a perda de qualidade de D4 vinha da quantização da cônica (seção 6.5).
 
 A comparação entre D4 e D4b tem só dois pontos de "dose". A supressão da cônica cai de cerca de 97% para cerca de 23%, e a redução de dispersão fica no mesmo nível (0,115 e 0,120, com intervalos sobrepostos). Isso é o que se esperaria se a redução viesse da acumulação. Um acumulador com resolução equivalente à do `float32` separaria os efeitos por completo, mas não foi testado, porque o repositório não tem infraestrutura de atômico de 64 bits. Opacidade, `xy` e `rgb` herdam os limites de D4. Por isso, a comparação D4 × D4b isola a cônica, mas a comparação com D3 não isola tudo.
 
@@ -173,7 +173,7 @@ Na rodada com 481 passos amostrados, as duas execuções de D4 ficaram idêntica
 
 Na rodada densa, com todos os passos, as execuções ficaram idênticas até o passo 16.164. No passo 16.165, que não é de densificação nem de *reset* de opacidade, os cinco *buffers* diferem, primeiro no forward. Ou o forward divergiu com entradas idênticas, ou algum parâmetro não monitorado divergiu antes. Nesse segundo caso, como mudou o número de contribuições por pixel, o parâmetro teria de ser a escala ou a rotação.
 
-Nos dois pares, o estado inteiro de D4 fica idêntico por mais de 14 mil passos. Em D3, já no passo 0, só 71 dos 137 campos estatísticos dos gradientes coincidem entre três repetições. Dois pares, porém, não dão a distribuição do início da divergência. Sem a instrumentação, que altera a temporização (seção 4.10), as densificações de D4 já divergiam no passo 13.500. Isso é compatível com uma fonte rara de início variável e com interferência da instrumentação.
+Nos dois pares, o estado inteiro de D4 fica idêntico por mais de 14 mil passos. Em D3, as três execuções da medição esparsa (seção 4.10.1) já divergem no passo 0: das 137 estatísticas que ela grava por passo (máximos, percentis e mínimo não nulo de cada componente do gradiente, além de campos de geometria), só 71 coincidem. Dois pares, porém, não dão a distribuição do início da divergência. Sem a instrumentação, que altera a temporização (seção 4.10), as densificações de D4 já divergiam no passo 13.500. Isso é compatível com uma fonte rara de início variável e com interferência da instrumentação.
 
 ### 5.8.2 Teste de estágios em estado fixo
 
@@ -192,13 +192,13 @@ Fonte: elaborado pelo autor (2026).
 
 Nota: forward e perda: imagem renderizada, contribuições por pixel e gradiente da perda; backward: gradientes de `xy`, da cônica com opacidade e de `rgb`.
 
-Em D3, com entradas idênticas, forward e perda deram um único hash, e o backward deu um gradiente diferente em cada uma das 140 repetições. No estado fixo, o não-determinismo de D3 está inteiro no backward. O controle positivo é aprovado: o teste detecta esse não-determinismo em toda repetição. Em D4, com a mesma instrumentação, nenhum *buffer* variou nas 140 repetições da fase 1 (seção 6.4). Hash constante seria trivial com *buffers* zerados, e o arquivo não grava os valores. Os mesmos *buffers*, porém, alimentam o otimizador, e D4 treina até cerca de 27 dB, o que exclui indiretamente essa hipótese.
+Em D3, com entradas idênticas, forward e perda deram um único hash, e o backward deu um gradiente diferente em cada uma das 140 repetições. No estado fixo, o não-determinismo de D3 está inteiro no backward. O controle positivo é aprovado: o teste detecta esse não-determinismo em toda repetição. Em D4, com a mesma instrumentação, nenhum *buffer* variou nas 140 repetições da fase 1 (seção 6.4). Um hash constante seria trivial com *buffers* zerados; como o teste não grava os valores, essa possibilidade só é excluída de forma indireta: os mesmos *buffers* alimentam o otimizador, e D4 treina até cerca de 27 dB.
 
 Na fase 2, uma única repetição deu um `v_rgb` diferente. As multiplicidades [3.405; 1] excluem uma mudança de estado no meio da série. Pela regra fixada antes, o evento é não-determinismo do estágio, mas pode ser de cálculo ou de leitura. Uma falha transitória entre a memória da GPU e o hash na CPU produziria a mesma assinatura, e a máquina não tem memória com correção de erros (ECC).
 
-A captura, numa trajetória nova, não registrou evento. No conjunto de D4, há 1 evento em 16.952 repetições de estágio. O intervalo de Poisson de 95%, de cerca de 1,5·10⁻⁶ a 3,3·10⁻⁴ por repetição, é só descritivo, porque supõe a mesma taxa em estados diferentes.
+A captura, em uma trajetória nova, não registrou evento. No conjunto de D4, há 1 evento em 16.952 repetições de estágio. O intervalo de Poisson de 95%, de cerca de 1,5·10⁻⁶ a 3,3·10⁻⁴ por repetição, é só descritivo, porque supõe a mesma taxa em estados diferentes.
 
-Como a GPU fica ociosa a maior parte do tempo instrumentado, o teste pode suprimir uma condição de corrida dependente de temporização (seção 6.6.1). Isso limita o que ele diz sobre a fonte residual, mas não o contraste no backward. As três execuções de D4 do teste terminaram com 5.940.143, 5.940.699 e 5.940.524 gaussianas, as duas últimas acima do máximo da série D4 (5.940.245). Como o script do teste não grava o ambiente, a observação fica registrada sem interpretação.
+Como a GPU fica ociosa a maior parte do tempo instrumentado, o teste pode suprimir uma condição de corrida dependente de temporização (seção 6.6.1). Isso limita o que ele diz sobre a fonte residual, mas não o contraste no backward.
 
 ## 5.9 Diagnóstico pareado dos modelos
 
@@ -206,7 +206,7 @@ A Tabela 9 resume o diagnóstico pareado de D3, D4 e D4b, com a mediana entre os
 
 Tabela 9 – Diagnóstico pareado dos `splat.ply`: referência contra as outras nove execuções
 
-| Grandeza | D3 (`run020` × `run021`–`029`) | D4 (`run000` × `run001`–`009`) | D4b (`run000` × `run001`–`009`) |
+| Grandeza | D3 (estrato C) | D4 | D4b |
 |---|---|---|---|
 | Fração de gaussianas com par mútuo | 0,332 | 0,744 (0,744 a 0,865) | 0,926 |
 | Razão entre distância dos pares e espaçamento local | 0,76 | 0,32 (0,16 a 0,32) | 0,048 |
@@ -216,7 +216,7 @@ Tabela 9 – Diagnóstico pareado dos `splat.ply`: referência contra as outras 
 
 Fonte: elaborado pelo autor (2026).
 
-Nota: em D4, a comparação por índice só se aplica aos quatro pares com o mesmo número de gaussianas; entre parênteses, a faixa entre pares quando ela difere da mediana.
+Nota: em cada série, a primeira execução é a referência e é comparada com as outras nove. Em D4, a comparação por índice só se aplica aos quatro pares com o mesmo número de gaussianas; entre parênteses, a faixa entre pares quando ela difere da mediana.
 
 Em D3, não há correspondência recuperável entre gaussianas de execuções diferentes. Só um terço delas tem vizinho mútuo, e a distância mediana dos pares é cerca de 0,76 do espaçamento local. Os modelos diferem em estrutura: o número de gaussianas é diferente, e a densificação diverge no primeiro evento.
 
@@ -228,9 +228,9 @@ As demais medidas e duas verificações de leitura fixada antes estão no materi
 
 As 10 execuções de H3b passaram nas verificações internas. Em todas, exatamente um valor de 32 bits mudou na releitura, com diferença de 1 ULP, nas 10 gaussianas previstas pela semente. O hash das posições antes da perturbação é o mesmo nas 10, o que confirma que as posições iniciais são idênticas. Os demais parâmetros iniciais não foram conferidos por hash.
 
-O critério primário compara H3b com D0. A razão IQR(H3b)/IQR(D0) é 0,560, com intervalo de 0,140 a 1,315 e p = 0,116 (Tabela 5). A dispersão de H3b não é "substancialmente menor" que a de D0, e H3b está sustentada; o intervalo não exclui uma razão de cerca de um sétimo. O critério secundário é satisfeito: a razão IQR(H3b)/IQR(D4b) é 7,39, com intervalo de 1,60 a 22,89 e p = 0,0139, um aumento sustentado. Pela tabela de leitura do §11.14.5, o desfecho é "instabilidade": uma mudança de 1 ULP numa condição inicial produz dispersão sem diferença detectada em relação à de D0 (seção 6.3). Como contexto, fora dos critérios, a razão IQR(H3b)/IQR(D3) é 0,887, com intervalo de 0,211 a 2,151 e p = 0,845, sem diferença detectada.
+O critério primário compara H3b com D0. A razão IQR(H3b)/IQR(D0) é 0,560, com intervalo de 0,140 a 1,315 e p = 0,116 (Tabela 5). A dispersão de H3b não é "substancialmente menor" que a de D0, e H3b está sustentada; o intervalo não exclui uma razão de cerca de um sétimo. O critério secundário é satisfeito: a razão IQR(H3b)/IQR(D4b) é 7,39, com intervalo de 1,60 a 22,89 e p = 0,0139, um aumento sustentado. Pela tabela de leitura do adendo de H3b, o desfecho é "instabilidade": uma mudança de 1 ULP em uma condição inicial produz dispersão sem diferença detectada em relação à de D0 (seção 6.3). Como contexto, fora dos critérios, a razão IQR(H3b)/IQR(D3) é 0,887, com intervalo de 0,211 a 2,151 e p = 0,845, sem diferença detectada.
 
-O bit invertido no passo 0 já muda a primeira densificação, no passo 600. As 10 execuções de H3b têm 10 sequências distintas de densificação e 10 números finais de gaussianas, de 5.829.634 a 5.866.007.
+Em nove das dez execuções de H3b, o bit invertido no passo 0 já muda a primeira densificação, no passo 600, e a sequência difere da de D4b em todos os 144 eventos; essas nove terminam com números de gaussianas distintos entre si. Na décima, a sequência é idêntica à de D4b nos 144 eventos e termina com o mesmo número de gaussianas, 5.830.035, com PSNR dentro da faixa de D4b. A causa não foi investigada.
 
 O controle placebo mostrou o *setter* inócuo. As três execuções placebo terminaram com 5.830.035 gaussianas, o número de D4b, e com a sequência dos 144 eventos de densificação idêntica à de D4b. Os PSNR ficam dentro da faixa de D4b, e os hashes são distintos, como em D4b. Pela leitura fixada antes, o aumento de dispersão de H3b sobre D4b é atribuído ao bit invertido, dentro do limite de N = 3.
 
@@ -252,4 +252,4 @@ Tabela 10 – Tempo de treino e tempo por estágio, por série (segundos)
 
 Fonte: elaborado pelo autor (2026).
 
-Desligar a reordenação Morton custa tempo. D3 é 14,0% mais lento que D2 no treino completo, e o estágio de backward da rasterização fica 39% mais lento, de 180,6 s para 251,7 s. A acumulação em ponto fixo não teve custo positivo nesta implementação. D4 e D4b são 7,6% e 7,3% mais rápidos que D3, e o estágio de backward cai para 175,0 s e 178,6 s. A causa dessa diferença não foi investigada. A versão inteira só emite o atômico quando o termo quantizado é diferente de zero, e em D4 e D4b uma parte do gradiente de cônica é zerada. O tipo de instrução atômica também muda. A observação é descritiva.
+Desligar a reordenação Morton custa tempo. D3 é 14,0% mais lento que D2 no treino completo, e o estágio de backward da rasterização fica 39% mais lento, de 180,6 s para 251,7 s. Em relação a D3, a acumulação em ponto fixo não teve custo de tempo. D4 e D4b são 7,6% e 7,3% mais rápidos que D3, e o estágio de backward cai para 175,0 s e 178,6 s. A causa dessa diferença não foi investigada. A versão inteira só emite o atômico quando o termo quantizado é diferente de zero, e em D4 e D4b uma parte do gradiente de cônica é zerada. O tipo de instrução atômica também muda. A observação é descritiva.

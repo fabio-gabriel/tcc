@@ -1,39 +1,22 @@
 # APÊNDICE A – DESVIOS DO PRÉ-REGISTRO
 
-Este apêndice lista todos os desvios em relação ao pré-registro, as correções datadas e os desvios identificados durante a redação desta monografia. A coluna "Momento" indica se o desvio foi fixado antes ou depois dos dados que afeta. Os códigos DV-1 a DV-13 correspondem aos desvios D-1 a D-13 do próprio pré-registro, renomeados aqui para não se confundirem com os degraus D1 a D4b; R-1 e R-2 foram atribuídos nesta redação, para desvios que o pré-registro não declara. O Quadro A.1 traz os desvios declarados no pré-registro, e o Quadro A.2, as correções datadas, os registros fora de ordem e os desvios identificados na redação.
+Este apêndice reúne os desvios do pré-registro que afetam alguma afirmação deste trabalho, tanto os que o próprio pré-registro declara quanto os identificados depois das séries, na revisão das análises. A coluna "Momento" diz se o desvio foi fixado antes ou depois dos dados que afeta.
 
-Quadro A.1 – Desvios declarados no pré-registro
+Quadro A.1 – Desvios do pré-registro que afetam afirmações
 
-| Código | Data | O que o pré-registro dizia | O que valeu | Justificativa registrada | Momento |
-|---|---|---|---|---|---|
-| sem código (§3.2) | 2026-09-02 | laço de repetição num script dentro do commit de D0 | laço num script do repositório do trabalho, com saída visível durante a execução | o redirecionamento interno deixava o terminal sem saída por 15 minutos; o executor e as três checagens de invalidação foram preservados literalmente | antes de qualquer execução medida |
-| §5.2 | cabeçalho: 2026-09-09; commit: 2026-09-20 | comparação entre degraus por intervalos da mediana não sobrepostos e Kruskal-Wallis | Fligner-Killeen e IC 95% bootstrap da razão de IQRs, critério conjuntivo | os testes originais medem localização, e as hipóteses H3.x afirmam redução de dispersão | depois das descritivas de D0–D3 com N=10 e de D0–D2 com N=20; antes dos dados de D3 com N=20 |
-| DV-1 | 2026-09-25 | ler os gradientes após `rasterize_backward()` (§10.3) | lidos após `train_step` | o backward isolado não é exposto ao Python; os *buffers* só são zerados no início do backward seguinte | medição feita antes do adendo |
-| DV-2 | 2026-09-25 | degrau da medição não especificado | medição em D3 | D4 é cumulativo sobre D3; em D0 e D1 o escalonador mistura implementações com contagens de termos diferentes | idem |
-| DV-3 | 2026-09-25 | parâmetros de D4 fixados antes de observar D0–D3 (§3.2) | fixados depois | defesa: nenhum parâmetro tem grau de liberdade sobre a identidade de hash (§11.3) | depois de D0–D3 com N=10, 20 e 30 |
-| DV-4 | 2026-09-25 | contar e reportar saturação (§10.8) | `clamp` por termo exigido; saturação do acumulador proibida | sem `clamp`, a conversão fora da faixa é comportamento indefinido; o `clamp` por termo preserva a associatividade, e a saturação do acumulador a destrói | antes da série D4 |
-| DV-5 a DV-7 | 2026-09-25 | procedimento de compilação dos *shaders* de D4 (arquivos, script e *rebuild*) | arquivo de *shader* novo, `slangc` invocado diretamente, só *shader* recompilado | desvios operacionais, sem efeito sobre o código medido; detalhes no material suplementar S2 | antes da série D4 |
-| DV-8 | 2026-10-15 | escala pela regra do máximo de 16 amostras (§11.2) | escala da cônica pela regra de saturação ≤ 10⁻³ no regime, com `clamp` por termo em ±(2¹⁸ − 1) | o máximo esparso estava errado em cerca de três ordens de grandeza | depois de D4 e da medição densa |
-| DV-9 | 2026-10-15 | `clamp` por termo em ±L | ±(2¹⁸ − 1) na cônica; ±L nos outros componentes | garantia de ausência de estouro para grades de até 2¹³ *tiles* | idem |
-| DV-10 | 2026-10-15 | parâmetros fixados antes de observar o degrau anterior | fixados depois de observar D4 e a medição densa | defesa: a escala sai de uma regra, e a identidade de hash não depende dela | idem |
-| DV-11 | 2026-10-16 | H3b a partir de D4 (§6) | a partir de D4b | a estabilidade de D4 seria a de um treino com a forma das gaussianas congelada (§11.14.2); o diagnóstico pareado corrobora essa leitura, sem demonstrá-la (seção 5.9) | depois de D0–D4b e do diagnóstico pareado |
-| DV-12 | 2026-10-16 | "substancialmente menor", sem operacionalização | critério conjuntivo do §5.2 contra D0 | reutilizar o procedimento do trabalho, sem limiar novo | idem |
-| DV-13 | 2026-10-16 | séries pelo orquestrador e pelo executor das outras séries | orquestrador e executor próprios de H3b | a perturbação exige um ponto de injeção, e o fork não é modificado | idem |
-| §11.15 | 2026-10-16 | sem controle placebo | placebo com N=3 | testar se a regravação do *buffer* explicaria o aumento de dispersão | depois do resultado de H3b; leitura fixada antes da série placebo |
+| Desvio | Previsto | O que valeu | Momento | Consequência |
+|---|---|---|---|---|
+| Teste de comparação entre degraus | intervalos da mediana não sobrepostos e Kruskal-Wallis | Fligner-Killeen e IC 95% bootstrap da razão de IQRs, com critério conjuntivo (seção 4.9.2) | commit de 2026-09-20, embora o cabeçalho diga 2026-09-09; depois das descritivas de D0 a D3 com N = 10 e de D0 a D2 com N = 20, antes dos dados de D3 com N = 20 | os testes previstos mediam localização, e as H3.x afirmam redução de dispersão. O teste novo foi escolhido com a direção do efeito já conhecida, e a ausência de testes de escala anteriores é declaração do autor |
+| Parada de D0 a D3 | continuar até N = 50 enquanto o IC 95% da mediana de PSNR fosse mais largo que 0,02 dB | parada em N = 30, com larguras de 0,042, 0,033, 0,034 e 0,028 dB | identificado depois das séries, na revisão das análises | H2 foi avaliada em N = 30; as H3.x foram reportadas como não estabelecidas por falta de poder |
+| Parada de D4 | continuar até N = 20, já que a largura em N = 10 era de 0,024 dB | parada em N = 10 | identificado depois das séries, na revisão das análises | H3.4 não depende de N, mas as descritivas ficam menos precisas e a comparação D3 → D4 perde poder |
+| Parâmetros de D4 | fixados antes de observar D0 a D3 | fixados depois de D0 a D3 com N = 30 | antes da série D4 | defesa registrada: nenhum parâmetro tem grau de liberdade sobre a identidade de hash, que é o critério de H3.4 |
+| Escalas de D4 | folga de 2,1 a 2,8 vezes sobre o máximo de 16 amostras | a amostragem subestimou o máximo da cônica em cerca de três ordens de grandeza; D4 zerou a maior parte desse gradiente e estourou acumuladores de cônica e de opacidade numa fração dos passos | correção registrada em 2026-10-15, depois da série D4 | não afeta H3.4; afeta a qualidade de D4 e sua leitura como intervenção (seções 5.5 e 5.6) |
+| Parâmetros de D4b | escala pela regra do máximo de 16 amostras e `clamp` por termo em ±L | escala da cônica pela regra de saturação ≤ 10⁻³ no regime e `clamp` por termo em ±(2¹⁸ − 1) na cônica | antes da série D4b, depois de D4 e da medição densa | defesa registrada: a escala sai de uma regra, e a identidade de hash não depende dela |
+| Configuração-base e critério de H3b | H3b a partir de D4, com critério "substancialmente menor" sem operacionalização | H3b a partir de D4b, com o critério conjuntivo da seção 4.9.2 contra D0 | antes da série H3b, depois de D0 a D4b e do diagnóstico pareado | em D4, a forma das gaussianas parece não ser atualizada (seção 5.9). Como D4b não é bit a bit idêntico, a dispersão de H3b inclui o resíduo de D4b |
+| Controle placebo de H3b | não previsto | placebo com N = 3 | depois do resultado de H3b; leitura fixada antes da série placebo | a explicação alternativa testada, a regravação do *buffer*, foi escolhida depois de ver o resultado |
 
-Fonte: elaborado pelo autor (2026), a partir do pré-registro (§3.2, §5.2, §11.7, §11.12.8, §11.14.7 e §11.15).
+Fonte: elaborado pelo autor (2026), a partir do pré-registro e do histórico do `git`.
 
-Quadro A.2 – Correções datadas, registros fora de ordem e desvios identificados na redação
+Os desvios operacionais estão declarados no pré-registro e não afetam as afirmações. São eles o laço de repetição fora do commit de D0, o degrau e o ponto de leitura da medição de gradientes (seção 4.10.1), o procedimento de compilação de D4 (material suplementar S2), o `clamp` por termo exigido no lugar da contagem de saturação (seção 4.5.2) e o executor próprio de H3b (seção 4.10.5).
 
-| Código | O que ocorreu | Consequência |
-|---|---|---|
-| correção do §1 (2026-09-08) | o estágio 1 foi atribuído ao commit `879dc87`, que contém só o orquestrador; o commit correto é `f02183b` | nenhuma: nenhuma execução medida antecedeu `f02183b` |
-| correção do §11.2 e do §11.9 (2026-10-15) | a folga de 2,1 a 2,8 vezes sobre o máximo das escalas de D4 estava errada; D4 estourou o acumulador de cônica e de opacidade numa fração dos passos | não afeta H3.4; afeta a qualidade de D4 e sua leitura como intervenção |
-| §11.11 | o SHA de D4 e o resultado das verificações V1–V4 foram commitados depois da série D4 | o commit e a tag de D4 e o adendo vinculante já estavam no remoto antes da série |
-| data do §5.2 | o cabeçalho diz 2026-09-09; o histórico só registra o texto em 2026-09-20 | a anterioridade comprovável é a de 2026-09-20; a ausência de testes de escala anteriores é declaração do autor |
-| R-1 | D0–D3 pararam em N=30 sem atingir a largura-alvo de 0,02 dB (larguras de 0,042, 0,033, 0,034 e 0,028 dB); a regra mandava ir até N=50 | H2 foi avaliada em N=30; as H3.x foram reportadas como não estabelecidas por falta de poder |
-| R-2 | D4 parou em N=10 com largura de 0,024 dB; a regra mandava ir a N=20 | H3.4 não depende de N; a precisão das descritivas e o poder de D3 → D4 ficam menores |
-
-Fonte: elaborado pelo autor (2026), a partir do pré-registro (§1, §11.11 e §11.12.2) e do histórico do git.
-
-Duas análises previstas no pré-registro foram calculadas apenas nesta redação: o intervalo de confiança da mediana pela fórmula de Le Boudec (Tabela 4) e o diagnóstico de normalidade de Shapiro-Wilk (Apêndice B). Ambas estavam implementadas no script de análise versionado em 2026-09-09, mas seus resultados não haviam sido registrados. A configuração secundária com densificação MCMC, opcional no pré-registro (§3.2), não foi executada.
+Duas análises previstas no pré-registro só foram calculadas depois das séries: o intervalo de confiança da mediana pela fórmula de Le Boudec (Tabela 4) e o diagnóstico de normalidade de Shapiro-Wilk (Apêndice B). Ambas estavam implementadas no script de análise versionado em 2026-09-09, mas seus resultados não haviam sido registrados. A configuração secundária com densificação MCMC não foi executada.

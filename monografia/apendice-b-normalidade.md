@@ -1,6 +1,6 @@
 # APÊNDICE B – DIAGNÓSTICO DE NORMALIDADE
 
-O pré-registro (§5) previa o teste de Shapiro-Wilk e gráficos Q-Q do PSNR, em apêndice, apenas para documentar que a suposição de normalidade foi verificada em vez de assumida. A análise principal é não paramétrica de antemão e não depende deste diagnóstico. A Tabela B.1 traz o teste, e a Figura B.1, os gráficos Q-Q.
+O pré-registro previa o teste de Shapiro-Wilk e gráficos Q-Q do PSNR, em apêndice, apenas para documentar que a suposição de normalidade foi verificada em vez de assumida. A análise principal é não paramétrica de antemão e não depende deste diagnóstico. A Tabela B.1 traz o teste, e a Figura B.1, os gráficos Q-Q.
 
 Tabela B.1 – Teste de Shapiro-Wilk sobre o PSNR de cada série
 

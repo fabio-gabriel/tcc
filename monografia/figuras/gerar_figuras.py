@@ -217,6 +217,10 @@ def fig_psnr():
     ax.annotate("", xy=(7.55, y0), xytext=(7.55, y0 - 0.10), arrowprops=dict(arrowstyle="<->", lw=1))
     ax.text(7.62, y0 - 0.05, "0,10 dB", va="center", fontsize=8)
     ax.set_xlim(-0.6, 8.1)
+    # margem explícita: com a margem automática, os pontos de D4 encostam no eixo
+    vmin = min(P[s].min() for s in SERIES)
+    vmax = max(max(P[s].max() for s in SERIES), y0)
+    ax.set_ylim(vmin - 0.04, vmax + 0.03)
     ax.grid(axis="y", color="0.9")
     virgula(ax, "y")
     salvar(fig, "fig01_psnr_por_serie")
@@ -310,7 +314,7 @@ def fig_conica():
     linhas = [(-19, r"D4 ($s = 18$): abaixo de $2^{-19}$ vira zero", "--", "0.0"),
               (13, r"D4 ($s = 18$): a partir de $2^{13}$ estoura o acumulador", "-", "0.0"),
               (-31, r"D4b ($s = 30$): abaixo de $2^{-31}$ vira zero", ":", "0.0"),
-              (-12, r"D4b ($s = 30$): a partir de $2^{-12}$ satura (proxy)", "-.", "0.0")]
+              (-12, r"D4b ($s = 30$): a partir de $2^{-12}$ satura (indicador)", "-.", "0.0")]
     for xv, txt, ls, cor in linhas:
         ax.axvline(xv, color=cor, ls=ls, lw=1.1, label=txt)
     ax.set_yscale("log")

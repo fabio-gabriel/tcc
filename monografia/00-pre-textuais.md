@@ -10,7 +10,7 @@ CURSO DE GRADUAÇÃO EM ENGENHARIA DE COMPUTAÇÃO
 
 FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES E ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA
 
 FORTALEZA
 
@@ -20,7 +20,7 @@ FORTALEZA
 
 FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES E ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA
 
 > Trabalho de Conclusão de Curso apresentado ao Curso de Graduação em Engenharia de Computação do Centro de Tecnologia da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de bacharel em Engenharia de Computação.
 >
@@ -32,13 +32,13 @@ FORTALEZA
 
 # FICHA CATALOGRÁFICA
 
-[CONFIRMAR: ficha catalográfica (dados internacionais de catalogação na publicação). Pelo Guia de normalização de trabalhos acadêmicos da UFC, ela é gerada pelo discente no Módulo de Elaboração de Ficha Catalográfica (CATALOG!) e vai no verso da folha de rosto ou, em documento digital, na folha seguinte.]
+[TO DO: ficha catalográfica]
 
 # FOLHA DE APROVAÇÃO
 
 FÁBIO GABRIEL ESTEVES IVO GOMES
 
-REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES, ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA E IMPLICAÇÕES PARA A COMPARABILIDADE DE RESULTADOS PUBLICADOS
+REPRODUTIBILIDADE EM TREINO DE 3D GAUSSIAN SPLATTING: DISPERSÃO ENTRE EXECUÇÕES E ACUMULAÇÃO ATÔMICA NÃO-ASSOCIATIVA
 
 > Trabalho de Conclusão de Curso apresentado ao Curso de Graduação em Engenharia de Computação do Centro de Tecnologia da Universidade Federal do Ceará, como requisito parcial à obtenção do grau de bacharel em Engenharia de Computação.
 
@@ -53,21 +53,15 @@ Universidade Federal do Ceará (UFC)
 
 (membro da banca a definir)
 
-# DEDICATÓRIA
-
-[CONFIRMAR: texto da dedicatória, a escrever pelo autor]
-
-# AGRADECIMENTOS
-
-[CONFIRMAR: texto dos agradecimentos, a escrever pelo autor]
-
 # EPÍGRAFE
 
-[CONFIRMAR: epígrafe, com a autoria; se for citação de obra, a obra entra nas referências]
+"Every decision is made in darkness. Only by making a choice can we learn whether it was right or not."
+
+(OUTER WILDS, 2019)
 
 # RESUMO
 
-O treino de 3D Gaussian Splatting (3DGS) acumula gradientes com adições atômicas em ponto flutuante, cuja ordem não é determinada na unidade de processamento gráfico; como essa adição não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho mede a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. Uma escada de ablação pré-registrada, num fork do VkSplat, com a cena garden do Mip-NeRF 360 e uma AMD Radeon RX 9070 XT, remove em degraus cumulativos a ordem não semeada das imagens, a escolha do kernel por latência, a reordenação das gaussianas e a acumulação em ponto flutuante, substituída por inteiros em ponto fixo. Os 153 treinos medidos produziram modelos com hashes distintos, inclusive com a ordem das imagens semeada. No código como distribuído, que não semeia essa ordem, o PSNR teve mediana de 27,36 dB e intervalo interquartil de 0,053 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, tamanho comparável ao de ganhos relatados na área. Quando só restavam os atômicos, nenhum par chegou a 0,10 dB, e 13,3% chegaram a 0,05 dB; nesse degrau, com os parâmetros congelados, dos estágios testados só o backward (retropropagação) variou, em 140 de 140 repetições. A contribuição das três primeiras fontes não foi estabelecida. A acumulação inteira reduziu o intervalo interquartil a cerca de um oitavo, sem eliminar a dispersão, e manteve a qualidade quando redimensionada, mas 32 bits não cobrem a faixa dinâmica do gradiente da cônica. Nessa variante, a inversão de um bit numa posição inicial elevou a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo, o que indica um treino instável. Assim, uma comparação com uma execução por cena não distingue do ruído uma diferença de um décimo de decibel no código como distribuído, nem de algumas centésimas quando só restam os atômicos. Resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão.
+O treino de 3D Gaussian Splatting (3DGS) acumula gradientes com adições atômicas em ponto flutuante, cuja ordem não é determinada na unidade de processamento gráfico; como essa adição não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho mede a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. Uma escada de ablação pré-registrada, num fork do VkSplat, com a cena garden do Mip-NeRF 360 e uma AMD Radeon RX 9070 XT, remove em degraus cumulativos a ordem não semeada das imagens, a escolha do kernel por latência, a reordenação das gaussianas e a acumulação em ponto flutuante, substituída por inteiros em ponto fixo. Os 153 treinos medidos produziram modelos com hashes distintos, inclusive com a ordem das imagens semeada. No código como distribuído, que não semeia essa ordem, o PSNR teve mediana de 27,36 dB e intervalo interquartil de 0,053 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, tamanho comparável ao de ganhos relatados na área. Quando só restavam os atômicos, nenhum par chegou a 0,10 dB, e 13,3% chegaram a 0,05 dB; nesse degrau, com os parâmetros congelados, dos estágios testados só o backward (retropropagação) variou, em 140 de 140 repetições. A contribuição das três primeiras fontes não foi estabelecida. A acumulação inteira reduziu o intervalo interquartil a cerca de um oitavo, sem eliminar a dispersão, e manteve a qualidade quando redimensionada, mas 32 bits não cobrem a faixa dinâmica do gradiente da cônica. Nessa variante, a inversão de um bit em uma posição inicial elevou a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo, o que indica um treino instável. Assim, uma comparação com uma execução por cena não distingue do ruído uma diferença de um décimo de decibel no código como distribuído, nem de algumas centésimas quando só restam os atômicos. Resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão.
 
 Palavras-chave: 3D Gaussian Splatting; reprodutibilidade; não-determinismo; aritmética de ponto flutuante; operações atômicas.
 
@@ -105,13 +99,11 @@ Quadro 4 – Escada de ablação
 
 Quadro 5 – Hipóteses, critérios de decisão e estatuto
 
-Quadro A.1 – Desvios declarados no pré-registro
-
-Quadro A.2 – Correções datadas, registros fora de ordem e desvios identificados na redação
+Quadro A.1 – Desvios do pré-registro que afetam afirmações
 
 # LISTA DE TABELAS
 
-Tabela 1 – Cronologia do pré-registro e das séries medidas
+Tabela 1 – Estágios do pré-registro e sua relação com as séries medidas
 
 Tabela 2 – Ambiente de execução
 
@@ -119,7 +111,7 @@ Tabela 3 – Escalas de ponto fixo por componente em D4 e D4b
 
 Tabela 4 – Descritivas de PSNR por série (dB)
 
-Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.8.2)
+Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
 
 Tabela 6 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
 
@@ -228,17 +220,17 @@ Fonte: elaborado pelo autor (2026).
 
 4.7 Grandezas medidas
 
-4.8 Plano estatístico
+4.8 Hipóteses e critérios de refutação
 
-4.8.1 Descritivas e intervalo da mediana
+4.9 Plano estatístico
 
-4.8.2 Comparação de dispersão entre degraus
+4.9.1 Descritivas e intervalo da mediana
 
-4.8.3 Estatística de H2 e limiar de relevância
+4.9.2 Comparação de dispersão entre degraus
 
-4.8.4 Regra de parada
+4.9.3 Estatística de H2 e limiar de relevância
 
-4.9 Hipóteses e critérios de refutação
+4.9.4 Regra de parada
 
 4.10 Testes complementares
 
@@ -251,8 +243,6 @@ Fonte: elaborado pelo autor (2026).
 4.10.4 Diagnóstico pareado dos modelos
 
 4.10.5 H3b e controle placebo
-
-4.11 Desvios do pré-registro
 
 5 RESULTADOS
 

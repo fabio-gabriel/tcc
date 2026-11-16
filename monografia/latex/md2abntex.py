@@ -152,14 +152,14 @@ def inline(s):
         prot.append(x)
         return f"\x00{len(prot) - 1}\x00"
 
-    # 1. marcadores [CONFIRMAR: ...] (conteúdo convertido recursivamente)
+    # 1. marcadores [TO DO: ...] (conteúdo convertido recursivamente)
     def _conf(m):
         interno = m.group(1)
         if "[" in interno:
-            aviso(f"colchete aninhado em CONFIRMAR: {interno[:60]}")
+            aviso(f"colchete aninhado em TO DO: {interno[:60]}")
         return proteger(r"\confirmar{" + inline(interno) + "}")
 
-    s = re.sub(r"\[CONFIRMAR:\s*([^\]]*)\]", _conf, s)
+    s = re.sub(r"\[TO DO:\s*([^\]]*)\]", _conf, s)
 
     # 2. URLs nuas
     def _url(m):
@@ -210,7 +210,7 @@ def inline(s):
 def texto_plano(s):
     """Aproximação do texto impresso, para estimar larguras de coluna."""
     s = re.sub(r"\$([^$]+)\$", lambda m: re.sub(r"\\[a-zA-Z]+|[{}^_]", "", m.group(1)), s)
-    s = re.sub(r"\[CONFIRMAR:\s*", "[CONFIRMAR: ", s)
+    s = re.sub(r"\[TO DO:\s*", "[TO DO: ", s)
     return s.replace("`", "").replace("*", "").replace("\\|", "|")
 
 
@@ -415,6 +415,12 @@ def tabela_tex(tipo, num, titulo, linhas):
     alt_l1 = max(linhas_celula(c, k) for k, c in enumerate(corpo[0])) if corpo else 1
     alt_leg = max(1, -(-int((len(titulo) + 12) * PT_TEXTO * 1.1) // 445))
     precisa = (alt_leg + alt_cab + alt_l1 + 1) * 12.0 * escala + 24.0
+    # Tabela curta: reservar a altura inteira, para que a quebra de página não
+    # deixe uma ou duas linhas sozinhas na página seguinte.
+    alt_corpo = sum(max(linhas_celula(c, k) for k, c in enumerate(r)) for r in corpo)
+    inteira = (alt_leg + alt_cab + alt_corpo + 1) * 12.0 * escala * 1.15 + 24.0
+    if inteira <= 300.0:
+        precisa = max(precisa, inteira)
     o = [rf"\begin{{tabelamd}}{{{precisa:.0f}pt}}", tamanho]
     if quadro:
         o.append(r"\setlength{\extrarowheight}{2pt}")
@@ -781,7 +787,9 @@ def converter_pretextuais(texto):
         o += [
             r"\begin{epigrafe}",
             r"\vspace*{\fill}",
-            r"\hfill\begin{minipage}{8cm}\RaggedLeft\itshape",
+            # sem hifenização: a epígrafe pode estar em outra língua, e os
+            # padrões do português quebrariam a palavra no lugar errado
+            r"\hfill\begin{minipage}{8cm}\RaggedLeft\itshape\hyphenpenalty=10000\exhyphenpenalty=10000\relax",
             "\n\n".join(inline(para(b)) for b in s["EPÍGRAFE"]),
             r"\end{minipage}",
             r"\end{epigrafe}",
