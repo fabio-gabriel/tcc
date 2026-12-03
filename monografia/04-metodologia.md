@@ -2,7 +2,7 @@
 
 ## 4.1 Visão geral do método e tipos de afirmação
 
-O trabalho é um estudo experimental de uma única configuração de treino (uma cena, um conjunto de hiperparâmetros, uma máquina), organizado como uma escada de ablação cumulativa. Cada degrau remove uma fonte de não-determinismo identificada no código e é medido como uma série independente de execuções nominalmente idênticas. A pergunta não é se um degrau melhora a qualidade, e sim se ele reduz a dispersão entre execuções e a que custo. A Figura 3 resume o delineamento: os degraus, as séries derivadas do último deles e os testes complementares.
+O trabalho é um estudo experimental de uma única configuração de treino (uma cena, um conjunto de hiperparâmetros, uma máquina), organizado como uma escada de ablação cumulativa. Cada degrau remove uma fonte de não-determinismo identificada no código e é medido como uma série independente de execuções nominalmente idênticas. Em cada degrau, o que se mede é se a dispersão entre execuções diminui e quanto isso custa em tempo e em qualidade. A Figura 3 resume o delineamento: os degraus, as séries derivadas do último deles e os testes complementares.
 
 Figura 3 – Delineamento experimental: degraus da escada de ablação, séries derivadas de D4b e testes complementares
 
@@ -209,7 +209,7 @@ Para cada série são reportados mediana, primeiro e terceiro quartis, mínimo, 
 
 ### 4.9.2 Comparação de dispersão entre degraus
 
-O plano original comparava degraus por intervalos da mediana não sobrepostos e pelo teste de Kruskal-Wallis. Os dois testam localização, enquanto as hipóteses H3.x afirmam uma redução de dispersão. O plano não era capaz de estabelecer o que o trabalho afirma. O erro foi corrigido e foi fixado o procedimento abaixo:
+O plano original comparava degraus por intervalos da mediana não sobrepostos e pelo teste de Kruskal-Wallis. Os dois testam localização, mas as hipóteses H3.x falam de redução de dispersão, então o plano não conseguiria testar o que o trabalho afirma. O erro foi corrigido com o procedimento abaixo:
 
 a) teste de homogeneidade de escala de Fligner-Killeen (Fligner; Killeen, 1976), não paramétrico, par a par;
 
@@ -217,7 +217,7 @@ b) intervalo de confiança de 95% bootstrap percentílico (Efron; Tibshirani, 19
 
 c) critério conjuntivo: a redução é sustentada se o teste rejeitar a homogeneidade ao nível α = 0,05 e se o limite superior do intervalo ficar abaixo de 1.
 
-O desvio é mais fraco que um procedimento correto desde o início, já que foi especificado depois de vistas as descritivas de dispersão, quando a direção esperada do efeito já era conhecida.
+Essa correção não é tão boa quanto um procedimento certo desde o início, porque foi feita depois de vistas as descritivas de dispersão, então já se sabia a direção esperada do efeito.
 
 Os testes foram calculados em Python com SciPy (Virtanen et al., 2020). A ordem dos geradores pseudoaleatórios está fixada nos scripts de análise, reexecutados em 2026-10-18 com NumPy 1.26.4 e SciPy 1.13.1.
 

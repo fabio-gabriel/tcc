@@ -2,7 +2,7 @@
 
 \section{Visão geral do método e tipos de afirmação}\label{md:sec:4.1}
 
-O trabalho é um estudo experimental de uma única configuração de treino (uma cena, um conjunto de hiperparâmetros, uma máquina), organizado como uma escada de ablação cumulativa. Cada degrau remove uma fonte de não-determinismo identificada no código e é medido como uma série independente de execuções nominalmente idênticas. A pergunta não é se um degrau melhora a qualidade, e sim se ele reduz a dispersão entre execuções e a que custo. A Figura 3 resume o delineamento: os degraus, as séries derivadas do último deles e os testes complementares.
+O trabalho é um estudo experimental de uma única configuração de treino (uma cena, um conjunto de hiperparâmetros, uma máquina), organizado como uma escada de ablação cumulativa. Cada degrau remove uma fonte de não-determinismo identificada no código e é medido como uma série independente de execuções nominalmente idênticas. Em cada degrau, o que se mede é se a dispersão entre execuções diminui e quanto isso custa em tempo e em qualidade. A Figura 3 resume o delineamento: os degraus, as séries derivadas do último deles e os testes complementares.
 
 \begin{figure}[htbp]
 \caption{Delineamento experimental: degraus da escada de ablação, séries derivadas de D4b e testes complementares}\label{md:Figura:3}
@@ -319,7 +319,7 @@ Para cada série são reportados mediana, primeiro e terceiro quartis, mínimo, 
 
 \subsection{Comparação de dispersão entre degraus}\label{md:sec:4.9.2}
 
-O plano original comparava degraus por intervalos da mediana não sobrepostos e pelo teste de Kruskal-Wallis. Os dois testam localização, enquanto as hipóteses H3.x afirmam uma redução de dispersão. O plano não era capaz de estabelecer o que o trabalho afirma. O erro foi corrigido e foi fixado o procedimento abaixo:
+O plano original comparava degraus por intervalos da mediana não sobrepostos e pelo teste de Kruskal-Wallis. Os dois testam localização, mas as hipóteses H3.x falam de redução de dispersão, então o plano não conseguiria testar o que o trabalho afirma. O erro foi corrigido com o procedimento abaixo:
 
 \begin{alineasmd}
 
@@ -331,7 +331,7 @@ O plano original comparava degraus por intervalos da mediana não sobrepostos e 
 
 \end{alineasmd}
 
-O desvio é mais fraco que um procedimento correto desde o início, já que foi especificado depois de vistas as descritivas de dispersão, quando a direção esperada do efeito já era conhecida.
+Essa correção não é tão boa quanto um procedimento certo desde o início, porque foi feita depois de vistas as descritivas de dispersão, então já se sabia a direção esperada do efeito.
 
 Os testes foram calculados em Python com SciPy (Virtanen et al., 2020). A ordem dos geradores pseudoaleatórios está fixada nos scripts de análise, reexecutados em 2026-10-18 com NumPy 1.26.4 e SciPy 1.13.1.
 
