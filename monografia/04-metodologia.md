@@ -1,6 +1,6 @@
 # 4 METODOLOGIA
 
-## 4.1 Delineamento e estatuto das afirmações
+## 4.1 Visão geral do método e tipos de afirmação
 
 O trabalho é um estudo experimental de uma única configuração de treino (uma cena, um conjunto de hiperparâmetros, uma máquina), organizado como uma escada de ablação cumulativa. Cada degrau remove uma fonte de não-determinismo identificada no código e é medido como uma série independente de execuções nominalmente idênticas. A pergunta não é se um degrau melhora a qualidade, e sim se ele reduz a dispersão entre execuções e a que custo. A Figura 3 resume o delineamento: os degraus, as séries derivadas do último deles e os testes complementares.
 
@@ -12,7 +12,7 @@ Fonte: elaborado pelo autor (2026).
 
 Nota: cada degrau contém as intervenções dos anteriores (sinal +), e N é o número de execuções da série. Os degraus estão descritos na seção 4.5, as grandezas medidas na seção 4.7 e os testes complementares na seção 4.10.
 
-Toda afirmação dos capítulos de resultados e discussão recebe um de três estatutos:
+Toda afirmação dos capítulos de resultados e discussão é de um de três tipos:
 
 a) pré-registrada: hipótese, estatística e critério de decisão fixados em commit antes da série que os avalia;
 
@@ -128,7 +128,7 @@ D4 substitui essa adição pela transformação das Equações (3) e (4) da seç
 
 $$
 q = \mathrm{int}\big(\mathrm{round}(\mathrm{clamp}(t \cdot 2^{s}, -L, L))\big), \qquad L = 2\,147\,483\,520
-\tag{8}
+\tag{9}
 $$
 
 seguida de `InterlockedAdd` inteiro de 32 bits quando $q \neq 0$; os consumidores do gradiente desquantizam o acumulado por $\hat{g} = 2^{-s} \cdot \mathrm{float}(q_{\text{acc}})$. $L$ é o maior `float32` abaixo de $2^{31}$.
@@ -183,11 +183,11 @@ O hash do `splat.ply` mede identidade bit a bit do modelo final. Os registros do
 
 ## 4.8 Hipóteses e critérios de refutação
 
-O Quadro 5 reúne as hipóteses, os critérios e o estatuto de cada um. A coluna de estatuto diz se o critério vem do protocolo inicial ou de um adendo, fixado antes da sua série respectiva, mas depois de vistas as anteriores.
+O Quadro 5 reúne as hipóteses, os critérios e a origem de cada critério. A coluna de origem diz se o critério vem do protocolo inicial ou de um adendo, fixado antes da sua série respectiva, mas depois de vistas as anteriores.
 
-Quadro 5 – Hipóteses, critérios de decisão e estatuto
+Quadro 5 – Hipóteses, critérios de decisão e origem do critério
 
-| Hipótese | Afirmação | Critério | Estatuto |
+| Hipótese | Afirmação | Critério | Origem do critério |
 |---|---|---|---|
 | H1 | Execuções idênticas produzem modelos distintos | refutada se, em D0, os N `splat.ply` tiverem hash idêntico e PSNR idêntico | protocolo inicial |
 | H2 | A dispersão é metodologicamente relevante | sustentada se a fração de pares de D0 com \|ΔPSNR\| ≥ 0,10 dB for ≥ 5% | protocolo inicial |
@@ -205,7 +205,7 @@ Fonte: elaborado pelo autor (2026).
 
 ### 4.9.1 Descritivas e intervalo da mediana
 
-Para cada série são reportados mediana, primeiro e terceiro quartis, mínimo, máximo, amplitude, intervalo interquartil (IQR) e desvio absoluto mediano (MAD). O intervalo de confiança de 95% da mediana segue a fórmula de ranks de Le Boudec (2011 apud Hoefler; Belli, 2015), dada na Equação (5). A normalidade foi verificada por Shapiro-Wilk e gráficos Q-Q apenas para documentar a checagem (Apêndice B).
+Para cada série são reportados mediana, primeiro e terceiro quartis, mínimo, máximo, amplitude, intervalo interquartil (IQR) e desvio absoluto mediano (MAD). O intervalo de confiança de 95% da mediana segue a fórmula de ranks de Le Boudec (2011 apud Hoefler; Belli, 2015), dada na Equação (6). A normalidade foi verificada por Shapiro-Wilk e gráficos Q-Q apenas para documentar a checagem (Apêndice B).
 
 ### 4.9.2 Comparação de dispersão entre degraus
 
@@ -213,7 +213,7 @@ O plano original comparava degraus por intervalos da mediana não sobrepostos e 
 
 a) teste de homogeneidade de escala de Fligner-Killeen (Fligner; Killeen, 1976), não paramétrico, par a par;
 
-b) intervalo de confiança de 95% bootstrap percentílico (Efron; Tibshirani, 1993) para a razão de IQRs entre o degrau e o anterior (Equação (7)), com 10.000 reamostragens e semente `20260909`;
+b) intervalo de confiança de 95% bootstrap percentílico (Efron; Tibshirani, 1993) para a razão de IQRs entre o degrau e o anterior (Equação (8)), com 10.000 reamostragens e semente `20260909`;
 
 c) critério conjuntivo: a redução é sustentada se o teste rejeitar a homogeneidade ao nível α = 0,05 e se o limite superior do intervalo ficar abaixo de 1.
 
@@ -223,7 +223,7 @@ Os testes foram calculados em Python com SciPy (Virtanen et al., 2020). A ordem 
 
 ### 4.9.3 Estatística de H2 e limiar de relevância
 
-A estatística de H2 é a fração dos pares de execuções de D0 cuja diferença de PSNR é de pelo menos 0,10 dB (Equação (6)). A amplitude foi descartada como estatística de teste porque cresce com N e não admite limiar fixo. A fração de pares não depende de N em valor esperado (seção 2.6).
+A estatística de H2 é a fração dos pares de execuções de D0 cuja diferença de PSNR é de pelo menos 0,10 dB (Equação (7)). A amplitude foi descartada como estatística de teste porque cresce com N e não admite limiar fixo. A fração de pares não depende de N em valor esperado (seção 2.6).
 
 O limiar de 0,10 dB saiu de um levantamento anterior ao trabalho. O levantamento reuniu as diferenças que trabalhos de sistemas sobre 3DGS no Mip-NeRF 360 apresentam como resultado. A gsplat declara paridade com 29,00 dB contra 28,95 dB e ganhos de 0,03, 0,11 e 0,18 dB em seus recursos (Ye et al., 2024, Tabelas 1 e 2). O Mip-Splatting apresenta 27,79 dB contra 27,70 dB do 3DGS (Yu et al., 2023, Tabela 4). Esses valores são médias sobre as cenas do conjunto, enquanto este trabalho mede uma única cena.
 
@@ -235,7 +235,7 @@ H3b e o placebo ficaram fora da regra adaptativa, porque os seus adendos fixaram
 
 ## 4.10 Testes complementares
 
-Depois da escada vieram cinco testes, com estatuto diferente das hipóteses principais. Todas as execuções instrumentadas desses testes leem *buffers* da GPU entre estágios ou entre passos. A leitura não altera a aritmética, mas sincroniza a GPU e muda a temporização. Se a fonte residual de D4 depender de temporização, a instrumentação pode alterá-la ou suprimi-la. Essas execuções não fazem parte das séries medidas e não entram nos critérios de H3.4 e H3.4b.
+Depois da escada vieram cinco testes, de natureza diferente da das hipóteses principais. Todas as execuções instrumentadas desses testes leem *buffers* da GPU entre estágios ou entre passos. A leitura não altera a aritmética, mas sincroniza a GPU e muda a temporização. Se a fonte residual de D4 depender de temporização, a instrumentação pode alterá-la ou suprimi-la. Essas execuções não fazem parte das séries medidas e não entram nos critérios de H3.4 e H3.4b.
 
 ### 4.10.1 Medição de gradientes e medição densa da cônica
 

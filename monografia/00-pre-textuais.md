@@ -101,7 +101,7 @@ Quadro 3 – Estratos de ambiente por série
 
 Quadro 4 – Escada de ablação
 
-Quadro 5 – Hipóteses, critérios de decisão e estatuto
+Quadro 5 – Hipóteses, critérios de decisão e origem do critério
 
 Quadro A.1 – Desvios do pré-registro que afetam afirmações
 
@@ -153,6 +153,7 @@ Tabela B.1 – Teste de Shapiro-Wilk sobre o PSNR de cada série
 | LPIPS | similaridade perceptual aprendida entre recortes de imagem (*learned perceptual image patch similarity*) |
 | MAD | desvio absoluto mediano (*median absolute deviation*) |
 | MCMC | Monte Carlo via cadeias de Markov (*Markov chain Monte Carlo*) |
+| MSE | erro quadrático médio (*mean squared error*) |
 | NeRF | campos de radiância neurais (*neural radiance fields*) |
 | PNG | formato de imagem sem perdas (*Portable Network Graphics*) |
 | PSNR | razão sinal-ruído de pico (*peak signal-to-noise ratio*) |
@@ -192,7 +193,7 @@ Fonte: elaborado pelo autor (2026).
 
 2.5 Determinismo, repetibilidade, reprodutibilidade e estabilidade
 
-2.6 Estatísticas de dispersão
+2.6 PSNR e estatísticas de dispersão
 
 3 TRABALHOS RELACIONADOS
 
@@ -206,7 +207,7 @@ Fonte: elaborado pelo autor (2026).
 
 4 METODOLOGIA
 
-4.1 Delineamento e estatuto das afirmações
+4.1 Visão geral do método e tipos de afirmação
 
 4.2 Pré-registro em estágios
 

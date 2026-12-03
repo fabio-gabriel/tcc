@@ -56,7 +56,9 @@ em que $L$ limita cada termo à faixa representável. A soma é feita com inteir
 
 e o acumulado não depende da ordem das invocações, mesmo que somas intermediárias ultrapassem a faixa. Duas condições preservam essa propriedade. A quantização de cada termo tem de ser uma função pura do termo, como o \code{clamp} e o arredondamento da Equação (3), aplicados antes da adição. E o acumulador não pode ser saturado: uma soma que satura no limite deixa de ser associativa, porque o resultado passa a depender de quando o limite é atingido.
 
-O determinismo tem um preço numérico, que é a troca entre resolução e faixa. Com $s$ bits fracionários num inteiro de 32 bits, termos com $|t_k| < 2^{-(s+1)}$ viram zero, e o acumulado só é representado sem estouro se $|\hat{g}| < 2^{31-s}$. Aumentar $s$ melhora a resolução e reduz a faixa. Se o gradiente cobre mais potências de dois do que os 32 bits comportam, nenhuma escala evita ao mesmo tempo zerar termos pequenos e estourar ou saturar termos grandes. Quando há estouro, a soma modular continua independente da ordem, mas o valor desquantizado é numericamente errado; o determinismo e a correção numérica são propriedades separadas, a primeira garantida pela aritmética modular e a segunda pela escolha da escala.
+Um acumulador de 8 bits, em vez de 32, permite acompanhar essas condições com contas curtas. Ele representa inteiros de −128 a 127, e, como a adição é módulo 256, um resultado fora dessa faixa é representado somando ou subtraindo 256. Sejam três termos já quantizados, 100, 50 e −60, de soma exata 90. Na ordem 100 + 50 + (−60), a primeira adição dá 150, representado como −106, e a segunda dá −166, representado como 90. Na ordem 50 + (−60) + 100, as somas parciais são −10 e 90, sem estouro. As duas ordens chegam ao valor exato, embora a primeira estoure no meio do caminho. Se o acumulador saturasse em vez de dar a volta, a primeira ordem prenderia 150 em 127 e terminaria em 67, enquanto a segunda continuaria em 90: o resultado passaria a depender da ordem. Com 32 bits, a faixa vai de $-2^{31}$ a $2^{31} - 1$, e os três números da Figura 2(a), 16.777.216, 1 e 1, que em \code{float32} dão resultados diferentes conforme a ordem, somados como inteiros dão 16.777.218 em qualquer ordem.
+
+O determinismo tem um preço numérico, que é a troca entre resolução e faixa. Com $s$ bits fracionários num inteiro de 32 bits, termos com $|t_k| < 2^{-(s+1)}$ viram zero, e o acumulado só é representado sem estouro se $|\hat{g}| < 2^{31-s}$. Com $s = 2$, por exemplo, a resolução é de 0,25: o termo 0,1 vira zero e o termo 0,3 vira 0,25, de modo que 0,1 + 0,1 + 0,3 dá 0,25 em ponto fixo, contra 0,5 exatos. Aumentar $s$ melhora a resolução e reduz a faixa: com $s = 30$, escala usada para a cônica em D4b (seção 4.5.3), a resolução é de cerca de $10^{-9}$, mas o acumulado precisa ficar abaixo de 2 em módulo. Se o gradiente cobre mais potências de dois do que os 32 bits comportam, nenhuma escala evita ao mesmo tempo zerar termos pequenos e estourar ou saturar termos grandes. Quando há estouro, a soma modular continua independente da ordem, mas o valor desquantizado é numericamente errado: no exemplo de 8 bits, trocar −60 por 30 leva a soma exata a 180, fora da faixa, e as duas ordens concordam no valor −76. O determinismo e a correção numérica são propriedades separadas: a primeira é garantida pela aritmética modular, e a segunda, pela escolha da escala.
 
 \section{Determinismo, repetibilidade, reprodutibilidade e estabilidade}\label{md:sec:2.5}
 
@@ -104,7 +106,20 @@ A distinção entre estocasticidade algorítmica e não-determinismo de execuç�
 
 Hoefler e Belli (2015, p. 10) afirmam que “\emph{exact reproduction of experiments on large parallel computers is close to impossible}” e por isso propõem a interpretabilidade como meta. Essa noção também se aplica ao treino de 3DGS. Se a própria aritmética impede a reprodução bit a bit, pode-se ao menos exigir que um resultado publicado seja interpretável, ou seja, que informe a dispersão e o que foi fixado.
 
-\section{Estatísticas de dispersão}\label{md:sec:2.6}
+\section{PSNR e estatísticas de dispersão}\label{md:sec:2.6}
+
+A métrica principal deste trabalho é a razão sinal-ruído de pico (PSNR). Ela parte do erro quadrático médio (MSE, do inglês \emph{mean squared error}) entre a imagem gerada $\hat{I}$ e a fotografia de referência $I$, isto é, a média, sobre os $P$ pixels e os três canais de cor, do quadrado da diferença de intensidade. O PSNR expressa esse erro em escala logarítmica, em relação ao maior valor que um pixel pode assumir (Wang et al., 2004):
+
+\begin{equation*}
+\mathrm{MSE} = \frac{1}{3P} \sum_{p=1}^{P} \sum_{c=1}^{3} \big(\hat{I}_{p,c} - I_{p,c}\big)^2, \qquad \mathrm{PSNR} = 10 \log_{10} \frac{\mathrm{MAX}^2}{\mathrm{MSE}}
+\tag{5}
+\end{equation*}
+
+em que MAX vale 255 para imagens de 8 bits e 1 para imagens normalizadas no intervalo [0, 1]. A unidade é o decibel (dB), e quanto maior o PSNR, menor o erro. Como a escala é logarítmica, a mesma diferença em decibéis corresponde sempre à mesma razão entre erros: 10 dB a mais significam um MSE dez vezes menor, e cerca de 3 dB a mais, um MSE pela metade.
+
+Um exemplo dá a ordem de grandeza. Se a imagem gerada errasse cada pixel em exatamente 10 níveis, numa escala de 0 a 255, o MSE seria 100 e o PSNR, $10 \log_{10}(255^2/100) \approx 28{,}1$ dB, perto dos cerca de 27,4 dB obtidos neste trabalho (Tabela 4). Na outra ponta, uma diferença de 0,10 dB, o limiar de relevância usado adiante, corresponde, numa imagem, a uma razão de $10^{0{,}01} \approx 1{,}023$ entre os MSE: cerca de 2,3\% de diferença no erro quadrático médio, ou 1,2\% na raiz dele.
+
+O PSNR de uma execução, neste trabalho, é a média aritmética do PSNR das 24 imagens de validação (seção 4.3). Essa média de logaritmos não coincide com o PSNR calculado sobre o MSE médio, que pesa mais as imagens com erro maior: nas 30 execuções de D0, o segundo fica entre 0,81 e 0,94 dB abaixo do primeiro. O PSNR mede a diferença numérica entre pixels e nem sempre acompanha a qualidade percebida (Wang et al., 2004); o SSIM (Wang et al., 2004) e o LPIPS (Zhang et al., 2018), que procuram se aproximar dela, também são reportados (seção 4.7).
 
 A dispersão de uma amostra $x_1, \dots, x_N$ é descrita neste trabalho por estatísticas de ordem, que não supõem distribuição. O intervalo interquartil é $\mathrm{IQR} = Q_3 - Q_1$, a diferença entre o terceiro e o primeiro quartil; o desvio absoluto mediano é $\mathrm{MAD} = \mathrm{mediana}_i\, |x_i - \mathrm{mediana}(x)|$; a amplitude é $\max(x) - \min(x)$. A amplitude cresce com N e não serve como estatística de teste com limiar fixo, mas é a medida mais direta do que um leitor encontraria ao repetir um treino algumas vezes.
 
@@ -112,7 +127,7 @@ Para a mediana, Hoefler e Belli (2015) indicam um intervalo de confiança (IC) n
 
 \begin{equation*}
 l = \left\lfloor \frac{N - z_{\alpha/2}\sqrt{N}}{2} \right\rfloor, \qquad u = \left\lceil \frac{N + z_{\alpha/2}\sqrt{N}}{2} \right\rceil + 1
-\tag{5}
+\tag{6}
 \end{equation*}
 
 com $z_{\alpha/2} = 1{,}96$ para 95\% de confiança. Com N = 30, o intervalo vai da 9ª à 22ª observação ordenada; com N = 10, os ranks cobrem a amostra inteira. Os autores observam que são necessárias mais de cinco medições para avaliar intervalos de forma não paramétrica (Hoefler; Belli, 2015).
@@ -121,7 +136,7 @@ A relevância da dispersão é medida pela fração de pares de execuções cuja
 
 \begin{equation*}
 F_{\delta} = \binom{N}{2}^{-1} \sum_{i<j} \mathbf{1}\big[\,|x_i - x_j| \geq \delta\,\big]
-\tag{6}
+\tag{7}
 \end{equation*}
 
 $F_{\delta}$ é uma estatística U: se as execuções vêm da mesma distribuição, seu valor esperado é a probabilidade de que duas execuções independentes difiram em pelo menos $\delta$, e não depende de N. Com $\delta$ igual a uma diferença que a literatura apresenta como resultado, $F_{\delta}$ estima com que frequência uma comparação de execução única entre duas versões idênticas do código daria, por acaso, uma diferença daquele tamanho.
@@ -130,7 +145,7 @@ Para comparar a dispersão de duas séries $X$ e $Y$, o trabalho usa duas ferram
 
 \begin{equation*}
 \rho = \frac{\mathrm{IQR}(Y)}{\mathrm{IQR}(X)}
-\tag{7}
+\tag{8}
 \end{equation*}
 
 com intervalo de confiança bootstrap percentílico. O bootstrap reamostra cada série com reposição, recalcula $\rho$ em cada reamostragem e toma os percentis 2,5 e 97,5 da distribuição obtida como limites do intervalo (Efron; Tibshirani, 1993). Uma razão menor que 1 indica que $Y$ tem menos dispersão que $X$. Razões de dispersão estimadas com amostras pequenas têm intervalos largos, e esse é o principal limite de poder da escada (seção 5.4).
