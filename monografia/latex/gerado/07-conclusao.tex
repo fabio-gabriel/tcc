@@ -16,4 +16,4 @@ A fonte residual de D4 e D4b continua não identificada. O primeiro teste é apl
 
 A atribuição passo a passo precisa de muito mais que 30 execuções por degrau, de preferência com o ambiente congelado desde a primeira série. H3b precisa de mais execuções e de outras perturbações, como outros parâmetros, outros bits e ruído na ordem das imagens.
 
-Por fim, falta sair desta configuração: medir outras cenas e outras implementações, inclusive em CUDA, e estimar quanto a média sobre cenas comprime a dispersão por cena. Ficaram por executar a comparação com os valores publicados do VkSplat nas condições dos autores (seção 4.8) e a configuração com densificação MCMC prevista no pré-registro.
+Por fim, falta sair desta configuração: medir outras cenas e outras implementações, inclusive em CUDA, e estimar quanto a média sobre cenas comprime a dispersão por cena. Ficaram por executar a comparação com os valores publicados do VkSplat nas condições dos autores, com as imagens em PNG (seção 4.3), e a configuração com densificação MCMC prevista no pré-registro.

@@ -10,7 +10,7 @@ O instrumento foi testado antes do uso com modelos sintéticos de resposta conhe
 
 ## S4.2 Resultados complementares
 
-A Tabela 9 (seção 5.9) resume os resultados principais; as demais grandezas do pareamento por vizinho mútuo estão na seção S4.4. A Tabela S4.1 traz a fração de valores diferentes por tipo de parâmetro na comparação por índice.
+A Tabela 10 (seção 5.9) resume os resultados principais; as demais grandezas do pareamento por vizinho mútuo estão na seção S4.4. A Tabela S4.1 traz a fração de valores diferentes por tipo de parâmetro na comparação por índice.
 
 Tabela S4.1 – Fração de valores diferentes entre execuções, por tipo de parâmetro, na comparação por índice (mediana entre pares)
 
@@ -51,7 +51,7 @@ A calibração superestimou a cobertura observada nos três pontos conferíveis,
 
 ## S4.4 Grandezas complementares do pareamento por vizinho mútuo
 
-A Tabela S4.3 traz as grandezas do pareamento por vizinho mútuo que não estão na Tabela 9. São o espaçamento local, a distância dos pares, a validação pelo índice e as diferenças de parâmetros nos pares. Em D3, as diferenças nos pares são as de gaussianas não relacionadas, e a rotação mediana nos pares, de 1,46 rad, é de cerca de 84 graus. Os modelos de D3 diferem em estrutura, na escala do próprio espaçamento entre gaussianas. Em D4, a rotação e a diferença de log da escala nos pares têm mediana zero, com 64% e 66% dos valores exatamente iguais a zero.
+A Tabela S4.3 traz as grandezas do pareamento por vizinho mútuo que não estão na Tabela 10. São o espaçamento local, a distância dos pares, a validação pelo índice e as diferenças de parâmetros nos pares. Em D3, as diferenças nos pares são as de gaussianas não relacionadas, e a rotação mediana nos pares, de 1,46 rad, é de cerca de 84 graus. Os modelos de D3 diferem em estrutura, na escala do próprio espaçamento entre gaussianas. Em D4, a rotação e a diferença de log da escala nos pares têm mediana zero, com 64% e 66% dos valores exatamente iguais a zero.
 
 Tabela S4.3 – Grandezas do pareamento por vizinho mútuo: referência contra as outras nove execuções (mediana entre pares)
 

@@ -1,0 +1,67 @@
+% Esquema do ciclo de treino do 3DGS (capítulo 1 da monografia).
+% Compilar de dentro de monografia/figuras/, depois de gerar_figuras.py, que escreve a miniatura:
+%   tectonic fig_intro_esquema_treino.tex
+% Gera fig_intro_esquema_treino.pdf, incluído pelo conversor como figura vetorial.
+\documentclass[border=3pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[
+  >={Stealth[length=2.2mm]},
+  caixa/.style={draw, rounded corners=1.5pt, align=center, inner sep=5pt},
+  rotulo/.style={align=center, font=\scriptsize},
+  passo/.style={font=\scriptsize, align=center},
+  seta/.style={->, semithick},
+]
+% gaussianas: x/y/semieixo a/semieixo b/rotação/tom de cinza
+\def\gaussianas{-1.15/0.45/0.55/0.22/20/55, -0.55/-0.35/0.42/0.16/-35/30, 0.10/0.40/0.60/0.20/70/70,
+  0.65/-0.25/0.48/0.24/10/45, 1.15/0.35/0.38/0.14/-60/25, -0.95/-0.55/0.30/0.12/80/65,
+  0.30/-0.60/0.36/0.13/-15/35, -0.20/0.05/0.28/0.18/45/80, 1.10/-0.60/0.30/0.11/30/60,
+  -1.35/0.00/0.25/0.10/-20/40, 0.55/0.70/0.30/0.10/0/50}
+
+% --- linha de cima: fotografias, modelo, imagem renderizada ---------------------
+\node[inner sep=0pt] (fotos) at (0,0) {\includegraphics[width=3.2cm]{fig_intro_miniatura_garden.jpg}};
+\node[rotulo, below=3pt of fotos] (rfotos) {\textbf{fotografias} da cena,\\com a posição de cada câmera};
+
+\node[draw, rounded corners=1.5pt, minimum width=3.6cm, minimum height=2.1cm] (gaus) at (5.6,0) {};
+\begin{scope}[shift={(gaus.center)}]
+  \foreach \x/\y/\a/\b/\r/\g in \gaussianas
+    \fill[black!\g, opacity=.55, rotate around={\r:(\x,\y)}] (\x,\y) ellipse ({\a} and {\b});
+\end{scope}
+\node[rotulo, below=3pt of gaus] (rgaus) {\textbf{modelo}: milhões de gaussianas 3D,\\cada uma com posição, forma,\\cor e opacidade};
+
+\node[draw, minimum width=3.2cm, minimum height=2.07cm, inner sep=0pt] (render) at (12.2,0) {};
+\begin{scope}[shift={(render.center)}, scale=0.72]
+  \clip (-2.2,-1.43) rectangle (2.2,1.43);
+  \foreach \x/\y/\a/\b/\r/\g in \gaussianas
+    \fill[black!\g, opacity=.7, rotate around={\r:(\x,\y)}] (\x,\y) ellipse ({1.25*\a} and {1.25*\b});
+\end{scope}
+\node[rotulo, below=3pt of render] (rrender) {\textbf{imagem renderizada}\\do ponto de vista\\de uma das fotografias};
+
+% --- linha de baixo: gradientes (objeto do trabalho) e comparação -------------------
+\node[caixa, very thick, fill=black!8, anchor=north] (grad) at (5.6,-3.15)
+  {\textbf{gradientes}: em que direção mudar\\cada parâmetro de cada gaussiana\\para reduzir o erro\\[3pt]
+   Cada gradiente soma contribuições\\de muitos pixels, reunidas na GPU\\por adição atômica em \texttt{float32},\\numa ordem que pode mudar a cada execução};
+\node[font=\scriptsize\itshape, anchor=north] (obj) at (grad.south) {objeto deste trabalho (capítulos 2 e 4)};
+
+\node[caixa, anchor=north] (comp) at (12.2,-3.15)
+  {\textbf{comparação} com a fotografia\\da mesma vista: o erro (perda)\\entre as duas imagens};
+
+% --- setas do ciclo ----------------------------------------------------------
+\draw[seta] (fotos.east) -- node[passo, above] {inicialização} node[passo, below] {(nuvem de pontos)} (gaus.west);
+\draw[seta] (gaus.east) -- node[passo, above] {(1) renderização} node[passo, below] {(forward)} (render.west);
+\draw[seta] (rrender.south) -- node[passo, right] {(2) comparação} (comp.north);
+\draw[seta] (comp.west) -- node[passo, above] {(3) retropropagação} node[passo, below] {(backward)} (comp.west -| grad.east);
+\draw[seta] (grad.north) -- node[passo, left] {(4) ajuste dos parâmetros\\(otimizador Adam)} (rgaus.south);
+\draw[seta, dashed] (rfotos.south) |- node[passo, pos=0.75, below] {fotografia da mesma vista}
+  ($(obj.south)+(0,-0.35)$) -| (comp.south);
+
+% --- legenda do ciclo, entre as duas linhas --------------------------------------
+\node[font=\scriptsize\itshape, align=center] at (8.9,-2.55)
+  {ciclo repetido por 30.000 passos; até o passo 15.000,\\gaussianas são duplicadas, divididas ou removidas};
+\end{tikzpicture}
+\end{document}

@@ -14,7 +14,7 @@ H1 é imune à heterogeneidade de ambiente de D0 a D3. Execuções do mesmo estr
 
 ## 5.3 H2: relevância da dispersão em D0
 
-A Tabela 4 reúne as descritivas de PSNR de todas as séries, e a Figura 2 mostra as execuções individuais.
+A Tabela 4 reúne as descritivas de PSNR de todas as séries, e a Figura 4 mostra as execuções individuais.
 
 Tabela 4 – Descritivas de PSNR por série (dB)
 
@@ -33,7 +33,7 @@ Fonte: elaborado pelo autor (2026).
 
 Nota: com N = 10 e N = 3, os ranks da fórmula de Le Boudec cobrem toda a amostra, e o intervalo da mediana coincide com a amplitude.
 
-Figura 2 – PSNR final de cada execução, por série
+Figura 4 – PSNR final de cada execução, por série
 
 ![PSNR final por série](figuras/fig01_psnr_por_serie.png)
 
@@ -49,11 +49,46 @@ H2 foi formulada sobre D0, o código como distribuído, em que a ordem das image
 
 As 30 execuções de D0 têm 30 valores distintos do número final de gaussianas, de 5.680.208 a 5.826.077 (amplitude de 145.869, IQR de 41.482,75). Têm também 30 sequências distintas de densificação, que já diferem no primeiro evento, no passo 600. A dispersão aparece, portanto, também nos parâmetros do modelo.
 
+As outras grandezas primárias de imagem, SSIM, LPIPS-Alex e LPIPS-VGG (seção 4.7), estão na Tabela 5. Nenhuma hipótese foi formulada sobre elas, e a tabela é descritiva. Em todas as séries, as N execuções têm N valores distintos de cada métrica. Em D0, o SSIM varia 0,0018 entre execuções, e o LPIPS-Alex, 0,0014. Nas três métricas, o IQR é maior em D0 que em D1, D2 e D3, entre os quais não há ordem estável; é menor em D4 e menor ainda em D4b e no placebo, e H3b volta à ordem de D1 a D3. De D0 a D3 e em H3b, o padrão é o do PSNR; já em D4 e D4b, que no PSNR têm IQR próximo, as três métricas dão a D4b o IQR menor. As diferenças de IQR entre D0 e os degraus seguintes não foram testadas e, como as de PSNR (seção 5.4), não devem ser lidas como efeito estabelecido.
+
+Tabela 5 – Descritivas de SSIM e LPIPS por série
+
+| Métrica | Série | N | Mediana | IQR (×10⁻⁴) | Amplitude (×10⁻⁴) |
+|---|---|---|---|---|---|
+| SSIM | D0 | 30 | 0,8639 | 8,60 | 18,28 |
+| SSIM | D1 | 30 | 0,8638 | 3,09 | 9,36 |
+| SSIM | D2 | 30 | 0,8638 | 3,31 | 18,06 |
+| SSIM | D3 | 30 | 0,8637 | 3,64 | 8,12 |
+| SSIM | D4 | 10 | 0,8471 | 0,38 | 0,79 |
+| SSIM | D4b | 10 | 0,8638 | 0,06 | 0,15 |
+| SSIM | H3b | 10 | 0,8637 | 2,78 | 6,64 |
+| SSIM | Placebo | 3 | 0,8638 | 0,02 | 0,05 |
+| LPIPS-Alex | D0 | 30 | 0,0764 | 6,17 | 13,98 |
+| LPIPS-Alex | D1 | 30 | 0,0760 | 1,45 | 9,15 |
+| LPIPS-Alex | D2 | 30 | 0,0760 | 4,74 | 16,02 |
+| LPIPS-Alex | D3 | 30 | 0,0761 | 2,20 | 8,77 |
+| LPIPS-Alex | D4 | 10 | 0,0998 | 0,52 | 1,17 |
+| LPIPS-Alex | D4b | 10 | 0,0759 | 0,21 | 0,71 |
+| LPIPS-Alex | H3b | 10 | 0,0760 | 1,32 | 5,65 |
+| LPIPS-Alex | Placebo | 3 | 0,0759 | 0,33 | 0,66 |
+| LPIPS-VGG | D0 | 30 | 0,1074 | 4,73 | 16,89 |
+| LPIPS-VGG | D1 | 30 | 0,1073 | 2,89 | 9,27 |
+| LPIPS-VGG | D2 | 30 | 0,1072 | 3,74 | 17,13 |
+| LPIPS-VGG | D3 | 30 | 0,1072 | 2,68 | 8,86 |
+| LPIPS-VGG | D4 | 10 | 0,1312 | 1,27 | 4,28 |
+| LPIPS-VGG | D4b | 10 | 0,1071 | 0,25 | 0,55 |
+| LPIPS-VGG | H3b | 10 | 0,1073 | 2,62 | 4,90 |
+| LPIPS-VGG | Placebo | 3 | 0,1071 | 0,27 | 0,55 |
+
+Fonte: elaborado pelo autor (2026).
+
+Nota: médias sobre as 24 imagens de validação de cada execução; valores por execução no material suplementar S1. Para o SSIM, maior é melhor; para o LPIPS, menor é melhor. O LPIPS-VGG está sob a convenção de normalização herdada do pipeline do 3DGS, e o LPIPS-Alex, sob a convenção pretendida (seção 4.3); por isso as duas variantes não são comparáveis entre si.
+
 ## 5.4 H3.1 a H3.3: atribuição passo a passo
 
-Nenhuma das três hipóteses de atribuição passo a passo foi sustentada em N = 30. A Tabela 5 traz todas as comparações de dispersão do trabalho, inclusive as das seções seguintes.
+Nenhuma das três hipóteses de atribuição passo a passo foi sustentada em N = 30. A Tabela 6 traz todas as comparações de dispersão do trabalho, inclusive as das seções seguintes.
 
-Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
+Tabela 6 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
 
 | Comparação | Razão de IQR | IC 95% bootstrap | Fligner-Killeen (p) | Critério | Resultado |
 |---|---|---|---|---|---|
@@ -73,9 +108,9 @@ Nota: razão de IQR do degrau ou da série no numerador sobre a referência no d
 
 O teste global de Fligner-Killeen nos quatro degraus D0 a D3 também não rejeita a homogeneidade (p = 0,302). A comparação cumulativa D0 × D3 rejeitava a homogeneidade com N = 20 (p = 0,034, razão de IQR 0,422). Com N = 30, deixou de rejeitar (p = 0,0548, razão 0,631). Aumentar N afastou o resultado do critério, como se espera de efeito inflado por ruído.
 
-A razão de fundo da falta de poder aparece na Figura 3. Em blocos de 10 execuções do mesmo degrau, o IQR de D3 vai de 0,0131 a 0,0477 dB, um fator de 3,6. O IQR do primeiro bloco de D1 (0,0592 dB) é maior que o do primeiro bloco de D0 (0,0449 dB), invertendo a ordem que a escada pretende medir. A variabilidade da própria medida de dispersão entre blocos é da mesma ordem que a diferença de dispersão entre degraus.
+A razão de fundo da falta de poder aparece na Figura 5. Em blocos de 10 execuções do mesmo degrau, o IQR de D3 vai de 0,0131 a 0,0477 dB, um fator de 3,6. O IQR do primeiro bloco de D1 (0,0592 dB) é maior que o do primeiro bloco de D0 (0,0449 dB), invertendo a ordem que a escada pretende medir. A variabilidade da própria medida de dispersão entre blocos é da mesma ordem que a diferença de dispersão entre degraus.
 
-Figura 3 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
+Figura 5 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
 
 ![IQR por bloco](figuras/fig03_iqr_blocos.png)
 
@@ -89,13 +124,13 @@ D3 tem três estratos de ambiente, com 10 execuções cada (seção 4.4). Separ�
 
 As 10 execuções de D4 produziram 10 hashes distintos. Pelo critério do pré-registro, H3.4 está refutada: tornar inteira a acumulação do backward não eliminou a dispersão, e resta uma fonte de não-determinismo não identificada.
 
-A redução de dispersão, porém, é grande. Pelo critério conjuntivo (seção 4.9.2), a transição D3 → D4 é a primeira da escada que satisfaz o critério (Tabela 5). A razão de IQR é de 0,115, com intervalo de 0,028 a 0,606 e p = 2,2·10⁻³. O IQR de PSNR cai de 0,0334 dB para 0,0038 dB. O critério usa D3 inteiro. Uma análise de sensibilidade restringe D3 ao estrato de ambiente de D4 e D4b (`run020` a `run029`). Ela favorece a redução por construção, porque esse é o bloco de D3 com maior IQR (0,0477 dB). Para D4, dá p = 1,5·10⁻³, razão 0,080 e intervalo [0,020; 0,473]; para D4b, p = 9,0·10⁻⁴, razão 0,084 e intervalo [0,029; 0,345].
+A redução de dispersão, porém, é grande. Pelo critério conjuntivo (seção 4.9.2), a transição D3 → D4 é a primeira da escada que satisfaz o critério (Tabela 6). A razão de IQR é de 0,115, com intervalo de 0,028 a 0,606 e p = 2,2·10⁻³. O IQR de PSNR cai de 0,0334 dB para 0,0038 dB. O critério usa D3 inteiro. Uma análise de sensibilidade restringe D3 ao estrato de ambiente de D4 e D4b (`run020` a `run029`). Ela favorece a redução por construção, porque esse é o bloco de D3 com maior IQR (0,0477 dB). Para D4, dá p = 1,5·10⁻³, razão 0,080 e intervalo [0,020; 0,473]; para D4b, p = 9,0·10⁻⁴, razão 0,084 e intervalo [0,029; 0,345].
 
-O número de gaussianas mostra a mesma redução com mais clareza (Tabela 6). Em D3, as 30 execuções têm 30 valores distintos, com IQR de 15.693,5; em D4, seis valores distintos em 10 execuções, com IQR de 18,25 e amplitude de 104. Cinco execuções terminam com exatamente 5.940.143 gaussianas, e mesmo assim com hashes diferentes; a diferença não é uma permutação das mesmas gaussianas (seção 5.9). Pelo mesmo critério, a comparação de `num_splats` dá p = 7,2·10⁻⁵ e razão de 0,0012, com intervalo de 0 a 0,0064.
+O número de gaussianas mostra a mesma redução com mais clareza (Tabela 7). Em D3, as 30 execuções têm 30 valores distintos, com IQR de 15.693,5; em D4, seis valores distintos em 10 execuções, com IQR de 18,25 e amplitude de 104. Cinco execuções terminam com exatamente 5.940.143 gaussianas, e mesmo assim com hashes diferentes; a diferença não é uma permutação das mesmas gaussianas (seção 5.9). Pelo mesmo critério, a comparação de `num_splats` dá p = 7,2·10⁻⁵ e razão de 0,0012, com intervalo de 0 a 0,0064.
 
-A densificação mostra onde as trajetórias se separam (Figura 4). Em D3, as execuções já diferem no primeiro evento de densificação. Em D4, as 10 execuções são idênticas nos 129 primeiros eventos, até o passo 13.400, e começam a divergir no evento seguinte, no passo 13.500; um grupo de cinco é idêntico nos 144. A coincidência das decisões de densificação não implica parâmetros exatamente iguais até ali, as cinco execuções de densificação idêntica também têm hashes distintos.
+A densificação mostra onde as trajetórias se separam (Figura 6). Em D3, as execuções já diferem no primeiro evento de densificação. Em D4, as 10 execuções são idênticas nos 129 primeiros eventos, até o passo 13.400, e começam a divergir no evento seguinte, no passo 13.500; um grupo de cinco é idêntico nos 144. A coincidência das decisões de densificação não implica parâmetros exatamente iguais até ali, as cinco execuções de densificação idêntica também têm hashes distintos.
 
-Figura 4 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
+Figura 6 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
 
 ![Divergência na densificação](figuras/fig05_densificacao.png)
 
@@ -103,9 +138,9 @@ Fonte: elaborado pelo autor (2026).
 
 Nota: D3 restrito às execuções `run020` a `run029`, com o mesmo kernel Linux e a mesma `libc6` de D4 e D4b (seção 4.4). Escala logarítmica, com 1 somado para representar a amplitude zero. A curva de D4b é constante em zero e fica sobreposta à de D4 até o passo 13.500.
 
-O custo em qualidade de D4 é alto (Tabela 6). A mediana de PSNR cai 0,39 dB em relação a D3, quase quatro vezes o limiar de relevância de H2. O SSIM cai de 0,8637 para 0,8471, e o LPIPS-Alex sobe de 0,0761 para 0,0998. As escalas de D4 zeravam quase todo o gradiente de cônica (seção 5.6). Isso cria um confundidor para a redução de dispersão, porque otimizar menos graus de liberdade pode, por si, tornar a trajetória menos sensível. D4b foi desenhado para separar esse efeito do da acumulação inteira.
+O custo em qualidade de D4 é alto (Tabela 7). A mediana de PSNR cai 0,39 dB em relação a D3, quase quatro vezes o limiar de relevância de H2. O SSIM cai de 0,8637 para 0,8471, e o LPIPS-Alex sobe de 0,0761 para 0,0998. As escalas de D4 zeravam quase todo o gradiente de cônica (seção 5.6). Isso cria um confundidor para a redução de dispersão, porque otimizar menos graus de liberdade pode, por si, tornar a trajetória menos sensível. D4b foi desenhado para separar esse efeito do da acumulação inteira.
 
-Tabela 6 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
+Tabela 7 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
 
 | Grandeza | D3 (N = 30) | D4 (N = 10) | D4b (N = 10) |
 |---|---|---|---|
@@ -125,9 +160,9 @@ Fonte: elaborado pelo autor (2026).
 
 ## 5.6 Medição densa da cônica e o confundidor de D4
 
-A medição densa em D3 (seção 4.10.1) mostrou que o gradiente acumulado de cônica tem faixa dinâmica muito maior do que a amostragem esparsa indicava (Figura 5). Entre os passos 5.000 e 30.000, os percentis de 10%, 50%, 90% e 99% dos valores não nulos ficam em torno de $2^{-35}$, $2^{-28}$, $2^{-22}$ e $2^{-17}$. Já o máximo por passo chega a 7,7·10⁶ (cerca de $2^{23}$) entre os passos 1.000 e 3.050 e a 2,3·10⁶ (cerca de $2^{21}$) entre 15.051 e 30.000. Os picos são raros: a mediana dos máximos por passo no regime fica entre 0,1 e 2. As 16 amostras esparsas por repetição davam máximo de 3,7·10³ e o subestimaram em cerca de três ordens de grandeza. Um acumulador de 32 bits não cobre essa faixa.
+A medição densa em D3 (seção 4.10.1) mostrou que o gradiente acumulado de cônica tem faixa dinâmica muito maior do que a amostragem esparsa indicava (Figura 7). Entre os passos 5.000 e 30.000, os percentis de 10%, 50%, 90% e 99% dos valores não nulos ficam em torno de $2^{-35}$, $2^{-28}$, $2^{-22}$ e $2^{-17}$. Já o máximo por passo chega a 7,7·10⁶ (cerca de $2^{23}$) entre os passos 1.000 e 3.050 e a 2,3·10⁶ (cerca de $2^{21}$) entre 15.051 e 30.000. Os picos são raros: a mediana dos máximos por passo no regime fica entre 0,1 e 2. As 16 amostras esparsas por repetição davam máximo de 3,7·10³ e o subestimaram em cerca de três ordens de grandeza. Um acumulador de 32 bits não cobre essa faixa.
 
-Figura 5 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
+Figura 7 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
 
 ![Faixa dinâmica da cônica](figuras/fig06_conica_faixa_dinamica.png)
 
@@ -135,9 +170,9 @@ Fonte: elaborado pelo autor (2026).
 
 Nota: histograma do expoente em base 2 somado sobre as três repetições; eixo vertical em escala logarítmica. As linhas marcam os valores abaixo dos quais o termo vira zero e acima dos quais estoura (D4) ou satura pelo indicador aproximado (D4b). O indicador usa o gradiente acumulado; os termos individuais não foram medidos.
 
-A Tabela 7 aplica as escalas de D4 e D4b aos histogramas medidos em trajetórias de D3. Com as escalas de D4, entre 84% e 98% dos valores não nulos de cônica viram zero a partir do passo 1.000, conforme a faixa de passos e a componente. Até o passo 3.050, entre 6% e 13% dos passos têm pelo menos uma gaussiana cujo acumulador estoura. O estouro, por aritmética modular, devolve gradiente com valor e sinal arbitrários. A opacidade também estourou em D4: o máximo denso é 0,288, contra capacidade de 0,125 com $s = 34$, em 18 dos 9.948 passos amostrados.
+A Tabela 8 aplica as escalas de D4 e D4b aos histogramas medidos em trajetórias de D3. Com as escalas de D4, entre 84% e 98% dos valores não nulos de cônica viram zero a partir do passo 1.000, conforme a faixa de passos e a componente. Até o passo 3.050, entre 6% e 13% dos passos têm pelo menos uma gaussiana cujo acumulador estoura. O estouro, por aritmética modular, devolve gradiente com valor e sinal arbitrários. A opacidade também estourou em D4: o máximo denso é 0,288, contra capacidade de 0,125 com $s = 34$, em 18 dos 9.948 passos amostrados.
 
-Tabela 7 – Efeito das escalas de D4 e D4b sobre o gradiente acumulado de `conic_0`, por faixa de passos
+Tabela 8 – Efeito das escalas de D4 e D4b sobre o gradiente acumulado de `conic_0`, por faixa de passos
 
 | Faixa de passos | D4: fração zerada | D4: passos com ≥ 1 estouro | D4b: fração zerada | D4b: fração saturada (indicador) |
 |---|---|---|---|---|
@@ -157,7 +192,7 @@ Nada disso afeta o critério de H3.4, porque a soma modular continua independent
 
 As 10 execuções de D4b produziram 10 hashes distintos. H3.4b está refutada, como o adendo previa: a fonte residual de D4 não foi tocada.
 
-Os dois outros critérios do adendo de D4b foram satisfeitos. A redução de dispersão D3 → D4b é sustentada pelo critério conjuntivo, com razão de IQR de 0,120, intervalo de 0,038 a 0,311 e p = 6,1·10⁻⁴ (Tabela 5). A qualidade fica dentro da margem pré-registrada. A mediana de PSNR de D4b fica 0,034 dB abaixo da de D3, dentro do limite de 0,10 dB do critério QD4b. SSIM, LPIPS-Alex e LPIPS-VGG coincidem com os de D3 na quarta casa decimal (Tabela 6). Em relação a D4, D4b ganha 0,357 dB, cerca de 91% da perda de 0,39 dB.
+Os dois outros critérios do adendo de D4b foram satisfeitos. A redução de dispersão D3 → D4b é sustentada pelo critério conjuntivo, com razão de IQR de 0,120, intervalo de 0,038 a 0,311 e p = 6,1·10⁻⁴ (Tabela 6). A qualidade fica dentro da margem pré-registrada. A mediana de PSNR de D4b fica 0,034 dB abaixo da de D3, dentro do limite de 0,10 dB do critério QD4b. SSIM, LPIPS-Alex e LPIPS-VGG coincidem com os de D3 na quarta casa decimal (Tabela 7). Em relação a D4, D4b ganha 0,357 dB, cerca de 91% da perda de 0,39 dB.
 
 As 10 execuções de D4b seguem a mesma sequência nos 144 eventos de densificação e terminam com o mesmo número de gaussianas, 5.830.035. Os 10 arquivos têm o mesmo tamanho e hashes distintos. O IQR do número de gaussianas é zero, e o intervalo bootstrap da comparação com D3 fica degenerado em [0; 0] (p = 6,8·10⁻⁵). O resultado é melhor descrito como "mesmo número de gaussianas nas 10 execuções" do que como um intervalo.
 
@@ -177,9 +212,9 @@ Nos dois pares, o estado inteiro de D4 fica idêntico por mais de 14 mil passos.
 
 ### 5.8.2 Teste de estágios em estado fixo
 
-A Tabela 8 resume as três execuções do teste de estágios.
+A Tabela 9 resume as três execuções do teste de estágios.
 
-Tabela 8 – Hashes distintos por *buffer* em repetições de forward, perda e backward com parâmetros congelados
+Tabela 9 – Hashes distintos por *buffer* em repetições de forward, perda e backward com parâmetros congelados
 
 | Execução | Degrau | Passos | K por passo | Forward e perda (3 *buffers*) | Backward (3 *buffers*) | Limite superior de 95% sem eventos |
 |---|---|---|---|---|---|---|
@@ -202,9 +237,9 @@ Como a GPU fica ociosa a maior parte do tempo instrumentado, o teste pode suprim
 
 ## 5.9 Diagnóstico pareado dos modelos
 
-A Tabela 9 resume o diagnóstico pareado de D3, D4 e D4b, com a mediana entre os nove pares de cada degrau.
+A Tabela 10 resume o diagnóstico pareado de D3, D4 e D4b, com a mediana entre os nove pares de cada degrau.
 
-Tabela 9 – Diagnóstico pareado dos `splat.ply`: referência contra as outras nove execuções
+Tabela 10 – Diagnóstico pareado dos `splat.ply`: referência contra as outras nove execuções
 
 | Grandeza | D3 (estrato C) | D4 | D4b |
 |---|---|---|---|
@@ -228,7 +263,7 @@ As demais medidas e duas verificações de leitura fixada antes estão no materi
 
 As 10 execuções de H3b passaram nas verificações internas. Em todas, exatamente um valor de 32 bits mudou na releitura, com diferença de 1 ULP, nas 10 gaussianas previstas pela semente. O hash das posições antes da perturbação é o mesmo nas 10, o que confirma que as posições iniciais são idênticas. Os demais parâmetros iniciais não foram conferidos por hash.
 
-O critério primário compara H3b com D0. A razão IQR(H3b)/IQR(D0) é 0,560, com intervalo de 0,140 a 1,315 e p = 0,116 (Tabela 5). A dispersão de H3b não é "substancialmente menor" que a de D0, e H3b está sustentada; o intervalo não exclui uma razão de cerca de um sétimo. O critério secundário é satisfeito: a razão IQR(H3b)/IQR(D4b) é 7,39, com intervalo de 1,60 a 22,89 e p = 0,0139, um aumento sustentado. Pela tabela de leitura do adendo de H3b, o desfecho é "instabilidade": uma mudança de 1 ULP em uma condição inicial produz dispersão sem diferença detectada em relação à de D0 (seção 6.3). Como contexto, fora dos critérios, a razão IQR(H3b)/IQR(D3) é 0,887, com intervalo de 0,211 a 2,151 e p = 0,845, sem diferença detectada.
+O critério primário compara H3b com D0. A razão IQR(H3b)/IQR(D0) é 0,560, com intervalo de 0,140 a 1,315 e p = 0,116 (Tabela 6). A dispersão de H3b não é "substancialmente menor" que a de D0, e H3b está sustentada; o intervalo não exclui uma razão de cerca de um sétimo. O critério secundário é satisfeito: a razão IQR(H3b)/IQR(D4b) é 7,39, com intervalo de 1,60 a 22,89 e p = 0,0139, um aumento sustentado. Pela tabela de leitura do adendo de H3b, o desfecho é "instabilidade": uma mudança de 1 ULP em uma condição inicial produz dispersão sem diferença detectada em relação à de D0 (seção 6.3). Como contexto, fora dos critérios, a razão IQR(H3b)/IQR(D3) é 0,887, com intervalo de 0,211 a 2,151 e p = 0,845, sem diferença detectada.
 
 Em nove das dez execuções de H3b, o bit invertido no passo 0 já muda a primeira densificação, no passo 600, e a sequência difere da de D4b em todos os 144 eventos; essas nove terminam com números de gaussianas distintos entre si. Na décima, a sequência é idêntica à de D4b nos 144 eventos e termina com o mesmo número de gaussianas, 5.830.035, com PSNR dentro da faixa de D4b. A causa não foi investigada.
 
@@ -236,9 +271,9 @@ O controle placebo mostrou o *setter* inócuo. As três execuções placebo term
 
 ## 5.11 Tempo de treino e custo das intervenções
 
-A Tabela 10 traz o tempo de treino e o tempo dos dois estágios mais caros, registrados pelo próprio VkSplat. O tempo de treino não inclui a avaliação, feita em CPU.
+A Tabela 11 traz o tempo de treino e o tempo dos dois estágios mais caros, registrados pelo próprio VkSplat. O tempo de treino não inclui a avaliação, feita em CPU.
 
-Tabela 10 – Tempo de treino e tempo por estágio, por série (segundos)
+Tabela 11 – Tempo de treino e tempo por estágio, por série (segundos)
 
 | Série | Tempo de treino, mediana (IQR) | Backward da rasterização, mediana | Projeção, backward e otimizador fundidos, mediana |
 |---|---|---|---|

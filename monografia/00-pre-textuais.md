@@ -61,13 +61,13 @@ Universidade Federal do Ceará (UFC)
 
 # RESUMO
 
-O treino de 3D Gaussian Splatting (3DGS) acumula gradientes com adições atômicas em ponto flutuante, cuja ordem não é determinada na unidade de processamento gráfico; como essa adição não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho mede a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. Uma escada de ablação pré-registrada, num fork do VkSplat, com a cena garden do Mip-NeRF 360 e uma AMD Radeon RX 9070 XT, remove em degraus cumulativos a ordem não semeada das imagens, a escolha do kernel por latência, a reordenação das gaussianas e a acumulação em ponto flutuante, substituída por inteiros em ponto fixo. Os 153 treinos medidos produziram modelos com hashes distintos, inclusive com a ordem das imagens semeada. No código como distribuído, que não semeia essa ordem, o PSNR teve mediana de 27,36 dB e intervalo interquartil de 0,053 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, tamanho comparável ao de ganhos relatados na área. Quando só restavam os atômicos, nenhum par chegou a 0,10 dB, e 13,3% chegaram a 0,05 dB; nesse degrau, com os parâmetros congelados, dos estágios testados só o backward (retropropagação) variou, em 140 de 140 repetições. A contribuição das três primeiras fontes não foi estabelecida. A acumulação inteira reduziu o intervalo interquartil a cerca de um oitavo, sem eliminar a dispersão, e manteve a qualidade quando redimensionada, mas 32 bits não cobrem a faixa dinâmica do gradiente da cônica. Nessa variante, a inversão de um bit em uma posição inicial elevou a dispersão a um nível sem diferença detectada em relação ao do código original, com intervalo largo, o que indica um treino instável. Assim, uma comparação com uma execução por cena não distingue do ruído uma diferença de um décimo de decibel no código como distribuído, nem de algumas centésimas quando só restam os atômicos. Resultados de treino de 3DGS devem informar o número de execuções, o que foi fixado e a dispersão.
+O treino de 3D Gaussian Splatting (3DGS) acumula gradientes com adições atômicas em ponto flutuante, que a unidade de processamento gráfico executa em ordem não determinada. Como essa adição não é associativa, execuções nominalmente idênticas podem produzir modelos diferentes. Este trabalho mede a dispersão das métricas de qualidade entre essas execuções, atribui-a a mecanismos do código e discute o que ela implica para a comparação de resultados publicados. O método é uma escada de ablação pré-registrada, executada num fork do VkSplat com a cena garden do Mip-NeRF 360 e uma AMD Radeon RX 9070 XT. Em degraus cumulativos, a escada remove a ordem não semeada das imagens, a escolha do *kernel* por latência, a reordenação das gaussianas e, por último, a acumulação em ponto flutuante, que passa a ser feita com inteiros em ponto fixo. Os 153 treinos medidos produziram 153 modelos diferentes, conferidos por hash, inclusive com a ordem das imagens semeada. No código como distribuído, que não semeia essa ordem, a razão sinal-ruído de pico (PSNR) teve mediana de 27,36 dB e intervalo interquartil de 0,053 dB em 30 execuções, e 9,0% dos pares diferiram em pelo menos 0,10 dB, tamanho comparável ao de ganhos relatados na área. No degrau em que só restavam as adições atômicas, nenhum par chegou a 0,10 dB, mas 13,3% chegaram a 0,05 dB. Nesse degrau, com os parâmetros congelados, o backward (retropropagação) produziu um gradiente diferente em cada uma de 140 repetições, enquanto a renderização e a perda não variaram. Com 30 execuções por degrau, não foi possível estabelecer a contribuição das três primeiras fontes, isoladas ou somadas. A acumulação inteira reduziu o intervalo interquartil a cerca de um oitavo do degrau anterior, sem eliminar a dispersão, e só manteve a qualidade depois de refeita a escala do gradiente da cônica, cuja faixa dinâmica um inteiro de 32 bits não cobre. Na variante com a escala refeita, as dez execuções tomam as mesmas decisões de densificação. Mesmo assim, inverter o bit menos significativo de uma coordenada de uma gaussiana inicial multiplicou por 7,4 o intervalo interquartil dessa variante, até um nível que o teste, com dez execuções, não distinguiu do código original, o que indica um treino instável. Nesta configuração, uma execução de cada variante por cena não basta para separar do ruído uma diferença de um décimo de decibel no código como distribuído, nem uma de poucas centésimas quando só restam as adições atômicas. A instabilidade sugere que nem um treino determinístico dispensaria repetir execuções, porque cada resultado seria só uma amostra de uma distribuição. Recomenda-se, por isso, que resultados de treino de 3DGS informem o número de execuções, o que foi fixado e a dispersão obtida.
 
 Palavras-chave: 3D Gaussian Splatting; reprodutibilidade; não-determinismo; aritmética de ponto flutuante; operações atômicas.
 
 # ABSTRACT
 
-Training 3D Gaussian Splatting (3DGS) accumulates gradients through floating-point atomic additions whose order on the graphics processing unit is not determined; because this addition is not associative, nominally identical runs can produce different models. This work measures the dispersion of quality metrics across such runs, attributes it to mechanisms in the code, and discusses its implications for comparing published results. A pre-registered ablation ladder, on a fork of VkSplat, with the garden scene from Mip-NeRF 360 and an AMD Radeon RX 9070 XT, removes in cumulative steps the unseeded image order, the latency-based kernel selection, the reordering of Gaussians, and floating-point accumulation, replaced by fixed-point integers. All 153 measured training runs produced models with distinct hashes, including those with a seeded image order. In the code as distributed, which does not seed that order, PSNR had a median of 27.36 dB and an interquartile range of 0.053 dB over 30 runs, and 9.0% of pairs differed by at least 0.10 dB, comparable in size to gains reported in the field. When only the atomics remained, no pair reached 0.10 dB, and 13.3% reached 0.05 dB; in that step, with parameters frozen, only the backward pass varied among the stages tested, in 140 of 140 repetitions. The contribution of the first three sources was not established. Integer accumulation reduced the interquartile range to about one eighth without eliminating dispersion, and kept quality when rescaled, but 32 bits do not cover the dynamic range of the conic gradient. In this variant, flipping one bit in an initial position raised dispersion to a level with no detected difference from that of the original code, with a wide interval, which indicates unstable training. A single run per scene therefore cannot distinguish a difference of a tenth of a decibel from noise in the code as distributed, nor of a few hundredths when only the atomics remain. 3DGS training results should report the number of runs, what was held fixed, and the dispersion.
+Training 3D Gaussian Splatting (3DGS) accumulates gradients through floating-point atomic additions, which the graphics processing unit executes in an undetermined order. Because this addition is not associative, nominally identical runs can produce different models. This work measures the dispersion of quality metrics across such runs, attributes it to mechanisms in the code, and discusses its implications for comparing published results. The method is a pre-registered ablation ladder, run on a fork of VkSplat with the garden scene from Mip-NeRF 360 and an AMD Radeon RX 9070 XT. In cumulative steps, the ladder removes the unseeded image order, the latency-based kernel selection, the reordering of Gaussians and, last, floating-point accumulation, which is replaced by fixed-point integers. The 153 measured training runs produced 153 different models, checked by hash, including those with a seeded image order. In the code as distributed, which does not seed that order, the peak signal-to-noise ratio (PSNR) had a median of 27.36 dB and an interquartile range of 0.053 dB over 30 runs, and 9.0% of pairs differed by at least 0.10 dB, comparable in size to gains reported in the field. In the step where only the atomic additions remained, no pair reached 0.10 dB, but 13.3% reached 0.05 dB. In that step, with parameters frozen, the backward pass produced a different gradient in each of 140 repetitions, while rendering and the loss did not vary. With 30 runs per step, the contribution of the first three sources, individually or combined, could not be established. Integer accumulation reduced the interquartile range to about one eighth of that of the previous step, without eliminating dispersion, and kept quality only after the scale of the conic gradient was redone, since a 32-bit integer does not cover its dynamic range. In the rescaled variant, the ten runs make the same densification decisions. Even so, flipping the least significant bit of one coordinate of one initial Gaussian multiplied the interquartile range of that variant by 7.4, to a level that the test, with ten runs, did not distinguish from the original code, which indicates unstable training. In this configuration, one run of each variant per scene is not enough to separate from noise a difference of a tenth of a decibel in the code as distributed, nor one of a few hundredths when only the atomic additions remain. The instability suggests that not even deterministic training would make repeated runs unnecessary, because each result would be only one sample from a distribution. 3DGS training results should therefore report the number of runs, what was held fixed, and the dispersion obtained.
 
 Keywords: 3D Gaussian Splatting; reproducibility; nondeterminism; floating-point arithmetic; atomic operations.
 
@@ -75,15 +75,19 @@ Keywords: 3D Gaussian Splatting; reproducibility; nondeterminism; floating-point
 
 [A paginação das listas e do sumário será gerada na versão em LaTeX.]
 
-Figura 1 – Delineamento experimental: degraus da escada de ablação, séries derivadas de D4b e testes complementares
+Figura 1 – Fotografia de validação da cena `garden` e desvio-padrão de cada pixel entre as imagens geradas pelas 30 execuções de D0
 
-Figura 2 – PSNR final de cada execução, por série
+Figura 2 – Efeito da ordem das parcelas numa soma em ponto flutuante: (a) três números em `float32`; (b) mil parcelas somadas em 20 ordens, em `float32` e como inteiros em ponto fixo
 
-Figura 3 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
+Figura 3 – Delineamento experimental: degraus da escada de ablação, séries derivadas de D4b e testes complementares
 
-Figura 4 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
+Figura 4 – PSNR final de cada execução, por série
 
-Figura 5 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
+Figura 5 – IQR de PSNR por bloco de 10 execuções e com as 30 execuções, de D0 a D3
+
+Figura 6 – Amplitude do número de gaussianas entre execuções após cada evento de densificação
+
+Figura 7 – Distribuição do gradiente acumulado de `conic_0` por gaussiana, entre os passos 5.000 e 30.000, e os limites das escalas de D4 e D4b
 
 Figura B.1 – Gráficos Q-Q do PSNR contra a distribuição normal
 
@@ -111,17 +115,19 @@ Tabela 3 – Escalas de ponto fixo por componente em D4 e D4b
 
 Tabela 4 – Descritivas de PSNR por série (dB)
 
-Tabela 5 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
+Tabela 5 – Descritivas de SSIM e LPIPS por série
 
-Tabela 6 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
+Tabela 6 – Comparações de dispersão de PSNR pelo critério conjuntivo (seção 4.9.2)
 
-Tabela 7 – Efeito das escalas de D4 e D4b sobre o gradiente acumulado de `conic_0`, por faixa de passos
+Tabela 7 – Qualidade, número de gaussianas e densificação em D3, D4 e D4b
 
-Tabela 8 – Hashes distintos por *buffer* em repetições de forward, perda e backward com parâmetros congelados
+Tabela 8 – Efeito das escalas de D4 e D4b sobre o gradiente acumulado de `conic_0`, por faixa de passos
 
-Tabela 9 – Diagnóstico pareado dos `splat.ply`: referência contra as outras nove execuções
+Tabela 9 – Hashes distintos por *buffer* em repetições de forward, perda e backward com parâmetros congelados
 
-Tabela 10 – Tempo de treino e tempo por estágio, por série (segundos)
+Tabela 10 – Diagnóstico pareado dos `splat.ply`: referência contra as outras nove execuções
+
+Tabela 11 – Tempo de treino e tempo por estágio, por série (segundos)
 
 Tabela B.1 – Teste de Shapiro-Wilk sobre o PSNR de cada série
 

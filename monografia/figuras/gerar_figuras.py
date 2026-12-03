@@ -21,8 +21,11 @@ Procedimentos estatisticos IDENTICOS aos dos scripts de analise do projeto:
   ceil((n + z*sqrt(n))/2) + 1, z = 1,96;
 - Shapiro-Wilk: scipy.stats.shapiro (diagnostico pre-registrado no §5).
 
+As figuras do capitulo 1 leem tambem apresentacao/imagens/vistas/ (mapas de dispersao por pixel
+gerados por apresentacao/escolher_vistas.py) e incluem uma simulacao ilustrativa com seed 0.
+
 Uso:
-    python3 gerar_figuras.py [--suplementar-s1 ../suplementar/S1-resultados-por-execucao.md]
+    python3 gerar_figuras.py [--introducao] [--suplementar-s1 ../suplementar/S1-resultados-por-execucao.md]
 """
 import argparse
 import gzip
@@ -150,6 +153,12 @@ def resumo():
         lo, hi, a, b = ic_mediana(v)
         print(f"  {s:12s} {len(v):3d} | {np.median(v):.4f} | {iqr(v):.4f} | {mad(v):.4f} | {v.min():.4f} | "
               f"{v.max():.4f} | {np.ptp(v):.4f} | [{a:.4f} ; {b:.4f}] (ranks {lo}-{hi}, largura {b - a:.4f})")
+    print("== Descritivas de SSIM e LPIPS: N | mediana | IQR (x1e-4) | amplitude (x1e-4) | valores distintos")
+    for k, nome in [("ssim", "SSIM"), ("lpa", "LPIPS-Alex"), ("lpv", "LPIPS-VGG")]:
+        for s in SERIES:
+            v = np.array([r[k] for r in R[s]])
+            print(f"  {nome:10s} {s:12s} {len(v):3d} | {np.median(v):.4f} | {iqr(v) * 1e4:.2f} | "
+                  f"{np.ptp(v) * 1e4:.2f} | {len(set(v.tolist()))}")
     print(f"== H2: {h2_k}/{h2_n} = {h2_k / h2_n:.4f}; IC95 bootstrap [{h2_ic[0]:.4f} ; {h2_ic[1]:.4f}]")
     print("== Pares por serie (descritivo, fora do criterio): fracao >= 0,05 dB | fracao >= 0,10 dB | maior diferenca")
     for s in SERIES:
@@ -344,6 +353,98 @@ def fig_qq():
     salvar(fig, "fig07_qq_normalidade")
 
 
+# ------------------------------------------------------------ introducao
+VISTAS = AQUI.parent.parent / "apresentacao" / "imagens" / "vistas"   # apresentacao/escolher_vistas.py
+
+
+def fig_intro_mapa():
+    """Vista 'tipica' de escolher_vistas.py: foto e desvio-padrao por pixel entre as execucoes de D0.
+    Escreve tambem a miniatura da foto usada pelo esquema do treino (fig_intro_esquema_treino.tex)."""
+    from PIL import Image
+    from matplotlib.colors import Normalize
+    e = json.load(open(VISTAS / "resumo.json"))["escolhidas"]["tipica"]
+    v = e["vista"]
+    gt, sd = (plt.imread(VISTAS / f"tipica_v{v:02d}_{k}.png") for k in ("gt", "std_D0"))
+    Image.open(VISTAS / f"tipica_v{v:02d}_gt.png").convert("RGB").resize((480, 311), Image.Resampling.LANCZOS) \
+        .save(AQUI / "fig_intro_miniatura_garden.jpg", quality=90)
+    vmax = e["vmax"] / 257                       # PNG de 16 bits -> niveis de 8 bits
+    fig, axs = plt.subplots(1, 2, figsize=(7.4, 2.6), gridspec_kw=dict(wspace=0.04))
+    for ax, im, tit in zip(axs, (gt, sd), (f"(a) fotografia (vista {v} de 24)",
+                                           f"(b) desvio-padrão por pixel entre as {len(P['D0'])} execuções de D0")):
+        ax.imshow(im)
+        ax.set_title(tit, fontsize=9)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+    cax = axs[1].inset_axes([1.03, 0.0, 0.035, 1.0])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm=Normalize(0, vmax), cmap="inferno"), cax=cax)
+    cb.set_ticks([0, vmax / 2, vmax], labels=["0", f"{vmax / 2:.0f}", f"≥ {vmax:.0f}"])
+    cb.ax.tick_params(labelsize=8)
+    cb.set_label("níveis (0 a 255)", fontsize=8)
+    fig.savefig(AQUI / "fig_intro_mapa_discordancia.png", bbox_inches="tight", dpi=300)
+    plt.close(fig)
+    print(f"== mapa: vista {v}, sigma medio D0 = {e['std_media']['D0'] / 257:.2f} niveis, topo da escala = {vmax:.2f}")
+
+
+def fig_intro_float32():
+    f32 = np.float32
+    ex_a = f32(f32(f32(2 ** 24) + f32(1)) + f32(1))
+    ex_b = f32(f32(2 ** 24) + f32(f32(1) + f32(1)))
+    # simulacao ilustrativa, a mesma de apresentacao/gerar_apresentacao_nova.py (seed 0)
+    rs = np.random.default_rng(0)
+    n, k = 1000, 20
+    g = (rs.standard_normal(n) * 1e-6).astype(np.float32)
+    q = np.rint(g.astype(np.float64) * 2 ** 40).astype(np.int64)
+    sf, si = [], []
+    for _ in range(k):
+        o = rs.permutation(n)
+        acc = f32(0)
+        for v in g[o]:
+            acc = f32(acc + v)
+        sf.append(float(acc))
+        si.append(int(np.sum(q[o].astype(np.int32), dtype=np.int32)) * 2.0 ** -40)
+    exato = math.fsum(g.astype(np.float64).tolist())
+    ulp = float(np.spacing(np.float32(abs(exato))))
+    mil = lambda x: f"{int(x):,}".replace(",", ".")
+    fig = plt.figure(figsize=(7.0, 3.5))
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.75, 2], hspace=0.55)
+    ax = fig.add_subplot(gs[0])
+    ax.axis("off")
+    ax.set_title("(a) os mesmos três números em float32, em duas ordens", fontsize=9, loc="left")
+    for y, txt in [(0.68, f"({mil(2 ** 24)} + 1) + 1 = {mil(ex_a)}"), (0.18, f"{mil(2 ** 24)} + (1 + 1) = {mil(ex_b)}")]:
+        ax.text(0.5, y, txt, family="monospace", fontsize=10, ha="center", va="center", transform=ax.transAxes)
+    ax = fig.add_subplot(gs[1])
+    contagem = {}
+    for y, vals, nome in [(1, sf, "float32"), (0, si, "inteiro em ponto fixo")]:
+        mult = {}
+        for v in vals:
+            x = round((v - exato) / ulp, 6)
+            mult[x] = mult.get(x, 0) + 1
+        contagem[nome] = len(mult)
+        for x, m in mult.items():
+            if m <= 4:                                   # repetições empilhadas
+                ax.scatter([x] * m, y + 0.15 * np.arange(m), s=16, color="0.3", zorder=3)
+            else:
+                ax.scatter([x], [y], s=16, color="0.3", zorder=3)
+                ax.text(x + 0.5, y, f"× {m}", va="center", fontsize=8)
+        ax.text(max(mult) + (3.5 if len(mult) == 1 else 0.8), y,
+                f"{len(mult)} resultado{'s' if len(mult) > 1 else ''} distinto"
+                f"{'s' if len(mult) > 1 else ''} em {k} ordens", va="center", fontsize=8)
+    ax.set_yticks([1, 0])
+    ax.set_yticklabels(["float32", "inteiro em\nponto fixo"], fontsize=8)
+    ax.set_ylim(-0.5, 1.75)
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
+    ax.set_xlim(ax.get_xlim()[0], ax.get_xlim()[1] + 5)
+    ax.set_title(f"(b) soma de {mil(n)} parcelas em {k} ordens diferentes", fontsize=9, loc="left")
+    ax.set_xlabel("resultado − soma exata, em unidades na última casa (ULP) do float32")
+    ax.grid(axis="x", color="0.9")
+    virgula(ax, "x")
+    salvar(fig, "fig_intro_float32")
+    print(f"== float32: {ex_a} vs {ex_b}; simulacao: {contagem} (ULP = {ulp:.3e})")
+
+
 # ------------------------------------------------------------- apendice B
 def br(x, nd=4):
     return f"{x:.{nd}f}".replace(".", ",")
@@ -401,7 +502,12 @@ def suplementar_s1(caminho):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--suplementar-s1")
+    ap.add_argument("--introducao", action="store_true", help="gera só as figuras da introdução")
     a = ap.parse_args()
+    fig_intro_mapa()
+    fig_intro_float32()
+    if a.introducao:
+        raise SystemExit
     resumo()
     fig_psnr()
     fig_h2()
