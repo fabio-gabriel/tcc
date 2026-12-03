@@ -65,6 +65,9 @@ monografia/latex/tcc.log
 # Fica só nesta máquina.
 .backup-monografia-*/
 
+# Texto corrido extraído da monografia para o GPTZero; derivado e regerável.
+monografia/texto-corrido.txt
+
 # --- Material local, fora do repositório público ----------------------------
 # Estudo para a defesa, revisões de trabalho, exemplos de outros TCCs,
 # notas de pesquisa e configuração do assistente. Ficam só nesta máquina.
